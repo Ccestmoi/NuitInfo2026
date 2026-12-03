@@ -24,6 +24,8 @@
     --ombre: #d9cba6;           /* ombre offset pleine, nette */
     --bon: #1e7e34;
     --mauvais: #c92a2a;
+    --ok-fond: #e2f0e5;
+    --ko-fond: #fae3e3;
     --balayage: #8a4a12;        /* couleur du balayage des boutons */
     --bulbe: 28px;              /* rayon « bullnose » asymétrique */
     --fonte-titre: Futura, "Futura PT", "Avenir Next", "Century Gothic", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
@@ -48,6 +50,8 @@ body.dark {
     --ombre: #05090f;
     --bon: #6fd08a;
     --mauvais: #ff8787;
+    --ok-fond: #14301f;
+    --ko-fond: #3a1d1d;
     --balayage: #e2a55a;
 }
 
@@ -521,19 +525,22 @@ button.btn { cursor: pointer; }
     background: var(--bord);
 }
 
+/* la carte est le <li> lui-même : le contenu y est directement */
 .artefact {
     position: relative;
     margin: 0 0 1.5rem;
-    padding-left: calc(var(--porth) + 34px);
+    margin-left: calc(var(--porth) + 34px);
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 2px 2px var(--bulbe);
+    padding: 1.05rem 1.3rem 1.15rem;
+    transition: transform 0.25s ease;
 }
 
 .artefact::after {
     content: "";
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--porth) + 34px);
-    right: 0;
+    inset: 0;
     z-index: -1;
     border-radius: 2px 2px 2px var(--bulbe);
     background: var(--ombre);
@@ -541,19 +548,8 @@ button.btn { cursor: pointer; }
     transition: transform 0.25s ease;
 }
 
-.artefact-lien {
-    display: block;
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-radius: 2px 2px 2px var(--bulbe);
-    padding: 1.05rem 1.3rem 1.15rem;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.25s ease;
-}
-
-.artefact:hover .artefact-lien,
-.artefact-lien:focus-visible { transform: translate(-4px, -4px); }
+.artefact:hover,
+.artefact:focus-within { transform: translate(-4px, -4px); }
 
 .artefact:hover::after { transform: translate(12px, 12px); }
 
@@ -561,7 +557,7 @@ button.btn { cursor: pointer; }
 .artefact .annee {
     position: absolute;
     z-index: 2;
-    left: 0;
+    left: calc(-1 * (var(--porth) + 34px));
     top: 1.15rem;
     width: var(--porth);
     height: var(--porth);
@@ -597,7 +593,8 @@ button.btn { cursor: pointer; }
     color: var(--texte);
 }
 
-.artefact-lien:hover h2 { color: var(--accent); }
+.artefact h2 a { color: inherit; text-decoration: none; }
+.artefact h2 a:hover, .artefact h2 a:focus-visible { color: var(--accent); }
 
 .artefact p { margin: 0; color: var(--texte-doux); }
 
@@ -851,7 +848,7 @@ body.remous main { animation: remous 0.4s linear infinite; }
     .timeline { --porth: 44px; }
     .artefact { margin-bottom: 1.2rem; }
     .artefact .annee { top: 1.3rem; font-size: 0.82rem; }
-    .artefact-lien { padding: 0.95rem 1rem 1rem; }
+    .artefact { padding: 0.95rem 1rem 1rem; }
     .hero-texte, .hero-art { box-shadow: 9px 9px 0 var(--ombre); }
     .quiz { padding: 1.1rem 1rem 1.2rem; }
     .site-header { gap: 0.5rem 0.8rem; }
@@ -979,3 +976,173 @@ body.enfant .icone { display: block; font-size: 3.5rem; line-height: 1.2; }
 body.enfant .icone-salle { font-size: 5rem; margin: 0; text-align: center; }
 body.enfant .salle h1, body.enfant .salle .sous-titre, body.enfant .salle .tagline { text-align: center; }
 body.enfant .btn { border-radius: 999px; }
+
+/* ============================================================
+   21. Quiz (défi Eurotunnel) : progression, feedback, résultats, pass musée
+   ============================================================ */
+.quiz-progres {
+    height: 10px;
+    margin: 1rem 0 1.2rem;
+    background: var(--fond-2);
+    border: 1px solid var(--bord);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.quiz-progres-bar {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent) 0 70%, var(--ocre) 70% 100%);
+    border-radius: 999px;
+    transform: scaleX(var(--p, 0));
+    transform-origin: left center;
+    transition: transform 0.35s ease;
+}
+
+.quiz-etape {
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+/* options rejouées en feedback : bonne réponse révélée, choix marqué */
+.quiz-options { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+
+.quiz-options li {
+    padding: 0.55rem 0.8rem;
+    margin: 0.4rem 0;
+    border: 1px solid var(--bord);
+    border-left: 4px solid var(--secondaire);
+    border-radius: 2px 10px 2px 10px;
+    background: var(--fond);
+}
+
+.quiz-options li.opt-bonne { border-left-color: var(--bon); background: var(--ok-fond); font-weight: 700; }
+.quiz-options li.opt-choisie-bonne { border-left-color: var(--bon); background: var(--ok-fond); }
+.quiz-options li.opt-choisie-mauvaise { border-left-color: var(--mauvais); background: var(--ko-fond); }
+
+.quiz-recap-question { border: none; padding: 0; margin: 0.8rem 0 0; }
+.quiz-recap-question legend {
+    padding: 0;
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: 0.04em;
+}
+
+/* encadré micro-anecdote */
+.quiz-fait {
+    margin: 1rem 0 0;
+    padding: 0.7rem 0.9rem;
+    max-width: 60ch;
+    border-left: 4px solid var(--ocre);
+    border-radius: 2px 10px 2px 10px;
+    background: var(--accent-fond);
+}
+
+/* --- Résultats : pass de musée commémoratif (CSS/SVG purs) --- */
+.quiz-resultats-titre { margin-top: 0; }
+.quiz-rang-desc { color: var(--texte-doux); max-width: 60ch; }
+
+.passe-musee {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    max-width: 36rem;
+    margin: 1.2rem 0;
+    padding: 1.1rem 1.3rem;
+    background: var(--carte);
+    border: 2px solid var(--accent);
+    border-radius: 2px var(--bulbe) 2px 2px;
+    box-shadow: 10px 10px 0 var(--ombre);
+    overflow: hidden;
+}
+
+/* perforation verticale façon billet de musée */
+.passe-musee::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5.6rem;
+    border-left: 2px dashed var(--bord);
+}
+
+.passe-hublot {
+    flex: none;
+    width: 4.4rem;
+    height: 4.4rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 3px solid currentColor;
+    color: var(--accent);
+    background: var(--accent-fond);
+}
+
+.passe-corps { display: grid; gap: 0.15rem; }
+.passe-corps strong {
+    font-family: var(--fonte-titre);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+}
+.passe-rang {
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.passe-score { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--texte-doux); }
+
+.passe-musee.tier-1 { border-color: var(--ocre); }
+.passe-musee.tier-1 .passe-hublot, .passe-musee.tier-1 .passe-rang { color: var(--ocre-texte); }
+.passe-musee.tier-3 { border-color: var(--secondaire); }
+.passe-musee.tier-3 .passe-hublot, .passe-musee.tier-3 .passe-rang { color: var(--secondaire); }
+.passe-musee.tier-4 { border-color: var(--bord); }
+.passe-musee.tier-4 .passe-hublot, .passe-musee.tier-4 .passe-rang { color: var(--texte-doux); }
+
+/* relecture des réponses */
+.quiz-recap { list-style: none; padding: 0; margin: 0.8rem 0 0; }
+
+.recap-item {
+    margin-bottom: 0.7rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--fond);
+    border: 1px solid var(--bord);
+    border-left: 4px solid var(--mauvais);
+    border-radius: 2px 10px 2px 10px;
+}
+
+.recap-item.bonne { border-left-color: var(--bon); }
+.recap-q { margin: 0 0 0.25rem; font-weight: 700; }
+.recap-r { margin: 0.15rem 0; }
+.recap-fait { margin: 0.3rem 0 0; color: var(--texte-doux); font-size: 0.92rem; }
+.quiz-revoir-titre { margin: 1.4rem 0 0; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ============================================================
+   22. Parcours : CTA des cartes, panneau final du musée, navire du 404
+   ============================================================ */
+.card-cta { margin: 0.8rem 0 0; }
+
+.musee-cta {
+    margin-top: 2.5rem;
+    padding: 1.4rem 1.6rem;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px var(--bulbe) 2px 2px;
+    box-shadow: 10px 10px 0 var(--ombre);
+}
+
+.musee-cta h2 { margin-top: 0; }
+
+.erreur-navire { color: var(--accent); margin-bottom: 0.6rem; animation: glisser-vagues 5s ease-in-out infinite alternate; }
+.navire-coque { fill: currentColor; }
+.navire-cabine { fill: var(--secondaire); }
+.navire-hublot { fill: var(--carte); stroke: var(--accent); stroke-width: 2; }
+.navire-vague { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; }
