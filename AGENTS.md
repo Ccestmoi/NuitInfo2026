@@ -10,8 +10,9 @@ Le README.md est la **spécification faisant autorité** (rédaction des 5 défi
 
 ## Architecture et point d'entrée
 
-- La **racine du dépôt est le docroot** (`/web/` chez Infomaniak). Point d'entrée unique : `index.php` à la racine, routage par `?page=accueil|musee|salle|quiz` (liste blanche) + `?i=N` borné pour la salle.
-- `src/` : logique (`bootstrap.php` = config/session/helpers, `i18n.php`, `data.php`, `traversee.php`, `quiz.php`) ; `templates/` : vues rendues via `render()` dans `templates/layout.php` ; `assets/css/style.css` : 100 % local.
+- La **racine du dépôt est le docroot** (`/web/` chez Infomaniak). Point d'entrée unique : `index.php` à la racine, routage par `?page=accueil|musee|salle|quiz` (liste blanche) + `?id=<année>` (entier validé) pour la salle.
+- Préférences visiteur via `preference()` (session) : `lang`, `theme`, `profil` (adulte/enfant), `texte` (normal/grand), `contraste` (normal/fort). Textes FR/EN avec `t()` (interface) et `champ()` (données) : ils suivent `langue()`, donc la langue forcée par la traversée.
+- `src/` : logique (`bootstrap.php` = config/session/helpers, `i18n.php`, `data.php`, `audioguide.php`, `traversee.php`, `quiz.php`) ; `templates/` : vues rendues via `render()` dans `templates/layout.php` ; `assets/css/style.css` : 100 % local.
 - **Pas d'autoload Composer à l'exécution** : `vendor/` n'est PAS déployé. `src/bootstrap.php` fait de simples `require` — ne rien baser sur `vendor/autoload.php` dans le code du site.
 
 ## Mémoire (défi Red Bull ≤ 300 Mo)
@@ -24,6 +25,10 @@ Le README.md est la **spécification faisant autorité** (rédaction des 5 défi
 - Push sur `main` → CI : job `validate` puis déploiement FTP automatique vers Infomaniak (exclut `vendor/`, `.github/`, `scripts/`, `*.md`, `.env*`). Les PR ne déploient pas. Voir `DEPLOY.md`.
 - **Ne jamais committer** `config.local.php`, `.env*`, clés, `*.pem`/`*.key`, `*.sql` — `validate.sh` échoue sinon. La config locale se crée en copiant `config.example.php`.
 - `.htaccess` bloque déjà l'accès web à `src/`, `templates/`, `tests/`, `scripts/`, `.github/` et aux dotfiles.
+
+## Audioguide
+
+- Fichiers `assets/audio/salle-<année>-<fr|en>-<adulte|enfant>.m4a` pré-générés sur macOS par `php scripts/audioguide.php` (voix `say`, zéro API). À relancer et committer après toute modification des textes de `src/data.php`.
 
 ## Tests
 

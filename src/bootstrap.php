@@ -34,10 +34,19 @@ function e(string $s): string
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
-/** Traduit une clé dans la langue courante (session), repli sur le français. */
+/**
+ * Langue d'affichage de la requête : celle forcée par la traversée Eurotunnel
+ * (définie dans index.php) sinon le choix du visiteur en session.
+ */
+function langue(): string
+{
+    return $GLOBALS['LANGUE'] ?? $_SESSION['lang'] ?? 'fr';
+}
+
+/** Traduit une clé dans la langue courante, repli sur le français. */
 function t(string $key): string
 {
-    $lang = $_SESSION['lang'] ?? 'fr';
+    $lang = langue();
     return $GLOBALS['I18N'][$lang][$key] ?? $GLOBALS['I18N']['fr'][$key] ?? $key;
 }
 
@@ -56,7 +65,7 @@ function preference(string $cle, array $valeurs): string
 /** Lit un champ traduit d'une salle/artefact (ex. 'titre' → titre_fr), repli sur le français. */
 function champ(array $item, string $cle): string
 {
-    $lang = $_SESSION['lang'] ?? 'fr';
+    $lang = langue();
     return $item[$cle . '_' . $lang] ?? $item[$cle . '_fr'] ?? '';
 }
 

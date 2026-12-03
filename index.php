@@ -34,6 +34,8 @@ $langForcee = traversee_langue_forcee($traversee);
 if ($langForcee !== null) {
     $lang = $langForcee;
 }
+// Langue utilisée par t() et champ() pour cette requête (sans toucher au choix en session)
+$GLOBALS['LANGUE'] = $lang;
 
 // Routage minimal : ?page=accueil|musee|salle|quiz (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
@@ -45,7 +47,7 @@ if (!in_array($page, $pages, true)) {
 // Salle demandée : ?page=salle&id=2016 (id = année, entier uniquement)
 $salle = null;
 if ($page === 'salle') {
-    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
     $salle = is_int($id) ? salle($id) : null;
     if ($salle === null) {
         $page = '404';
