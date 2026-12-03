@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-/** @var string $template @var string $page @var string $lang @var string $theme @var array $salles @var ?array $salle @var int $annee */
+/** @var string $template @var string $page @var string $lang @var string $theme @var string $profil @var array $salles @var ?array $salle @var int $annee */
 
 $autreLang = $lang === 'fr' ? 'en' : 'fr';
 $autreTheme = $theme === 'sombre' ? 'clair' : 'sombre';
+$autreProfil = $profil === 'enfant' ? 'adulte' : 'enfant';
+$classesBody = trim(($theme === 'sombre' ? 'dark' : '') . ' ' . ($profil === 'enfant' ? 'enfant' : ''));
 
 // Lien vers la page courante (garde la salle affichée quand on change de langue/thème)
 $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] : '');
@@ -19,7 +21,7 @@ $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] :
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b6cb0'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E">
 </head>
-<body class="<?= $theme === 'sombre' ? 'dark' : '' ?>">
+<body class="<?= e($classesBody) ?>">
     <header class="site-header">
         <a class="brand" href="?page=accueil">
             <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor" opacity="0.15"/><text x="16" y="22" font-size="16" text-anchor="middle" fill="currentColor">M</text></svg>
@@ -31,6 +33,7 @@ $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] :
             <a href="?page=accueil#defis"><?= e(t('nav_defis')) ?></a>
         </nav>
         <div class="site-tools">
+            <a class="tool" href="<?= e($pageCourante) ?>&amp;profil=<?= e($autreProfil) ?>"><?= e($autreProfil === 'enfant' ? t('profil_enfant') : t('profil_adulte')) ?></a>
             <a class="tool" href="<?= e($pageCourante) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
             <a class="tool" href="<?= e($pageCourante) ?>&amp;theme=<?= e($autreTheme) ?>"><?= e($autreTheme === 'sombre' ? t('theme_sombre') : t('theme_clair')) ?></a>
         </div>

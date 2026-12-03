@@ -22,6 +22,12 @@ if (isset($_GET['theme']) && in_array($_GET['theme'], ['clair', 'sombre'], true)
 }
 $theme = $_SESSION['theme'] ?? 'clair';
 
+// Public (?profil=enfant|adulte) — textes simples + grandes icônes, ou plus de détails
+if (isset($_GET['profil']) && in_array($_GET['profil'], ['enfant', 'adulte'], true)) {
+    $_SESSION['profil'] = $_GET['profil'];
+}
+$profil = $_SESSION['profil'] ?? 'adulte';
+
 // Routage minimal : ?page=accueil|musee|salle (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
 $pages = ['accueil', 'musee', 'salle'];
@@ -48,6 +54,7 @@ render($page, [
     'page' => $page,
     'lang' => $lang,
     'theme' => $theme,
+    'profil' => $profil,
     'salles' => salles(),
     'salle' => $salle,
     'annee' => (int) date('Y'),

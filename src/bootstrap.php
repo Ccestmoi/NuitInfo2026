@@ -39,6 +39,13 @@ function t(string $key): string
     return $GLOBALS['I18N'][$lang][$key] ?? $GLOBALS['I18N']['fr'][$key] ?? $key;
 }
 
+/** Lit un champ traduit d'une salle/artefact (ex. 'titre' → titre_fr), repli sur le français. */
+function champ(array $item, string $cle): string
+{
+    $lang = $_SESSION['lang'] ?? 'fr';
+    return $item[$cle . '_' . $lang] ?? $item[$cle . '_fr'] ?? '';
+}
+
 /** Rend un template dans le layout. */
 function render(string $template, array $vars = []): void
 {

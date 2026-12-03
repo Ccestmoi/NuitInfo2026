@@ -122,6 +122,22 @@ h2 { font-size: 1.4rem; }
 }
 .salle-nav .suivante { margin-left: auto; }
 
+.artefact details { margin-top: 0.4rem; }
+.artefact summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+
+/* --- Mode enfant : plus gros, plus rond, grandes icônes --- */
+body.enfant { font-size: 1.15rem; }
+body.enfant .artefact {
+    border-left-width: 0;
+    border-radius: 18px;
+    padding: 1rem 1.4rem;
+    text-align: center;
+}
+body.enfant .icone { display: block; font-size: 3.5rem; line-height: 1.2; }
+body.enfant .icone-salle { font-size: 5rem; margin: 0; text-align: center; }
+body.enfant .salle h1, body.enfant .salle .sous-titre, body.enfant .salle .tagline { text-align: center; }
+body.enfant .btn { border-radius: 999px; }
+
 /* --- Erreur --- */
 .erreur { text-align: center; padding: 3rem 0; }
 
