@@ -1,0 +1,81 @@
+# ============================================================
+# CI/CD — Nuit de l'Info 2026 (Musée des réussites de l'Humanité)
+#
+# À chaque push sur main/master :
+#   1. job "validate" : lint PHP + contrôles (scripts/validate.sh)
+#   2. job "deploy"   : si la validation passe, envoi des fichiers
+#                        par FTP/FTPS vers l'hébergement Infomaniak
+# Sur une pull request : seul le job "validate" tourne.
+#
+# Secrets à configurer dans GitHub (Settings > Secrets and variables
+# > Actions) : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_PORT,
+# FTP_DIR — voir DEPLOY.md.
+# ============================================================
+name: CI/CD — Validation puis déploiement FTP (Infomaniak)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  # Même version PHP que celle activée dans le Manager Infomaniak
+  # (Hébergement web > votre site > PHP) : 8.1, 8.2 ou 8.3.
+  PHP_VERSION: '8.3'
+
+jobs:
+  validate:
+    name: Validation du code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer PHP ${{ env.PHP_VERSION }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer
+
+      - name: Contrôles (lint PHP, secrets committés, structure)
+        run: bash scripts/validate.sh
+
+  deploy:
+    name: Déploiement FTP vers Infomaniak
+    needs: validate            # ne tourne que si la validation a réussi
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Synchroniser les fichiers vers Infomaniak
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || '21' }}
+          # FTPS explicite (recommandé par Infomaniak). Si le compte FTP
+          # n'accepte pas TLS, remplacer par : protocol: ftp
+          protocol: ftps
+          local-dir: ./
+          # Dossier racine du site chez Infomaniak (slash final obligatoire),
+          # en général /web/ pour le site principal.
+          server-dir: ${{ secrets.FTP_DIR || '/web/' }}
+          # On n'envoie pas la CI, les scripts, la doc ni les secrets locaux.
+          exclude: |
+            **/.git/**
+            **/.github/**
+            **/scripts/**
+            **/*.md
+            .gitignore
+            SujetNuitInfo2026.pdf
+            **/node_modules/**
+            **/vendor/**
+            **/*.log
+            **/.env*
+          log-level: standard

@@ -1,0 +1,96 @@
+# ============================================================
+# .gitignore — Projet Nuit de l'Info 2026 (PHP / HTML / CSS / JS)
+# Équipe travaillant sur macOS et Windows
+# ============================================================
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Icon
+.Icon?
+.Spotlight-V100
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# --- Windows ---
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.url
+~$*
+*.cab
+*.msi
+*.tmp
+
+# --- Éditeurs & IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# --- PHP / Composer ---
+vendor/
+composer.phar
+composer.lock
+*.log
+
+# --- Node / outillage JS (si besoin un jour) ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# --- Secrets & config locale (ne JAMAIS committer) ---
+.env
+.env.local
+.env.*.local
+config.local.php
+secrets.php
+credentials*.php
+*.pem
+*.key
+
+# --- Données, BDD & uploads ---
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+uploads/
+data/
+sessions/
+cache/
+
+# --- Logs & debug ---
+logs/
+error_log
+php_errors.log
+debug.log
+*.log
+
+# --- Fichiers temporaires / sauvegardes ---
+*.bak
+*.tmp
+*.old
+*.orig
+*.save
+~*
+
+# --- Divers ---
+TODO.local.md
+notes-perso/
+
+# --- Déploiement FTP (état local de FTP-Deploy-Action) ---
+.ftp-deploy-sync-state.json
