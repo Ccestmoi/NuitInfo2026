@@ -83,7 +83,8 @@ fi
 echo ""
 echo "==> 5. Tests PHPUnit (si vendor/bin/phpunit installé en local)"
 if [[ -x vendor/bin/phpunit ]]; then
-  if php -m | grep -qiE '^(xdebug|pcov)$'; then
+  php_modules="$(php -m)"
+  if grep -qiE '^(xdebug|pcov)$' <<< "$php_modules"; then
     vendor/bin/phpunit --coverage-clover=coverage.xml || fail=1
   else
     echo "   Aucun driver de couverture (xdebug/pcov) en local : tests lancés sans rapport de couverture."

@@ -47,7 +47,7 @@ composer.phar
 
 # --- Tests PHPUnit (artefacts locaux) ---
 .phpunit.cache/
-coverage.xml
+/coverage.xml
 
 # --- Node / outillage JS (si besoin un jour) ---
 node_modules/
