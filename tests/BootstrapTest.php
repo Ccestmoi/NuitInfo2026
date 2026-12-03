@@ -61,4 +61,29 @@ final class BootstrapTest extends TestCase
         $_POST['csrf'] = 'faux-token';
         $this->assertFalse(csrf_verifier());
     }
+
+    public function testChampLitLangueCouranteAvecRepliFrancais(): void
+    {
+        $item = ['titre_fr' => 'Bonjour', 'titre_en' => 'Hello', 'seul_fr' => 'Uniquement FR'];
+        $this->assertSame('Bonjour', champ($item, 'titre'));
+        $_SESSION['lang'] = 'en';
+        $this->assertSame('Hello', champ($item, 'titre'));
+        $this->assertSame('Uniquement FR', champ($item, 'seul'));
+        $this->assertSame('', champ($item, 'inexistant'));
+    }
+
+    public function testPreferenceListeBlancheEtSession(): void
+    {
+        $_GET = [];
+        $this->assertSame('clair', preference('theme', ['clair', 'sombre']));
+
+        $_GET['theme'] = 'invalide';
+        $this->assertSame('clair', preference('theme', ['clair', 'sombre']));
+        $this->assertArrayNotHasKey('theme', $_SESSION);
+
+        $_GET['theme'] = 'sombre';
+        $this->assertSame('sombre', preference('theme', ['clair', 'sombre']));
+        $this->assertSame('sombre', $_SESSION['theme']);
+        $_GET = [];
+    }
 }

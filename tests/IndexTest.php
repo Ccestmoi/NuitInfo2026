@@ -19,7 +19,9 @@ final class IndexTest extends TestCase
     protected function tearDown(): void
     {
         $_GET = [];
+        $_POST = [];
         $_SESSION = [];
+        $_SERVER['REQUEST_METHOD'] = 'GET';
         unset($GLOBALS['LANGUE']);
         http_response_code(200);
     }
@@ -104,5 +106,34 @@ final class IndexTest extends TestCase
     public function testQuizRecommence(): void
     {
         $this->assertStringContainsString('</html>', $this->requete(['page' => 'quiz', 'quiz' => 'reset']));
+    }
+
+    public function testQuizPostFeedbackEtResultats(): void
+    {
+        $questions = quiz_questions();
+        $token = csrf_token();
+
+        // Mauvaise réponse sur la première question -> affiche l'écran de feedback
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_POST = ['csrf' => $token, 'reponse' => (string) (($questions[0]['bonne'] + 1) % 4)];
+        $htmlFeedback = $this->requete(['page' => 'quiz']);
+        $this->assertStringContainsString('quiz-feedback', $htmlFeedback);
+
+        // Suite + bonnes réponses sur toutes les questions restantes -> écran résultats
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        $_POST = [];
+        $this->requete(['page' => 'quiz', 'quiz' => 'suite']);
+        for ($i = 1, $n = count($questions); $i < $n; $i++) {
+            $_SERVER['REQUEST_METHOD'] = 'POST';
+            $_POST = ['csrf' => $token, 'reponse' => (string) $questions[$i]['bonne']];
+            $this->requete(['page' => 'quiz']);
+            $_SERVER['REQUEST_METHOD'] = 'GET';
+            $_POST = [];
+            $this->requete(['page' => 'quiz', 'quiz' => 'suite']);
+        }
+
+        $htmlResultats = $this->requete(['page' => 'quiz']);
+        $this->assertStringContainsString('quiz-resultats', $htmlResultats);
+        $this->assertStringContainsString('passe-musee', $htmlResultats);
     }
 }

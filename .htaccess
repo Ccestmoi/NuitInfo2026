@@ -3,7 +3,7 @@
 # ============================================================
 
 # Bloquer l'accès direct aux dossiers non publics, aux fichiers dotfiles et aux logs
-RedirectMatch 403 ^/(src|templates|tests|scripts|\.github)/
+RedirectMatch 403 ^/(src|templates|tests|scripts|coverage-artifacts|\.github)/
 RedirectMatch 403 ^/config\.local\.php$
 RedirectMatch 403 /\.
 RedirectMatch 403 \.log$

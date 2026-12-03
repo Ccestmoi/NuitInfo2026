@@ -3,8 +3,7 @@
 #
 # À chaque push sur main/master :
 #   1. job "validate" : lint PHP + contrôles (scripts/validate.sh)
-#      + tests PHPUnit avec rapport de couverture Clover (coverage.xml,
-#      consommé par le scan SonarCloud du défi Toyota)
+#      + tests PHPUnit avec rapport de couverture Clover (scripts/coverage.sh)
 #   2. job "deploy"   : si la validation passe, envoi des fichiers
 #                        par FTP/FTPS vers l'hébergement Infomaniak
 # Sur une pull request : les jobs "validate" et "sonarcloud" tournent.
@@ -54,7 +53,7 @@ jobs:
       - name: Tests PHPUnit + rapport de couverture Clover
         run: |
           composer install --no-interaction --no-progress
-          vendor/bin/phpunit --coverage-clover=coverage.xml
+          bash scripts/coverage.sh
   sonarcloud:
     name: Analyse SonarCloud (Quality Gate)
     needs: validate            # ne tourne que si la validation a réussi
@@ -79,7 +78,7 @@ jobs:
       - name: Tests PHPUnit + rapport de couverture Clover
         run: |
           composer install --no-interaction --no-progress
-          vendor/bin/phpunit --coverage-clover=coverage.xml
+          bash scripts/coverage.sh
 
       # Sur une PR, l'action détecte seule le contexte (sonar.pullrequest.*)
       # et poste le check « SonarCloud Code Analysis » sur la pull request.
@@ -116,6 +115,8 @@ jobs:
           exclude: |
             **/.git/**
             **/.github/**
+            **/coverage-artifacts/**
+            coverage.xml
             **/scripts/**
             **/*.md
             .gitignore
