@@ -871,3 +871,111 @@ body.remous main { animation: remous 0.4s linear infinite; }
 
     body.remous main { animation: remous-doux 0.9s linear infinite !important; }
 }
+
+/* --- 21. Accessibilité : contraste élevé (branche musée, prioritaire sur clair/sombre) --- */
+body.contraste {
+    --fond: #000000;
+    --fond-2: #000000;
+    --carte: #000000;
+    --texte: #ffffff;
+    --texte-doux: #ffffff;
+    --accent: #ffd400;
+    --accent-fond: #000000;
+    --accent-texte: #000000;
+    --secondaire: #ffffff;
+    --ocre: #ffd400;
+    --ocre-texte: #ffd400;
+    --terracotta: #ffd400;
+    --bord: #ffffff;
+    --ombre: #000000;
+    --bon: #00ff00;
+    --mauvais: #ff0000;
+    --balayage: #ffd400;
+}
+body.contraste a { text-decoration: underline; }
+body.contraste .artefact, body.contraste .card { border-width: 2px; }
+body.contraste .btn { color: #000; }
+
+/* --- Accessibilité : texte agrandi (tout est en rem, donc tout grandit) --- */
+html.grand-texte { font-size: 125%; }
+
+/* Lien d'évitement : caché, apparaît au premier Tab */
+.lien-evitement {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    background: var(--accent);
+    color: var(--accent-texte);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    z-index: 10;
+}
+.lien-evitement:focus { top: 1rem; }
+body.contraste .lien-evitement { color: #000; }
+
+/* Menu « Réglages d'affichage » (<details>, zéro JS) */
+.reglages { position: relative; }
+.reglages summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--bord);
+    border-radius: 6px;
+    list-style: none;
+}
+.reglages summary::-webkit-details-marker { display: none; }
+.reglages-liste {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 13rem;
+    padding: 0.5rem;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+.reglages-liste .tool { padding: 0.4rem 0.6rem; border-radius: 4px; }
+.reglages-liste .tool:hover { background: var(--accent-fond); }
+
+/* Titres d'artefacts cliquables (page musée) */
+.artefact h2 a { color: inherit; text-decoration: none; }
+.artefact h2 a:hover { color: var(--accent); text-decoration: underline; }
+
+/* Navigation salle précédente / suivante */
+.salle-nav .suivante { margin-left: auto; }
+
+/* --- Audioguide --- */
+.audioguide {
+    background: var(--accent-fond);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    margin: 1.5rem 0;
+}
+.audioguide h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.audioguide audio { width: 100%; }
+.audioguide-note { font-size: 0.85rem; margin: 0.5rem 0 0; }
+
+/* « En savoir plus » des artefacts (<details>, zéro JS) */
+.artefact details { margin-top: 0.4rem; }
+.artefact summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+
+/* --- Mode enfant : plus gros, plus rond, grandes icônes --- */
+body.enfant { font-size: 1.15rem; }
+body.enfant .artefact {
+    border-left-width: 0;
+    border-radius: 18px;
+    padding: 1rem 1.4rem;
+    text-align: center;
+}
+body.enfant .icone { display: block; font-size: 3.5rem; line-height: 1.2; }
+body.enfant .icone-salle { font-size: 5rem; margin: 0; text-align: center; }
+body.enfant .salle h1, body.enfant .salle .sous-titre, body.enfant .salle .tagline { text-align: center; }
+body.enfant .btn { border-radius: 999px; }

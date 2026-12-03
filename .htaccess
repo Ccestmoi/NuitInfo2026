@@ -14,6 +14,9 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
 
+# Audioguide : bon type MIME pour les fichiers .m4a (AAC)
+AddType audio/mp4 .m4a
+
 # Compression des réponses (défi Red Bull : pages légères)
 # (AddOutputFileByType n'existe plus en Apache 2.4 : utiliser AddOutputFilterByType)
 <IfModule mod_filter.c>

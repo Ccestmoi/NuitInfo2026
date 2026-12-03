@@ -24,6 +24,7 @@ $GLOBALS['CONFIG'] = require $configFile;
 
 $GLOBALS['I18N'] = require __DIR__ . '/i18n.php';
 require __DIR__ . '/data.php';
+require __DIR__ . '/audioguide.php';
 require __DIR__ . '/traversee.php';
 require __DIR__ . '/quiz.php';
 
@@ -33,11 +34,39 @@ function e(string $s): string
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
-/** Traduit une clé dans la langue courante (session), repli sur le français. */
+/**
+ * Langue d'affichage de la requête : celle forcée par la traversée Eurotunnel
+ * (définie dans index.php) sinon le choix du visiteur en session.
+ */
+function langue(): string
+{
+    return $GLOBALS['LANGUE'] ?? $_SESSION['lang'] ?? 'fr';
+}
+
+/** Traduit une clé dans la langue courante, repli sur le français. */
 function t(string $key): string
 {
-    $lang = $_SESSION['lang'] ?? 'fr';
+    $lang = langue();
     return $GLOBALS['I18N'][$lang][$key] ?? $GLOBALS['I18N']['fr'][$key] ?? $key;
+}
+
+/**
+ * Préférence visiteur lue dans ?$cle= (liste blanche), gardée en session.
+ * La première valeur de $valeurs est la valeur par défaut.
+ */
+function preference(string $cle, array $valeurs): string
+{
+    if (isset($_GET[$cle]) && in_array($_GET[$cle], $valeurs, true)) {
+        $_SESSION[$cle] = $_GET[$cle];
+    }
+    return $_SESSION[$cle] ?? $valeurs[0];
+}
+
+/** Lit un champ traduit d'une salle/artefact (ex. 'titre' → titre_fr), repli sur le français. */
+function champ(array $item, string $cle): string
+{
+    $lang = langue();
+    return $item[$cle . '_' . $lang] ?? $item[$cle . '_fr'] ?? '';
 }
 
 /** Rend un template dans le layout. */
