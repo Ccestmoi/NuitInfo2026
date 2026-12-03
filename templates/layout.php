@@ -50,6 +50,7 @@ $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] :
             <a href="?page=musee" class="<?= in_array($page, ['musee', 'salle'], true) ? 'active' : '' ?>"><?= e(t('nav_musee')) ?></a>
             <a href="?page=accueil#defis"><?= e(t('nav_defis')) ?></a>
             <a href="?page=quiz" class="<?= $page === 'quiz' ? 'active' : '' ?>"><?= e(t('nav_quiz')) ?></a>
+            <a href="?page=casse" class="<?= $page === 'casse' ? 'active' : '' ?>"><?= e(t('nav_casse')) ?></a>
         </nav>
         <div class="site-tools">
             <?php if (!$traverseeActive): ?>
