@@ -20,16 +20,7 @@ $haut = static fn (float $y): string => round($y / CASSE_HAUTEUR * 100, 3) . '%'
 $anneesNiveau = array_column(casse_niveaux()[$casse['niveau'] - 1] ?? [], 'annee');
 $rang = static fn (int $annee): int => (int) array_search($annee, $anneesNiveau, true);
 
-$messages = [];
-foreach ($casse['evenements'] as $evt) {
-    $messages[] = match ($evt['type']) {
-        'cassee' => '💥 ' . t('casse_efface') . ' ' . champ(salle($evt['annee']), 'titre') . ' (' . $evt['annee'] . ')',
-        'restauree' => '💎 ' . t('casse_restaure'),
-        'perdue' => '💨 ' . t('casse_perdue'),
-        'niveau' => '🏁 ' . t('casse_niveau_fini'),
-    };
-}
-$messages = array_values(array_unique($messages));
+$messages = casse_messages($casse['evenements']);
 
 $direction = ($b['dx'] ?? 0) < 0 ? '↙' : '↘';
 $statut = match ($casse['etat']) {
