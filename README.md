@@ -54,12 +54,34 @@ Le défi « Re-bienvenue au PHP » impose de développer le sujet national **uni
 
 **Éléments attendus.** Une solution déjà hébergée et intégrée au défi national. Jugé sur l'inventivité de la visualisation, le fonctionnement avec la source choisie et l'amusement global.
 
-**Intégration dans le musée : « Casse-mémoire 2046 »**
+**Notre réalisation : « Casse-mémoire 2046 »** (`?page=casse`, lien dans le menu et sur l'accueil)
 
-- Mini-jeu de casse-briques où les briques sont des **souvenirs/artefacts du musée de 2046** que la balle détruit un par un (clin d'œil au thème : la mémoire qui se fissure).
-- **100 % PHP, zéro JS** : l'état du jeu (grille de briques, position balle/raquette, score, vies) vit dans `$_SESSION` ; chaque action (gauche/droite/lancer) est un lien ou un petit formulaire GET/POST vers `index.php` qui met à jour l'état et réaffiche la grille rendue en HTML/CSS (divs colorées). Le mouvement est animé en CSS.
-- Mécaniques : score, vies, niveaux de salles du musée, briques spéciales (bonus « restauration de souvenir »).
-- Page dédiée + lien depuis l'accueil du musée.
+Les souvenirs du futur se fissurent : **chaque brique est une salle du musée**, avec son icône. Chaque brique cassée affiche « 💥 Souvenir effacé : *titre de la salle* (année) ». On casse la mémoire de 2007 à 2046… pendant que le musée, lui, la conserve.
+
+**L'idée clé : un jeu de réflexes devenu un jeu d'anticipation.** Sans JavaScript, la balle ne peut pas bouger en continu : PHP ne s'exécute qu'au chargement d'une page. Nous avons donc conçu un **casse-briques au tour par tour** :
+
+1. On place la raquette et on lance la balle à gauche ou à droite.
+2. **PHP calcule tout le trajet de la balle d'un coup** : rebonds sur les murs, le plafond et les briques, briques cassées.
+3. Le trajet est **animé en CSS**. PHP génère une animation `@keyframes` à partir des cases parcourues, et les briques se brisent au moment exact où la balle les touche.
+4. La balle **s'arrête à mi-hauteur en redescendant**. Le joueur choisit la colonne de sa raquette, **3 colonnes au maximum par tour**, en anticipant les rebonds sur les murs. Raté = −1 vie.
+
+**Règles**
+- Terrain de 9 × 13 cases. **4 niveaux** de 2007 à 2046, avec une rangée de briques par salle (3 salles par niveau, 2 pour le dernier).
+- 3 vies, 10 points par brique. Une brique **💎 « restauration de souvenir »** par niveau rend une vie (5 au maximum) et rapporte 50 points.
+- Touchée sur un bord, la raquette renvoie la balle de ce côté. C'est ce qui permet de viser.
+
+**Pour tous les publics**
+- **Mode enfant** : une raquette de 5 cases au lieu de 3, et un marqueur qui montre où la balle va tomber.
+- Français et anglais, contraste élevé, et animations désactivées si le système le demande (`prefers-reduced-motion`).
+- **Sur téléphone**, tout le jeu tient sur un écran, et après chaque coup la page s'ouvre directement sur le jeu (ancre `#jeu`).
+
+**Les détails qui font que ça marche**
+- **Anti-boucle « aimant »** : une balle qui ne se déplace qu'en diagonale peut tourner indéfiniment sans toucher les dernières briques. Nos tests automatiques ont trouvé ce cas. Après 2 tours sans rien casser, les souvenirs restants « attirent » la balle : PHP essaie les 4 rebonds possibles et garde celui qui casse une brique le plus tôt.
+- **Pas de triche avec F5** : chaque action redirige vers la page du jeu (code HTTP 303). Recharger la page ne rejoue donc pas le tour.
+- **Une seule requête par coup**, et une partie de moins de 1 Ko en session (voir le défi Red Bull).
+- **26 tests PHPUnit** dédiés, dont **un joueur automatique** qui joue des parties complètes, en mode adulte et enfant, avec plusieurs stratégies, et vérifie que **toute partie se termine**. D'autres tests affichent la page avec chaque événement possible.
+
+Le code est dans `src/casse.php` pour la logique et `templates/casse.php` pour l'affichage, avec les tests dans `tests/CasseTest.php`.
 
 ### 3. Défi Getlink Eurotunnel — « Traversée sous la Manche »
 
