@@ -36,9 +36,9 @@ if ($langForcee !== null) {
     $lang = $langForcee;
 }
 
-// Routage minimal : ?page=accueil|musee|salle|quiz (liste blanche anti-injection)
+// Routage minimal : ?page=accueil|musee|salle|quiz|casse (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
-$pages = ['accueil', 'musee', 'salle', 'quiz'];
+$pages = ['accueil', 'musee', 'salle', 'quiz', 'casse'];
 if (!in_array($page, $pages, true)) {
     http_response_code(404);
     $page = '404';
@@ -52,11 +52,15 @@ if ($page === 'salle' && $salle === null) {
     $page = '404';
 }
 
-// Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF
+// Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF,
+// navigation GET ?quiz=suite (question suivante) / ?quiz=reset (recommencer)
 $quizResultat = null;
 if ($page === 'quiz') {
-    if (isset($_GET['quiz']) && $_GET['quiz'] === 'reset') {
+    $quizAction = $_GET['quiz'] ?? null;
+    if ($quizAction === 'reset') {
         quiz_reset();
+    } elseif ($quizAction === 'suite') {
+        quiz_suite();
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!csrf_verifier()) {
@@ -68,6 +72,12 @@ if ($page === 'quiz') {
         }
     }
 }
+
+// Casse-mémoire 2046 (défi Casse-site) : actions GET, état en session
+if ($page === 'casse' && isset($_GET['action'])) {
+    casse_action((string) $_GET['action']);
+}
+$casseEtat = $page === 'casse' ? casse_etat() : null;
 
 render($page, [
     'template' => $page,
@@ -81,5 +91,7 @@ render($page, [
     'quizEtat' => quiz_etat(),
     'quizQuestions' => quiz_questions(),
     'quizResultat' => $quizResultat,
+    'casseEtat' => $casseEtat,
+    'casseGrille' => $casseEtat === null ? null : casse_grille($casseEtat),
     'annee' => (int) date('Y'),
 ]);
