@@ -25,7 +25,7 @@ if command -v php >/dev/null 2>&1; then
     -not -path './.git/*' \
     -not -path './vendor/*' \
     -not -path './node_modules/*' | sort)
-  if [ -z "$php_files" ]; then
+  if [[ -z "$php_files" ]]; then
     echo "   Aucun fichier PHP pour l'instant : rien à linter."
   else
     count=0
@@ -49,7 +49,7 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/n
     -e '(^|/)\.env([^/]*)?$' \
     -e '\.(pem|key|crt|p12|sql|sqlite3?|db)$' \
     -e '(^|/)(secrets|config\.local|credentials[^/]*)\.php$' || true)
-  if [ -n "$bad" ]; then
+  if [[ -n "$bad" ]]; then
     echo "   ERREUR : fichier(s) sensible(s) présent(s) dans git :"
     echo "$bad" | sed 's/^/     - /'
     echo "   (voir .gitignore — ne jamais committer ces fichiers)"
@@ -62,7 +62,7 @@ else
 fi
 
 echo "==> 3. Point d'entrée du site"
-if [ -f index.php ] || [ -f index.html ]; then
+if [[ -f index.php ]] || [[ -f index.html ]]; then
   echo "   OK : index.php/index.html présent à la racine."
 else
   echo "   AVERTISSEMENT : pas encore d'index.php/index.html à la racine"
@@ -70,7 +70,7 @@ else
 fi
 
 echo "==> 4. composer.json (si présent)"
-if [ -f composer.json ]; then
+if [[ -f composer.json ]]; then
   if command -v composer >/dev/null 2>&1; then
     composer validate --strict --no-check-publish || fail=1
   else
@@ -81,7 +81,7 @@ else
 fi
 
 echo ""
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   echo "ECHEC : la validation a échoué -> le déploiement FTP est annulé."
   exit 1
 fi
