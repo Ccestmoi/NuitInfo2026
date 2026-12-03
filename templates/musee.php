@@ -21,4 +21,12 @@ $enfant = $profil === 'enfant';
             </li>
         <?php endforeach; ?>
     </ol>
+
+    <aside class="musee-cta">
+        <h2><?= e(t('musee_cta_titre')) ?></h2>
+        <p><?= e(t('musee_cta_desc')) ?></p>
+        <p class="actions">
+            <a class="btn" href="?page=quiz"><?= e(t('nav_quiz')) ?></a>
+        </p>
+    </aside>
 </section>
