@@ -37,6 +37,7 @@ if ($traverseeActive) {
             <a href="?page=accueil" class="<?= $page === 'accueil' ? 'active' : '' ?>"><?= e(t('nav_accueil')) ?></a>
             <a href="?page=musee" class="<?= $page === 'musee' ? 'active' : '' ?>"><?= e(t('nav_musee')) ?></a>
             <a href="?page=accueil#defis"><?= e(t('nav_defis')) ?></a>
+            <a href="?page=quiz" class="<?= $page === 'quiz' ? 'active' : '' ?>"><?= e(t('nav_quiz')) ?></a>
         </nav>
         <div class="site-tools">
             <a class="tool" href="?page=<?= e($page) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
@@ -52,6 +53,9 @@ if ($traverseeActive) {
             <strong><?= e(t('traversee_titre')) ?></strong>
             <span><?= e(t('evt_' . $traversee['cle'])) ?></span>
             <em><?= e(t('traversee_en_cours')) ?></em>
+            <?php if ($traversee['cle'] === 'pause'): ?>
+                <a class="tool" href="?page=quiz"><?= e(t('nav_quiz')) ?></a>
+            <?php endif; ?>
             <a class="tool" href="?page=<?= e($page) ?>&amp;traversee=stop"><?= e(t('traversee_stop')) ?></a>
         </div>
     <?php elseif (isset($traversee) && $traversee !== null && $traversee['terminee']): ?>

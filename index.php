@@ -52,6 +52,23 @@ if ($page === 'salle' && $salle === null) {
     $page = '404';
 }
 
+// Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF
+$quizResultat = null;
+if ($page === 'quiz') {
+    if (isset($_GET['quiz']) && $_GET['quiz'] === 'reset') {
+        quiz_reset();
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!csrf_verifier()) {
+            http_response_code(403);
+            exit('CSRF invalide');
+        }
+        if (isset($_POST['reponse'])) {
+            $quizResultat = quiz_repondre((int) $_POST['reponse']);
+        }
+    }
+}
+
 render($page, [
     'template' => $page,
     'page' => $page,
@@ -61,5 +78,8 @@ render($page, [
     'salle' => $salle,
     'salleIndex' => $salleIndex,
     'traversee' => $traversee,
+    'quizEtat' => quiz_etat(),
+    'quizQuestions' => quiz_questions(),
+    'quizResultat' => $quizResultat,
     'annee' => (int) date('Y'),
 ]);
