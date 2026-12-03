@@ -21,9 +21,23 @@ $profil = preference('profil', ['adulte', 'enfant']);
 $texte = preference('texte', ['normal', 'grand']);
 $contraste = preference('contraste', ['normal', 'fort']);
 
-// Routage minimal : ?page=accueil|musee|salle (liste blanche anti-injection)
+// Défi Eurotunnel : ?traversee=start|stop (état 100 % en session)
+if (isset($_GET['traversee'])) {
+    if ($_GET['traversee'] === 'start') {
+        traversee_start();
+    } elseif ($_GET['traversee'] === 'stop') {
+        traversee_stop();
+    }
+}
+$traversee = traversee_etat();
+$langForcee = traversee_langue_forcee($traversee);
+if ($langForcee !== null) {
+    $lang = $langForcee;
+}
+
+// Routage minimal : ?page=accueil|musee|salle|quiz (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
-$pages = ['accueil', 'musee', 'salle'];
+$pages = ['accueil', 'musee', 'salle', 'quiz'];
 if (!in_array($page, $pages, true)) {
     $page = '404';
 }
@@ -42,6 +56,23 @@ if ($page === '404') {
     http_response_code(404);
 }
 
+// Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF
+$quizResultat = null;
+if ($page === 'quiz') {
+    if (isset($_GET['quiz']) && $_GET['quiz'] === 'reset') {
+        quiz_reset();
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!csrf_verifier()) {
+            http_response_code(403);
+            exit('CSRF invalide');
+        }
+        if (isset($_POST['reponse'])) {
+            $quizResultat = quiz_repondre((int) $_POST['reponse']);
+        }
+    }
+}
+
 render($page, [
     'template' => $page,
     'page' => $page,
@@ -52,5 +83,9 @@ render($page, [
     'contraste' => $contraste,
     'salles' => salles(),
     'salle' => $salle,
+    'traversee' => $traversee,
+    'quizEtat' => quiz_etat(),
+    'quizQuestions' => quiz_questions(),
+    'quizResultat' => $quizResultat,
     'annee' => (int) date('Y'),
 ]);

@@ -1,0 +1,6 @@
+organization=ccestmoi
+projectKey=Ccestmoi_NuitInfo2026
+serverUrl=https://sonarcloud.io
+dashboardUrl=https://sonarcloud.io/dashboard?id=Ccestmoi_NuitInfo2026
+ceTaskId=AaI9c7OGePSgXptie2Ai
+ceTaskUrl=https://sonarcloud.io/api/ce/task?id=AaI9c7OGePSgXptie2Ai

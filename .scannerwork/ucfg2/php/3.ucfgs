@@ -1,0 +1,1371 @@
+úì
+src/i18n.php
+src/i18n.php ("1*Èí
+1 (
+ t(
+%1"$Array
+ ?(
+%2"$Arrayó
+î
+ ?(
+%3"__mapSet*"
+
+__unknown_file (
+
+%2*+
+
+__unknown_file (
+nav_accueil*'
+
+__unknown_file (	
+Accueiló
+î
+ ?(
+%4"__mapSet*"
+
+__unknown_file (
+
+%2*)
+
+__unknown_file (
+	nav_musee*)
+
+__unknown_file (
+	Le mus√©eö
+ó
+ ?(
+%5"__mapSet*"
+
+__unknown_file (
+
+%2*)
+
+__unknown_file (
+	nav_defis*,
+
+__unknown_file (
+Les 5 d√©fisë
+é
+ ?(
+%6"__mapSet*"
+
+__unknown_file (
+
+%2*(
+
+__unknown_file (
+
+nav_quiz*$
+
+__unknown_file (
+Quiz∞
+≠
+ ?(
+%7"__mapSet*"
+
+__unknown_file (
+
+%2*%
+
+__unknown_file (	
+titre*F
+
+__unknown_file (*(
+&Mus√©e des r√©ussites de l‚ÄôHumanit√©ú
+ô
+ ?(
+%8"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+sous_titre*-
+
+__unknown_file (
+2006 ‚Äì 2046ÿ
+’
+ ?(
+%9"__mapSet*"
+
+__unknown_file (
+
+%2*'
+
+__unknown_file (	
+tagline*l
+
+__unknown_file (PN
+LQuarante ans de r√©ussites humaines, salle par salle, artefact par artefact.≤
+Ø
+ ?(
+%10"__mapSet*"
+
+__unknown_file (
+
+%2*%
+
+__unknown_file (	
+intro*∆
+
+__unknown_file (©¶
+£Bienvenue au mus√©e. Parcourez les salles de 2006 √† 2046 et d√©couvrez les inventions, les id√©es et les gestes qui ont chang√© le monde ‚Äî ou qui le changeront.§
+°
+ ?(
+%11"__mapSet*"
+
+__unknown_file (
+
+%2*)
+
+__unknown_file (
+	cta_musee*5
+
+__unknown_file (
+Entrer dans le mus√©eπ
+∂
+ ?(
+%12"__mapSet*"
+
+__unknown_file (
+
+%2*+
+
+__unknown_file (
+defis_titre*H
+
+__unknown_file (,*
+(Les 5 d√©fis de la Nuit de l‚ÄôInfo 2026°
+û
+ ?(
+%13"__mapSet*"
+
+__unknown_file (
+
+%2*(
+
+__unknown_file (
+
+defi_php*3
+
+__unknown_file (
+Re-bienvenue au PHPÊ
+„
+ ?(
+%14"__mapSet*"
+
+__unknown_file (
+
+%2*-
+
+__unknown_file (
+defi_php_desc*s
+
+__unknown_file (WU
+STout le site est d√©velopp√© uniquement en PHP : z√©ro JavaScript, z√©ro framework.¶
+£
+ ?(
+%15"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+defi_casse*6
+
+__unknown_file (
+Casse-site (Capgemini)Ì
+Í
+ ?(
+%16"__mapSet*"
+
+__unknown_file (
+
+%2*/
+
+__unknown_file (
+defi_casse_desc*x
+
+__unknown_file (\Z
+XUn casse-briques ¬´ Casse-m√©moire 2046 ¬ª : d√©truisez les souvenirs brique par brique.ª
+∏
+ ?(
+%17"__mapSet*"
+
+__unknown_file (
+
+%2*/
+
+__unknown_file (
+defi_eurotunnel*F
+
+__unknown_file (*(
+&Travers√©e sous la Manche (Eurotunnel)ä
+á
+ ?(
+%18"__mapSet*"
+
+__unknown_file (
+
+%2*4
+
+__unknown_file (
+defi_eurotunnel_desc*è
+
+__unknown_file (sq
+oUn mode hors connexion qui r√©agit aux √©v√©nements de la travers√©e : remous, tunnel, contr√¥le britannique‚Ä¶°
+û
+ ?(
+%19"__mapSet*"
+
+__unknown_file (
+
+%2*(
+
+__unknown_file (
+
+defi_tps*3
+
+__unknown_file (
+Fa√ßon TPS (Toyota)Ù
+Ò
+ ?(
+%20"__mapSet*"
+
+__unknown_file (
+
+%2*-
+
+__unknown_file (
+defi_tps_desc*Ä
+
+__unknown_file (db
+`Une usine logicielle propre : tests, CI SonarCloud, branche main prot√©g√©e, 20 commits minimum.Ø
+¨
+ ?(
+%21"__mapSet*"
+
+__unknown_file (
+
+%2*,
+
+__unknown_file (
+defi_redbull*=
+
+__unknown_file (!
+Prends tes ailes ! (Red Bull)⁄
+◊
+ ?(
+%22"__mapSet*"
+
+__unknown_file (
+
+%2*1
+
+__unknown_file (
+defi_redbull_desc*c
+
+__unknown_file (GE
+CUn site qui tient en moins de 300 Mo de m√©moire lors de la visite.•
+¢
+ ?(
+%23"__mapSet*"
+
+__unknown_file (
+
+%2*+
+
+__unknown_file (
+musee_titre*4
+
+__unknown_file (
+Les salles du mus√©e√
+¿
+ ?(
+%24"__mapSet*"
+
+__unknown_file (
+
+%2*+
+
+__unknown_file (
+musee_intro*R
+
+__unknown_file (64
+2Quelques artefacts et r√©ussites, de 2006 √† 2046.©
+¶
+ ?(
+%25"__mapSet*"
+
+__unknown_file (
+
+%2*.
+
+__unknown_file (
+retour_accueil*5
+
+__unknown_file (
+Retour √† l‚Äôaccueil¥
+±
+ ?(
+%26"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+erreur_404*D
+
+__unknown_file ((&
+$Cette salle n‚Äôexiste pas (encore).¿
+Ω
+ ?(
+%27"__mapSet*"
+
+__unknown_file (
+
+%2*$
+
+__unknown_file (
+pied*V
+
+__unknown_file (:8
+6Nuit de l‚ÄôInfo 2026 ‚Äî 20√®me √©dition ¬∑ 100 % PHPò
+ï
+ ?(
+%28"__mapSet*"
+
+__unknown_file (
+
+%2*+
+
+__unknown_file (
+lang_switch*'
+
+__unknown_file (	
+Englishù
+ö
+ ?(
+%29"__mapSet*"
+
+__unknown_file (
+
+%2*,
+
+__unknown_file (
+theme_sombre*+
+
+__unknown_file (
+Mode sombreõ
+ò
+ ?(
+%30"__mapSet*"
+
+__unknown_file (
+
+%2*+
+
+__unknown_file (
+theme_clair**
+
+__unknown_file (
+
+Mode clair¢
+ü
+ ?(
+%31"__mapSet*"
+
+__unknown_file (
+
+%2*.
+
+__unknown_file (
+salle_suivante*.
+
+__unknown_file (
+Salle suivante®
+•
+ ?(
+%32"__mapSet*"
+
+__unknown_file (
+
+%2*0
+
+__unknown_file (
+salle_precedente*2
+
+__unknown_file (
+Salle pr√©c√©dente¢
+ü
+ ?(
+%33"__mapSet*"
+
+__unknown_file (
+
+%2*,
+
+__unknown_file (
+salle_retour*0
+
+__unknown_file (
+Retour au mus√©eπ
+∂
+ ?(
+%34"__mapSet*"
+
+__unknown_file (
+
+%2*.
+
+__unknown_file (
+salle_inconnue*E
+
+__unknown_file ()'
+%Cet artefact n‚Äôexiste pas (encore).Æ
+´
+ ?(
+%35"__mapSet*"
+
+__unknown_file (
+
+%2*/
+
+__unknown_file (
+traversee_titre*9
+
+__unknown_file (
+Travers√©e sous la Manche∂
+≥
+ ?(
+%36"__mapSet*"
+
+__unknown_file (
+
+%2*/
+
+__unknown_file (
+traversee_start*A
+
+__unknown_file (%#
+!D√©marrer la travers√©e (~35 min)™
+ß
+ ?(
+%37"__mapSet*"
+
+__unknown_file (
+
+%2*.
+
+__unknown_file (
+traversee_stop*6
+
+__unknown_file (
+Terminer la travers√©e⁄
+◊
+ ?(
+%38"__mapSet*"
+
+__unknown_file (
+
+%2*2
+
+__unknown_file (
+traversee_en_cours*b
+
+__unknown_file (FD
+BTravers√©e en cours ‚Äî le mus√©e reste utilisable hors connexion.÷
+”
+ ?(
+%39"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+evt_remous*f
+
+__unknown_file (JH
+FRemous sous la Manche : l‚Äô√©cran tremble, le mus√©e reste avec vous.µ
+≤
+ ?(
+%40"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+evt_tunnel*E
+
+__unknown_file ()'
+%Passage dans le tunnel : mode sombre.…
+∆
+ ?(
+%41"__mapSet*"
+
+__unknown_file (
+
+%2*,
+
+__unknown_file (
+evt_controle*W
+
+__unknown_file (;9
+7Contr√¥le britannique : l‚Äôinterface passe en anglais.Õ
+ 
+ ?(
+%42"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+evt_retour*]
+
+__unknown_file (A?
+=Retour c√¥t√© fran√ßais : l‚Äôinterface repasse en fran√ßais.ø
+º
+ ?(
+%43"__mapSet*"
+
+__unknown_file (
+
+%2*)
+
+__unknown_file (
+	evt_pause*P
+
+__unknown_file (42
+0Pause en famille : quiz bilingue hors connexion.∆
+√
+ ?(
+%44"__mapSet*"
+
+__unknown_file (
+
+%2*'
+
+__unknown_file (	
+evt_fin*Y
+
+__unknown_file (=;
+9Bienvenue c√¥t√© fran√ßais ! La travers√©e est termin√©e.∂
+≥
+ ?(
+%45"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+quiz_titre*F
+
+__unknown_file (*(
+&Quiz de la travers√©e (hors connexion)õ
+ò
+ ?(
+%46"__mapSet*"
+
+__unknown_file (
+
+%2*-
+
+__unknown_file (
+quiz_question*(
+
+__unknown_file (
+
+Questionô
+ñ
+ ?(
+%47"__mapSet*"
+
+__unknown_file (
+
+%2*,
+
+__unknown_file (
+quiz_valider*'
+
+__unknown_file (	
+Valider†
+ù
+ ?(
+%48"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+quiz_bonne*0
+
+__unknown_file (
+Bonne r√©ponse !•
+¢
+ ?(
+%49"__mapSet*"
+
+__unknown_file (
+
+%2*-
+
+__unknown_file (
+quiz_mauvaise*2
+
+__unknown_file (
+Mauvaise r√©ponse.ï
+í
+ ?(
+%50"__mapSet*"
+
+__unknown_file (
+
+%2**
+
+__unknown_file (
+
+quiz_score*%
+
+__unknown_file (	
+Score°
+û
+ ?(
+%51"__mapSet*"
+
+__unknown_file (
+
+%2*,
+
+__unknown_file (
+quiz_termine*/
+
+__unknown_file (
+Quiz termin√© !©
+¶
+ ?(
+%52"__mapSet*"
+
+__unknown_file (
+
+%2*0
+
+__unknown_file (
+quiz_recommencer*3
+
+__unknown_file (
+Recommencer le quizä
+á
+ t(
+%53"__mapSet*"
+
+__unknown_file (
+
+%1*"
+
+__unknown_file (
+fr*"
+
+__unknown_file (
+
+%2
+@ s(
+%54"$Arrayñ
+ì
+@ s(
+%55"__mapSet*#
+
+__unknown_file (
+
+%54*+
+
+__unknown_file (
+nav_accueil*$
+
+__unknown_file (
+Homeö
+ó
+@ s(
+%56"__mapSet*#
+
+__unknown_file (
+
+%54*)
+
+__unknown_file (
+	nav_musee**
+
+__unknown_file (
+
+The museum†
+ù
+@ s(
+%57"__mapSet*#
+
+__unknown_file (
+
+%54*)
+
+__unknown_file (
+	nav_defis*0
+
+__unknown_file (
+The 5 challengesì
+ê
+@ s(
+%58"__mapSet*#
+
+__unknown_file (
+
+%54*(
+
+__unknown_file (
+
+nav_quiz*$
+
+__unknown_file (
+QuizØ
+¨
+@ s(
+%59"__mapSet*#
+
+__unknown_file (
+
+%54*%
+
+__unknown_file (	
+titre*C
+
+__unknown_file ('%
+#Museum of Humanity‚Äôs Achievementsû
+õ
+@ s(
+%60"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+sous_titre*-
+
+__unknown_file (
+2006 ‚Äì 2046‘
+—
+@ s(
+%61"__mapSet*#
+
+__unknown_file (
+
+%54*'
+
+__unknown_file (	
+tagline*f
+
+__unknown_file (JH
+FForty years of human achievements, room by room, artifact by artifact.¢
+ü
+@ s(
+%62"__mapSet*#
+
+__unknown_file (
+
+%54*%
+
+__unknown_file (	
+intro*µ
+
+__unknown_file (òï
+íWelcome to the museum. Walk through the rooms from 2006 to 2046 and discover the inventions, ideas and actions that changed the world ‚Äî or will.†
+ù
+@ s(
+%63"__mapSet*#
+
+__unknown_file (
+
+%54*)
+
+__unknown_file (
+	cta_musee*0
+
+__unknown_file (
+Enter the museumª
+∏
+@ s(
+%64"__mapSet*#
+
+__unknown_file (
+
+%54*+
+
+__unknown_file (
+defis_titre*I
+
+__unknown_file (-+
+)The 5 challenges of Nuit de l‚ÄôInfo 2026¢
+ü
+@ s(
+%65"__mapSet*#
+
+__unknown_file (
+
+%54*(
+
+__unknown_file (
+
+defi_php*3
+
+__unknown_file (
+Welcome back to PHP€
+ÿ
+@ s(
+%66"__mapSet*#
+
+__unknown_file (
+
+%54*-
+
+__unknown_file (
+defi_php_desc*g
+
+__unknown_file (KI
+GThe whole site is built only with PHP: zero JavaScript, zero framework.ß
+§
+@ s(
+%67"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+defi_casse*6
+
+__unknown_file (
+Casse-site (Capgemini)„
+‡
+@ s(
+%68"__mapSet*#
+
+__unknown_file (
+
+%54*/
+
+__unknown_file (
+defi_casse_desc*m
+
+__unknown_file (QO
+MA brick-breaker ‚ÄúMemory-breaker 2046‚Äù: smash the memories brick by brick.Ω
+∫
+@ s(
+%69"__mapSet*#
+
+__unknown_file (
+
+%54*/
+
+__unknown_file (
+defi_eurotunnel*G
+
+__unknown_file (+)
+'Crossing under the Channel (Eurotunnel)Î
+Ë
+@ s(
+%70"__mapSet*#
+
+__unknown_file (
+
+%54*4
+
+__unknown_file (
+defi_eurotunnel_desc*p
+
+__unknown_file (TR
+PAn offline mode that reacts to crossing events: wash, tunnel, British control‚Ä¶°
+û
+@ s(
+%71"__mapSet*#
+
+__unknown_file (
+
+%54*(
+
+__unknown_file (
+
+defi_tps*2
+
+__unknown_file (
+TPS style (Toyota)Á
+‰
+@ s(
+%72"__mapSet*#
+
+__unknown_file (
+
+%54*-
+
+__unknown_file (
+defi_tps_desc*s
+
+__unknown_file (WU
+SA clean software factory: tests, SonarCloud CI, protected main branch, 20+ commits.∞
+≠
+@ s(
+%73"__mapSet*#
+
+__unknown_file (
+
+%54*,
+
+__unknown_file (
+defi_redbull*=
+
+__unknown_file (!
+Prends tes ailes ! (Red Bull)—
+Œ
+@ s(
+%74"__mapSet*#
+
+__unknown_file (
+
+%54*1
+
+__unknown_file (
+defi_redbull_desc*Y
+
+__unknown_file (=;
+9A site that uses less than 300 MB of memory when visited.¢
+ü
+@ s(
+%75"__mapSet*#
+
+__unknown_file (
+
+%54*+
+
+__unknown_file (
+musee_titre*0
+
+__unknown_file (
+The museum rooms∆
+√
+@ s(
+%76"__mapSet*#
+
+__unknown_file (
+
+%54*+
+
+__unknown_file (
+musee_intro*T
+
+__unknown_file (86
+4A few artifacts and achievements, from 2006 to 2046.°
+û
+@ s(
+%77"__mapSet*#
+
+__unknown_file (
+
+%54*.
+
+__unknown_file (
+retour_accueil*,
+
+__unknown_file (
+Back to home∞
+≠
+@ s(
+%78"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+erreur_404*?
+
+__unknown_file (#!
+This room does not exist (yet).Ω
+∫
+@ s(
+%79"__mapSet*#
+
+__unknown_file (
+
+%54*$
+
+__unknown_file (
+pied*R
+
+__unknown_file (64
+2Nuit de l‚ÄôInfo 2026 ‚Äî 20th edition ¬∑ 100% PHPõ
+ò
+@ s(
+%80"__mapSet*#
+
+__unknown_file (
+
+%54*+
+
+__unknown_file (
+lang_switch*)
+
+__unknown_file (
+	Fran√ßaisú
+ô
+@ s(
+%81"__mapSet*#
+
+__unknown_file (
+
+%54*,
+
+__unknown_file (
+theme_sombre*)
+
+__unknown_file (
+	Dark modeú
+ô
+@ s(
+%82"__mapSet*#
+
+__unknown_file (
+
+%54*+
+
+__unknown_file (
+theme_clair**
+
+__unknown_file (
+
+Light modeû
+õ
+@ s(
+%83"__mapSet*#
+
+__unknown_file (
+
+%54*.
+
+__unknown_file (
+salle_suivante*)
+
+__unknown_file (
+	Next room§
+°
+@ s(
+%84"__mapSet*#
+
+__unknown_file (
+
+%54*0
+
+__unknown_file (
+salle_precedente*-
+
+__unknown_file (
+Previous room•
+¢
+@ s(
+%85"__mapSet*#
+
+__unknown_file (
+
+%54*,
+
+__unknown_file (
+salle_retour*2
+
+__unknown_file (
+Back to the museum∏
+µ
+@ s(
+%86"__mapSet*#
+
+__unknown_file (
+
+%54*.
+
+__unknown_file (
+salle_inconnue*C
+
+__unknown_file ('%
+#This artifact does not exist (yet).∞
+≠
+@ s(
+%87"__mapSet*#
+
+__unknown_file (
+
+%54*/
+
+__unknown_file (
+traversee_titre*:
+
+__unknown_file (
+Crossing under the Channel≤
+Ø
+@ s(
+%88"__mapSet*#
+
+__unknown_file (
+
+%54*/
+
+__unknown_file (
+traversee_start*<
+
+__unknown_file ( 
+Start the crossing (~35 min)•
+¢
+@ s(
+%89"__mapSet*#
+
+__unknown_file (
+
+%54*.
+
+__unknown_file (
+traversee_stop*0
+
+__unknown_file (
+End the crossing“
+œ
+@ s(
+%90"__mapSet*#
+
+__unknown_file (
+
+%54*2
+
+__unknown_file (
+traversee_en_cours*Y
+
+__unknown_file (=;
+9Crossing in progress ‚Äî the museum stays usable offline.÷
+”
+@ s(
+%91"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+evt_remous*e
+
+__unknown_file (IG
+EWash under the Channel: the screen shakes, the museum stays with you.µ
+≤
+@ s(
+%92"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+evt_tunnel*D
+
+__unknown_file ((&
+$Going through the tunnel: dark mode.∆
+√
+@ s(
+%93"__mapSet*#
+
+__unknown_file (
+
+%54*,
+
+__unknown_file (
+evt_controle*S
+
+__unknown_file (75
+3British control: the interface switches to English.–
+Õ
+@ s(
+%94"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+evt_retour*_
+
+__unknown_file (CA
+?Back on the French side: the interface switches back to French.µ
+≤
+@ s(
+%95"__mapSet*#
+
+__unknown_file (
+
+%54*)
+
+__unknown_file (
+	evt_pause*E
+
+__unknown_file ()'
+%Family break: offline bilingual quiz.ø
+º
+@ s(
+%96"__mapSet*#
+
+__unknown_file (
+
+%54*'
+
+__unknown_file (	
+evt_fin*Q
+
+__unknown_file (53
+1Welcome to the French side! The crossing is over.®
+•
+@ s(
+%97"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+quiz_titre*7
+
+__unknown_file (
+Crossing quiz (offline)ú
+ô
+@ s(
+%98"__mapSet*#
+
+__unknown_file (
+
+%54*-
+
+__unknown_file (
+quiz_question*(
+
+__unknown_file (
+
+Questionô
+ñ
+@ s(
+%99"__mapSet*#
+
+__unknown_file (
+
+%54*,
+
+__unknown_file (
+quiz_valider*&
+
+__unknown_file (
+
+Submit°
+û
+@ s(
+%100"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+quiz_bonne*/
+
+__unknown_file (
+Correct answer!¢
+ü
+@ s(
+%101"__mapSet*#
+
+__unknown_file (
+
+%54*-
+
+__unknown_file (
+quiz_mauvaise*-
+
+__unknown_file (
+Wrong answer.ó
+î
+@ s(
+%102"__mapSet*#
+
+__unknown_file (
+
+%54**
+
+__unknown_file (
+
+quiz_score*%
+
+__unknown_file (	
+Score¢
+ü
+@ s(
+%103"__mapSet*#
+
+__unknown_file (
+
+%54*,
+
+__unknown_file (
+quiz_termine*.
+
+__unknown_file (
+Quiz finished!®
+•
+@ s(
+%104"__mapSet*#
+
+__unknown_file (
+
+%54*0
+
+__unknown_file (
+quiz_recommencer*0
+
+__unknown_file (
+Restart the quizå
+â
+ t(
+%105"__mapSet*"
+
+__unknown_file (
+
+%1*"
+
+__unknown_file (
+en*#
+
+__unknown_file (
+
+%54"
+ t(
+
+%1B HP
