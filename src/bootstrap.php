@@ -13,11 +13,7 @@ ini_set('display_errors', '0');
 ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
 
-session_set_cookie_params([
-    'secure' => true,
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
+session_set_cookie_params(0, '/', '', true, true);
 session_start();
 
 // config.local.php (ignoré par git) prioritaire sur l'exemple committé
