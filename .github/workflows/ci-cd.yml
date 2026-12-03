@@ -43,6 +43,9 @@ jobs:
         with:
           php-version: ${{ env.PHP_VERSION }}
           coverage: pcov
+          # Sans réglage, pcov ne mesure que src/ : templates/ et index.php
+          # apparaissaient à 0 % même exécutés par les tests
+          ini-values: pcov.directory=.
           tools: composer
 
       - name: Contrôles (lint PHP, secrets committés, structure)
@@ -68,6 +71,9 @@ jobs:
         with:
           php-version: ${{ env.PHP_VERSION }}
           coverage: pcov
+          # Sans réglage, pcov ne mesure que src/ : templates/ et index.php
+          # apparaissaient à 0 % même exécutés par les tests
+          ini-values: pcov.directory=.
           tools: composer
 
       - name: Tests PHPUnit + rapport de couverture Clover
