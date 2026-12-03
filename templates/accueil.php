@@ -14,14 +14,14 @@ $defis = [
 ?>
 <section class="hero">
     <div class="hero-texte">
-        <p class="sous-titre" data-i18n="sous_titre"><?= e(t('sous_titre')) ?></p>
-        <h1 data-i18n="titre"><?= e(t('titre')) ?></h1>
-        <p class="tagline" data-i18n="tagline"><?= e(t('tagline')) ?></p>
-        <p data-i18n="intro"><?= e(t('intro')) ?></p>
+        <p class="sous-titre"><?= e(t('sous_titre')) ?></p>
+        <h1><?= e(t('titre')) ?></h1>
+        <p class="tagline"><?= e(t('tagline')) ?></p>
+        <p><?= e(t('intro')) ?></p>
         <p class="actions">
-            <a class="btn" href="?page=musee" data-i18n="cta_musee"><?= e(t('cta_musee')) ?></a>
-            <a class="btn btn-secondaire" href="?page=casse">🧱 <span data-i18n="casse_titre"><?= e(t('casse_titre')) ?></span></a>
-            <a class="btn btn-secondaire" href="#defis" data-i18n="nav_defis"><?= e(t('nav_defis')) ?></a>
+            <a class="btn" href="?page=musee"><?= e(t('cta_musee')) ?></a>
+            <a class="btn btn-secondaire" href="?page=casse">🧱 <?= e(t('casse_titre')) ?></a>
+            <a class="btn btn-secondaire" href="#defis"><?= e(t('nav_defis')) ?></a>
         </p>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -81,16 +81,16 @@ $defis = [
 </section>
 
 <section id="defis" class="defis">
-    <h2 data-i18n="defis_titre"><?= e(t('defis_titre')) ?></h2>
+    <h2><?= e(t('defis_titre')) ?></h2>
     <div class="cards">
         <?php foreach ($defis as $idx => $defi): ?>
             <article class="card">
                 <div class="card-corps">
                     <span class="card-num"><?= str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) ?></span>
-                    <h3 data-i18n="<?= e($defi['cle']) ?>"><?= e(t($defi['cle'])) ?></h3>
-                    <p data-i18n="<?= e($defi['desc']) ?>"><?= e(t($defi['desc'])) ?></p>
+                    <h3><?= e(t($defi['cle'])) ?></h3>
+                    <p><?= e(t($defi['desc'])) ?></p>
                     <?php if (isset($defi['lien'])): ?>
-                        <p class="card-cta"><a class="tool" href="<?= $defi['lien'] ?>"><span data-i18n="defi_cta"><?= e(t('defi_cta')) ?></span> &rarr;</a></p>
+                        <p class="card-cta"><a class="tool" href="<?= $defi['lien'] ?>"><?= e(t('defi_cta')) ?> &rarr;</a></p>
                     <?php endif; ?>
                 </div>
             </article>

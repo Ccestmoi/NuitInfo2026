@@ -20,13 +20,18 @@ $profil = preference('profil', ['adulte', 'enfant']);
 // Accessibilité : texte agrandi (?texte=grand) et contraste élevé (?contraste=fort)
 $texte = preference('texte', ['normal', 'grand']);
 $contraste = preference('contraste', ['normal', 'fort']);
+// Défi Eurotunnel : mode dégradé « signal tunnel / bas débit » (?degrade=normal|faible)
+$degrade = preference('degrade', ['normal', 'faible']);
 
-// Défi Eurotunnel : ?traversee=start|stop (état 100 % en session)
+// Défi Eurotunnel : ?traversee=start|stop|reset|<étape> (état 100 % en session)
 if (isset($_GET['traversee'])) {
-    if ($_GET['traversee'] === 'start') {
+    $actionTraversee = (string) $_GET['traversee'];
+    if ($actionTraversee === 'start') {
         traversee_start();
-    } elseif ($_GET['traversee'] === 'stop') {
+    } elseif ($actionTraversee === 'stop' || $actionTraversee === 'reset') {
         traversee_stop();
+    } elseif (in_array($actionTraversee, TRAVERSEE_ETAPES, true)) {
+        traversee_declencher($actionTraversee);
     }
 }
 $traversee = traversee_etat();
@@ -56,6 +61,18 @@ if ($page === 'salle') {
 
 if ($page === '404') {
     http_response_code(404);
+}
+
+// Défi Eurotunnel — « Défi Famille sous la Manche » : liens GET whitelistés,
+// état 100 % en session. ?jeu_rep=0|1|2 répond ; ?jeu=reset rejoue.
+if (isset($_GET['jeu']) && $_GET['jeu'] === 'reset') {
+    jeu_reset();
+}
+if (isset($_GET['jeu_rep'])) {
+    $jeuRep = filter_var($_GET['jeu_rep'], FILTER_VALIDATE_INT);
+    if (is_int($jeuRep)) {
+        jeu_repondre($jeuRep);
+    }
 }
 
 // Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF,
@@ -105,6 +122,8 @@ render($page, [
     'salles' => salles(),
     'salle' => $salle,
     'traversee' => $traversee,
+    'degrade' => $degrade,
+    'jeu' => jeu_etat(),
     'quizEtat' => quiz_etat(),
     'quizQuestions' => quiz_questions(),
     'quizResultat' => $quizResultat,

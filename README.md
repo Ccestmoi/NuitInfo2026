@@ -83,35 +83,33 @@ Le défi « Re-bienvenue au PHP » impose de développer le sujet national **uni
 
 - Bouton « Démarrer la traversée » sur l'accueil → flag `$_SESSION['traversee']` + heure de départ.
 - Pendant la traversée : bannières explicites (« 🌊 Remous sous la Manche — le musée reste avec vous », etc.), le musée reste entièrement utilisable.
-- **Contrainte 100 % PHP** : le socle du site reste 100 % PHP et **entièrement fonctionnel sans JavaScript** (routage, traversée en session, quiz, casse-briques). Le mode dégradé est donc : contenu **100 % auto-hébergé** (aucun CDN, aucune requête externe, assets locaux, polices système) + toutes les pages essentielles rendues côté serveur avec données locales/JSON embarqué + quiz jouable en allers-retours serveur très légers. En **amélioration progressive** (progressive enhancement), un Service Worker auto-hébergé (`sw.js`, zéro dépendance externe) ajoute le vrai mode hors connexion navigateur : voir la section jury ci-dessous.
+- **Contrainte 100 % PHP** : zéro JavaScript, zéro Service Worker (ce serait du JS). Le mode dégradé est donc : contenu **100 % auto-hébergé** (aucun CDN, aucune requête externe, assets locaux, polices système, cache HTTP `Cache-Control` sur les assets statiques via `.htaccess`) + toutes les pages essentielles rendues côté serveur avec données locales + quiz jouable en allers-retours serveur très légers + **mode « signal tunnel / bas débit »** en PHP (`?degrade=faible`) qui masque les éléments lourds (décor animé, audioguides audio). Voir la section jury ci-dessous.
 - Fin de traversée → retour au mode normal avec message de bienvenue côté français.
 
 ## Défi Getlink – Eurotunnel : Mission sous la Manche
 
-*Présentation courte, destinée au jury, des choix d'ergonomie, d'accessibilité et de gestion du mode dégradé.*
+*Présentation courte, destinée au jury, des choix d'ergonomie, d'accessibilité et de gestion du mode dégradé. 100 % PHP + HTML + CSS/SVG, zéro JavaScript, zéro Service Worker, zéro dépendance externe (conforme à AGENTS.md).*
 
 ### Ergonomie & expérience familiale
 
-- **Cockpit LeShuttle rétractable et non intrusif**, ancré en bas de page et persistant entre les pages (`localStorage`) : barre de progression Calais → sous la Manche → Folkestone → retour à Calais, commandes Démarrer / Pause / Réinitialiser, et **déclencheurs instantanés des 5 événements** pour la démonstration jury.
-- **Mode automatique « 35 min en 60 s »** qui enchaîne les 5 événements (remous, tunnel, contrôle britannique, pause en famille, retour en France), plus les mêmes événements en manuel.
-- **Transitions théâtrales modernistes** (SVG/CSS purs, style « paquebot de Gdynia ») : mini-film Soleil→Lune avec le train LeShuttle plongeant dans le portail du tunnel, overlay de vagues de remous, grandes tuiles de contrôle frontalier UK/FR avec tampon passeport animé et bascule FR→EN (puis EN→FR) orchestrée au bon moment.
-- **Chasse au Trésor familiale en arrière-plan** : passeport à 6 tampons (2×3) accroché au cockpit, missions auto-débloquées (remous, tunnel, tampon UK, exploration d'une salle, mode hors connexion) + défi bilingue FR↔EN interactif (3 paires à relier), micro-toasts et compteur animé, récompense 6/6 (pass d'embarquement commémoratif en SVG). L'activité se joue **pendant** que la famille visite librement le musée.
+- **Barre de traversée unique et unifiée** (`.traversee-bar`, dans le flux sous l'en-tête — jamais de recouvrement du contenu ni du pied de page) : état courant de la traversée, mode automatique « ~35 min » piloté en session PHP, **déclencheurs manuels des 5 événements** (`?traversee=remous|tunnel|controle|retour|pause`) pour la démonstration jury, réinitialisation, et bascule **« Mode signal tunnel (bas débit) »**.
+- **Cinématiques pures CSS + SVG inline** (déclenchées par `@keyframes` au chargement, zéro JS) : à l'événement `tunnel`, scène moderniste Soleil → Lune (coucher géométrique, croissant, étoiles, fenêtres qui s'allument en ambre) avec le train **LeShuttle plongeant dans le portail du tunnel** et traits de lumière rythmant le trajet sous la Manche, plus lien « Passer la scène » et `body.dark` ; à `remous`, tremblement + **overlay de vagues géométriques** qui fond tout seul en CSS ; à `controle` / `retour`, grande **tuile-poster de contrôle frontalier** (ruban UK/FR, hublot, **tampon passeport animé en CSS**) avec CTA serveur qui bascule la langue FR ↔ EN en session PHP.
+- **« Défi Famille sous la Manche » 100 % serveur** (`src/jeu.php`, état en `$_SESSION`) : à l'événement « pause en famille », un panneau affiche **3 questions rapides une par une** (bilingues FR/EN, par ex. « La Manche » → *English Channel*, 35 min, Calais ↔ Folkestone) avec **3 grosses pastilles-réponses cliquables** par lien GET whitelisté (`?jeu_rep=0|1|2`) : feedback immédiat « Bravo ! » / « Presque ! », puis carte finale avec le **score (ex. 🏆 3/3 — Équipage prêt pour la Manche !)** et un bouton « Rejouer » (`?jeu=reset`). L'activité se joue pendant que la famille navigue librement dans le musée.
 
 ### Accessibilité
 
-- Contraste **WCAG AA** sur les thèmes clair et sombre (variables CSS dédiées, thème à contraste élevé disponible).
-- **Navigation 100 % clavier** : `Tab`, Entrée/Espace, `Échap` ferme film/tiroir sans piège de focus, focus déplacé sur le CTA à l'ouverture et restauré à la fermeture, `:focus-visible` net partout.
-- Annonces **`aria-live="polite"`** pour chaque changement d'état (événements, tampons, résultats du défi bilingue).
-- **`prefers-reduced-motion`** pris en compte strictement : affiche statique, tampons instantanés, aucun tremblement ni balayage.
-- **Interface bilingue FR/EN immédiate**, y compris hors connexion (pont de traduction client synchronisé avec `src/i18n.php` + pages FR/EN pré-cachées).
+- Contraste **WCAG AA** sur les thèmes clair et sombre (variables CSS dédiées + thème contraste élevé).
+- **Navigation 100 % clavier** et 100 % liens/formulaires : `Tab`, Entrée/Espace sur les liens et `<details>` natifs, `:focus-visible` net, lien d'évitement, aucun piège de focus (aucun JS).
+- Attributs **`role="status"`** sur l'état de traversée (remous) et le feedback du Défi Famille (« Bravo ! » / « Presque ! »).
+- **`prefers-reduced-motion`** strictement respecté : scène du tunnel affichée en **affiche statique** (état nuit), tampon instantané, plus de tremblement ni d'ondulation.
+- **Interface bilingue FR/EN** immédiate par rechargement serveur (`?lang=fr|en`, tables `src/i18n.php`, langue aussi forcée par la traversée : contrôle britannique → anglais, retour → français).
 
-### Gestion du mode hors connexion / dégradé (amélioration progressive)
+### Gestion du mode hors connexion / dégradé
 
-- **Architecture 100 % auto-hébergée, zéro dépendance externe** : aucun CDN, aucune requête externe, polices système, SVG inline.
-- **Socle PHP pleinement fonctionnel sans JavaScript** : routage `index.php`, traversée en `$_SESSION`, quiz et casse-briques en allers-retours serveur légers.
-- **Enrichissement progressif par Service Worker** (`sw.js` à la racine, servi en `application/javascript`, scope `/`) : pré-cache d'un **shell léger de 13 fichiers** (pages clés FR+EN, CSS, 3 scripts JS) — **0 fichier audio pré-chargé** : les 44 audioguides `.m4a` sont mis en cache **à la demande** uniquement. Stratégie **network-first avec repli sur le cache** pour les pages HTML (y compris les salles `?page=salle&id=…` visitées), cache d'abord pour l'audio, stale-while-revalidate pour les assets statiques.
-- **Pont i18n client FR↔EN hors ligne** (dictionnaire embarqué depuis `src/i18n.php`, hooks `data-i18n`) + **persistance `localStorage`** (état du cockpit, progression du jeu familial).
-- **Détection réseau réelle** (`online`/`offline`, `navigator.onLine`) + **simulateur manuel « Signal tunnel »** dans le cockpit pour tester le mode dégradé à la demande devant le jury.
+- **Zéro requête externe, 100 % auto-hébergé** : aucun CDN, aucune police externe, SVG inline, assets locaux uniquement. Le site fonctionne **entièrement sans aucune connexion externe** dès le premier chargement (aucun cache navigateur requis), et le quiz de la traversée reste jouable en allers-retours serveur ultra-légers.
+- **Pages ultra-légères** (défi Red Bull) + **`Cache-Control: public, max-age=86400`** posé par `.htaccess` sur les assets statiques (CSS, SVG, images, `.m4a`) pour limiter les re-téléchargements en connexion instable.
+- **Mode « signal tunnel / bas débit »** (`?degrade=faible`, session PHP) : bandeau d'information, décor animé/fond masqués, audioguides audio retirés des salles (la transcription textuelle suffit), animations neutralisées — le musée reste rapide, lisible et pleinement utilisable.
+- **Traversée 100 % en `$_SESSION`** (`src/traversee.php`) : les 5 événements sont déclenchés par chrono serveur ou manuellement, la langue est forcée côté serveur, et l'état du mini-jeu familial (`src/jeu.php`) persiste entre toutes les pages.
 
 ### 4. Développez façon TPS — Toyota Motor Manufacturing
 

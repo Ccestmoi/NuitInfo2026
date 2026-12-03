@@ -26,6 +26,7 @@ $GLOBALS['I18N'] = require __DIR__ . '/i18n.php';
 require __DIR__ . '/data.php';
 require __DIR__ . '/audioguide.php';
 require __DIR__ . '/traversee.php';
+require __DIR__ . '/jeu.php';
 require __DIR__ . '/quiz.php';
 require __DIR__ . '/casse.php';
 

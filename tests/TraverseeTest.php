@@ -9,7 +9,10 @@ final class TraverseeTest extends TestCase
     protected function setUp(): void
     {
         $_SESSION = [];
+        $_GET = [];
     }
+
+    /* ---------- traversée (session PHP, inchangé) ---------- */
 
     public function testAucuneTraverseeParDefaut(): void
     {
@@ -70,245 +73,250 @@ final class TraverseeTest extends TestCase
         $this->assertSame(5 * TRAVERSEE_PALIER, TRAVERSEE_DUREE);
     }
 
-    public function testEvenementsJsCoherentsAvecLaSession(): void
+    /* ---------- déclenchement manuel (démonstration jury) ---------- */
+
+    public function testDeclenchementManuelForceEvenement(): void
     {
-        $evenements = traversee_evenements();
+        traversee_declencher('tunnel');
+        $etat = traversee_etat();
+        $this->assertNotNull($etat);
+        $this->assertSame('tunnel', $etat['cle']);
+        $this->assertSame(1, $etat['etape']);
+        $this->assertFalse($etat['terminee']);
+        // le manuel a priorité sur le chrono
+        $_SESSION['traversee']['debut'] = time() - (4 * TRAVERSEE_PALIER);
+        $this->assertSame('tunnel', traversee_etat()['cle']);
+    }
+
+    public function testDeclenchementManuelRefuseCleInvalide(): void
+    {
+        traversee_declencher('pirate');
+        $this->assertNull(traversee_etat());
+    }
+
+    public function testDeclenchementManuelControleForceAnglais(): void
+    {
+        traversee_declencher('controle');
+        $this->assertSame('en', traversee_langue_forcee(traversee_etat()));
+        traversee_declencher('retour');
+        $this->assertSame('fr', traversee_langue_forcee(traversee_etat()));
+        traversee_stop();
+        $this->assertNull(traversee_etat());
+    }
+
+    public function testNomsCourtDesEtapes(): void
+    {
         $this->assertSame(
-            ['remous', 'tunnel', 'uk-control', 'family-pause', 'fr-return'],
-            array_column($evenements, 'id')
+            ['remous' => 'bar_pill_remous', 'tunnel' => 'bar_pill_tunnel', 'controle' => 'bar_pill_controle', 'retour' => 'bar_pill_retour', 'pause' => 'bar_pill_pause'],
+            TRAVERSEE_NOMS
         );
-        // mêmes clés de session que TRAVERSEE_ETAPES (l'ordre JS suit la
-        // séquence demandée : pause en famille avant le retour en France)
-        $cles = array_column($evenements, 'cle');
-        sort($cles);
-        $attendues = TRAVERSEE_ETAPES;
-        sort($attendues);
-        $this->assertSame($attendues, $cles);
-        // « at » croissant, dans [0, 1]
-        $precedent = -1.0;
-        foreach ($evenements as $e) {
-            $this->assertGreaterThanOrEqual(0.0, $e['at']);
-            $this->assertLessThan(1.0, $e['at']);
-            $this->assertGreaterThanOrEqual($precedent, $e['at']);
-            $precedent = $e['at'];
+        foreach (TRAVERSEE_NOMS as $cleI18n) {
+            $this->assertArrayHasKey($cleI18n, $GLOBALS['I18N']['fr']);
+            $this->assertArrayHasKey($cleI18n, $GLOBALS['I18N']['en']);
         }
-        // langues forcées : contrôle britannique -> en, retour -> fr
-        $this->assertSame('en', $evenements[2]['lang']);
-        $this->assertSame('fr', $evenements[4]['lang']);
-        $this->assertSame(60000, TRAVERSEE_DUREE_MS);
     }
 
-    public function testIdDepuisCle(): void
+    /* ---------- « Défi Famille sous la Manche » 100 % PHP (src/jeu.php) ---------- */
+
+    public function testJeuQuestionsBilinguesEtWellFormed(): void
     {
-        $this->assertSame('uk-control', traversee_id_depuis_cle('controle'));
-        $this->assertSame('family-pause', traversee_id_depuis_cle('pause'));
-        $this->assertSame('fr-return', traversee_id_depuis_cle('retour'));
-        $this->assertSame('remous', traversee_id_depuis_cle('remous'));
-        $this->assertSame('tunnel', traversee_id_depuis_cle('tunnel'));
-        $this->assertNull(traversee_id_depuis_cle('fin'));
+        $this->assertCount(3, JEU_QUESTIONS, 'Le Défi Famille compte 3 questions');
+        foreach (JEU_QUESTIONS as $q) {
+            $this->assertNotSame('', trim($q['q_fr']));
+            $this->assertNotSame('', trim($q['q_en']));
+            $this->assertCount(3, $q['r_fr'], '3 réponses par question (FR)');
+            $this->assertCount(3, $q['r_en'], '3 réponses par question (EN)');
+            $this->assertGreaterThanOrEqual(0, $q['bonne']);
+            $this->assertLessThan(3, $q['bonne']);
+        }
     }
 
-    public function testI18nClientContientCockpitEtEvenementsFrEn(): void
+    public function testJeuEtatInitial(): void
     {
-        $data = traversee_i18n_pour_client();
-        $this->assertArrayHasKey('fr', $data);
-        $this->assertArrayHasKey('en', $data);
-        $clesRequises = [
-            'cockpit_titre', 'cockpit_start', 'cockpit_pause', 'cockpit_reset',
-            'cockpit_demo', 'cockpit_hors_connexion', 'cockpit_en_ligne', 'cockpit_hors_ligne',
-            'wp_calais', 'wp_manche', 'wp_folkestone', 'wp_retour',
-            'evt_nom_remous', 'evt_nom_tunnel', 'evt_nom_uk', 'evt_nom_pause', 'evt_nom_retour',
-            'evt_remous', 'evt_tunnel', 'evt_controle', 'evt_retour', 'evt_pause', 'evt_fin',
-            'toast_hors_ligne', 'toast_en_ligne', 'toast_demarrage',
-            'bandeau_hors_connexion', 'traversee_titre', 'lang_switch',
-        ];
-        foreach (['fr', 'en'] as $lang) {
-            foreach ($clesRequises as $cle) {
-                $this->assertArrayHasKey($cle, $data[$lang], "Clé $cle manquante en $lang");
-                $this->assertNotEmpty($data[$lang][$cle]);
+        $jeu = jeu_etat();
+        $this->assertSame(0, $jeu['index']);
+        $this->assertSame(0, $jeu['score']);
+        $this->assertNull($jeu['dernier']);
+        $this->assertFalse(jeu_termine($jeu));
+    }
+
+    public function testJeuRepondreAvanceScoreEtFeedback(): void
+    {
+        // Q1 : bonne réponse
+        $r = jeu_repondre(JEU_QUESTIONS[0]['bonne']);
+        $this->assertTrue($r['bonne']);
+        $this->assertFalse($r['termine']);
+        $jeu = jeu_etat();
+        $this->assertSame(1, $jeu['index']);
+        $this->assertSame(1, $jeu['score']);
+        $this->assertSame(['q' => 0, 'choix' => JEU_QUESTIONS[0]['bonne'], 'bonne' => true], $jeu['dernier']);
+        // Q2 : mauvaise réponse (feedback « Presque ! »)
+        $mauvais = (JEU_QUESTIONS[1]['bonne'] + 1) % 3;
+        $r = jeu_repondre($mauvais);
+        $this->assertFalse($r['bonne']);
+        $this->assertSame(1, jeu_etat()['score'], 'Le score n’augmente pas sur une erreur');
+        $this->assertFalse(jeu_etat()['dernier']['bonne']);
+        // Q3 : bonne réponse -> défi terminé
+        $r = jeu_repondre(JEU_QUESTIONS[2]['bonne']);
+        $this->assertTrue($r['bonne']);
+        $this->assertTrue($r['termine']);
+        $this->assertTrue(jeu_termine());
+        $this->assertSame(2, jeu_etat()['score']);
+    }
+
+    public function testJeuRepondreHorsLimitesSansEffet(): void
+    {
+        foreach ([9, -1] as $choix) {
+            $r = jeu_repondre($choix);
+            $this->assertSame(-1, $r['choix']);
+            $this->assertSame(0, jeu_etat()['index'], 'Un choix hors 0|1|2 ne change rien');
+        }
+    }
+
+    public function testJeuTermineResteTermineEtReset(): void
+    {
+        foreach (JEU_QUESTIONS as $q) {
+            jeu_repondre($q['bonne']);
+        }
+        $this->assertTrue(jeu_termine());
+        $this->assertSame(3, jeu_etat()['index']);
+        $this->assertSame(3, jeu_etat()['score']);
+        // répondre après la fin : sans effet, reste terminé
+        $r = jeu_repondre(0);
+        $this->assertTrue($r['termine']);
+        $this->assertSame(3, jeu_etat()['index']);
+        // « Rejouer »
+        jeu_reset();
+        $this->assertFalse(isset($_SESSION['jeu']), 'jeu_reset vide la session');
+        $jeu = jeu_etat();
+        $this->assertSame(0, $jeu['index']);
+        $this->assertSame(0, $jeu['score']);
+        $this->assertFalse(jeu_termine($jeu));
+    }
+
+    /* ---------- invariant zéro JavaScript / zéro Service Worker ---------- */
+
+    public function testAucunFichierJsNiSwDansLeProjet(): void
+    {
+        $racine = dirname(__DIR__);
+        $iterateur = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($racine, FilesystemIterator::SKIP_DOTS));
+        $js = [];
+        foreach ($iterateur as $fichier) {
+            $chemin = $fichier->getPathname();
+            if (str_contains($chemin, '/.git/') || str_contains($chemin, '/vendor/') || str_contains($chemin, '/.tools/')) {
+                continue;
+            }
+            if ($fichier->isFile() && str_ends_with($chemin, '.js')) {
+                $js[] = $chemin;
             }
         }
-        // parité FR/EN sur les familles ajoutées pour le cockpit
-        foreach (['cockpit_', 'toast_', 'wp_', 'evt_nom_', 'bandeau_'] as $prefixe) {
-            $clesFr = array_filter(array_keys($data['fr']), fn (string $c) => str_starts_with($c, $prefixe));
-            $clesEn = array_filter(array_keys($data['en']), fn (string $c) => str_starts_with($c, $prefixe));
-            sort($clesFr);
-            sort($clesEn);
-            $this->assertSame(array_values($clesFr), array_values($clesEn), "Parité FR/EN rompue pour $prefixe");
+        $this->assertSame([], $js, 'Aucun fichier .js ne doit exister : ' . implode(', ', $js));
+        $this->assertFileDoesNotExist($racine . '/sw.js');
+        $this->assertDirectoryDoesNotExist($racine . '/assets/js');
+    }
+
+    public function testAucunScriptNiHandlerJsDansLesSources(): void
+    {
+        $racine = dirname(__DIR__);
+        $fichiers = array_merge(
+            glob($racine . '/*.php') ?: [],
+            glob($racine . '/templates/*.php') ?: [],
+            glob($racine . '/src/*.php') ?: [],
+            [$racine . '/.htaccess']
+        );
+        foreach ($fichiers as $f) {
+            $contenu = (string) file_get_contents($f);
+            $this->assertStringNotContainsString('<script', $contenu, "Balise <script> interdite dans $f");
+            $this->assertStringNotContainsString('serviceWorker', $contenu, "Service Worker interdit dans $f");
+            $this->assertStringNotContainsString('sw.js', $contenu, "sw.js interdit dans $f");
+            $this->assertStringNotContainsString('data-i18n', $contenu, "Hook JS data-i18n à purger dans $f");
+            $this->assertStringNotContainsString('TRAVERSEE_BOOT', $contenu, "Boot JSON JS à purger dans $f");
+            $this->assertDoesNotMatchRegularExpression('/\son(click|load|change|submit|keydown|keyup|input|error|mouseover)\\s*=/i', $contenu, "Handler on*= interdit dans $f");
         }
     }
 
-    public function testServiceWorkerPresentEtPrecacheSansAudio(): void
+    public function testLayoutBarreUnifieeEtSansJs(): void
     {
-        $sw = file_get_contents(dirname(__DIR__) . '/sw.js');
-        $this->assertNotFalse($sw);
-        // app shell + routes clés pré-cachés (moteur + cinématiques + jeu)
-        foreach (['/', '/?page=musee', '/?page=quiz', '/?page=casse', '/?page=accueil&lang=en', '/assets/css/style.css', '/assets/js/traversee.js', '/assets/js/traversee-cinema.js', '/assets/js/traversee-jeu.js'] as $url) {
-            $this->assertStringContainsString($url, $sw);
-        }
-        // version de cache incrémentée à chaque évolution du shell (v3 = mini-jeu familial)
-        $this->assertStringContainsString("var CACHE = 'musee-manche-v3';", $sw);
-        // les 44 fichiers audio ne doivent PAS être dans le pre-cache (SHELL)
-        $this->assertMatchesRegularExpression('/var SHELL = \[(.*?)\];/s', $sw);
-        preg_match('/var SHELL = \[(.*?)\];/s', $sw, $m);
-        $this->assertStringNotContainsString('audio', $m[1]);
-        $this->assertStringNotContainsString('.m4a', $m[1]);
-        // mais le cache paresseux des .m4a existe dans le gestionnaire fetch
-        $this->assertStringContainsString('.m4a', $sw);
-        $this->assertStringContainsString("req.mode === 'navigate'", $sw);
-        $this->assertStringContainsString('caches.match', $sw);
+        $layout = (string) file_get_contents(dirname(__DIR__) . '/templates/layout.php');
+        $this->assertStringContainsString('traversee-bar', $layout, 'La barre de traversée unifiée doit exister');
+        $this->assertStringContainsString('traversee-events', $layout, 'Les 5 pastilles de déclenchement doivent exister');
+        $this->assertStringContainsString('traversee-pill', $layout);
+        $this->assertStringContainsString('panneaux', $layout, 'Un seul panneau actif à la fois, carte centrée');
+        $this->assertStringContainsString('jeu-defi', $layout, 'Le Défi Famille est rendu directement dans le panneau pause');
+        $this->assertStringContainsString('scene-tunnel.php', $layout, 'La scène tunnel est incluse quand l’étape est active');
+        $this->assertStringContainsString('degrade', $layout, 'La bascule bas débit doit exister');
+        $this->assertStringNotContainsString('traversee-banniere', $layout, 'L’ancienne bannière dupliquée doit être supprimée');
+        $this->assertStringNotContainsString('jeu-passeport', $layout, 'L’ancien passeport bingo doit être supprimé');
     }
 
-    public function testLayoutExposeLeMoteurEtEnregistreLeSw(): void
+    public function testHtaccessPropreEtAvecCacheStatique(): void
     {
-        $layout = file_get_contents(dirname(__DIR__) . '/templates/layout.php');
-        $this->assertNotFalse($layout);
-        $this->assertStringContainsString('navigator.serviceWorker.register', $layout);
-        $this->assertStringContainsString('sw.js', $layout);
-        $this->assertStringContainsString('window.TRAVERSEE_BOOT', $layout);
-        $this->assertStringContainsString('window.TRAVERSEE_I18N', $layout);
-        $this->assertStringContainsString('traversee_i18n_pour_client()', $layout);
-        $this->assertStringContainsString('data-i18n', $layout);
-        // moteur d'abord, puis la cinématique, puis le mini-jeu (defer conserve l'ordre)
-        $posMoteur = strpos($layout, 'assets/js/traversee.js');
-        $posCinema = strpos($layout, 'assets/js/traversee-cinema.js');
-        $posJeu = strpos($layout, 'assets/js/traversee-jeu.js');
-        $this->assertNotFalse($posMoteur);
-        $this->assertNotFalse($posCinema);
-        $this->assertNotFalse($posJeu);
-        $this->assertLessThan($posCinema, $posMoteur, 'traversee.js doit être chargé avant traversee-cinema.js');
-        $this->assertLessThan($posJeu, $posCinema, 'traversee-cinema.js doit être chargé avant traversee-jeu.js');
+        $ht = (string) file_get_contents(dirname(__DIR__) . '/.htaccess');
+        // règles AGENTS.md conservées
+        $this->assertStringContainsString('RedirectMatch 403', $ht);
+        $this->assertStringContainsString('AddType audio/mp4 .m4a', $ht);
+        $this->assertStringContainsString('X-Content-Type-Options', $ht);
+        $this->assertStringContainsString('AddOutputFilterByType DEFLATE', $ht);
+        // plus de JS / SW
+        $this->assertStringNotContainsString('sw.js', $ht);
+        $this->assertStringNotContainsString('AddType application/javascript', $ht);
+        $this->assertStringNotContainsString('Service-Worker-Allowed', $ht);
+        $this->assertStringNotContainsString('php_value', $ht);
+        $this->assertStringNotContainsString('php_flag', $ht);
+        // cache HTTP des assets statiques (mode bas débit)
+        $this->assertStringContainsString('Cache-Control', $ht);
+        $this->assertStringContainsString('.m4a', $ht);
     }
 
-    public function testI18nClientInclutCinemaEtBorderFrEn(): void
+    public function testI18nClesEurotunnelFrEn(): void
     {
-        $data = traversee_i18n_pour_client();
-        $clesRequises = [
-            'cinema_titre', 'cinema_passer', 'cinema_aria_film', 'cinema_aria_vagues',
-            'cinema_annonce_tunnel', 'cinema_annonce_remous', 'cinema_annonce_controle',
-            'cinema_annonce_retour', 'cinema_annonce_tampon', 'cinema_annonce_langue',
-            'border_titre_uk', 'border_sous_titre_uk', 'border_texte_uk', 'border_cta_uk',
-            'border_auto', 'border_stamp_uk', 'border_accueil_uk',
-            'border_titre_fr', 'border_sous_titre_fr', 'border_texte_fr', 'border_cta_fr',
-            'border_stamp_fr', 'border_accueil_fr',
-        ];
         foreach (['fr', 'en'] as $lang) {
-            foreach ($clesRequises as $cle) {
-                $this->assertArrayHasKey($cle, $data[$lang], "Clé $cle manquante en $lang");
-                $this->assertNotEmpty($data[$lang][$cle]);
+            foreach (['traversee_titre', 'traversee_start', 'traversee_stop',
+                      'bar_pill_remous', 'bar_pill_tunnel', 'bar_pill_controle', 'bar_pill_pause', 'bar_pill_retour',
+                      'bar_reset', 'bar_degrade_on', 'bar_degrade_off', 'bar_degrade_actif', 'bar_fin',
+                      'tile_uk_titre', 'tile_uk_sous', 'tile_uk_texte', 'tile_uk_cta', 'tile_uk_stamp',
+                      'tile_fr_titre', 'tile_fr_sous', 'tile_fr_texte', 'tile_fr_cta', 'tile_fr_stamp',
+                      'scene_titre', 'scene_continuer', 'scene_aria',
+                      'jeu_titre', 'jeu_sous', 'jeu_question', 'jeu_bravo', 'jeu_presque',
+                      'jeu_termine', 'jeu_score', 'jeu_rejouer', 'jeu_crew'] as $cle) {
+                $this->assertArrayHasKey($cle, $GLOBALS['I18N'][$lang], "Clé $cle manquante en $lang");
+                $this->assertNotSame('', trim($GLOBALS['I18N'][$lang][$cle]), "Clé $cle vide en $lang");
             }
         }
-        // parité FR/EN sur toutes les familles cinématiques
-        foreach (['cinema_', 'border_'] as $prefixe) {
-            $clesFr = array_values(array_filter(array_keys($data['fr']), fn (string $c) => str_starts_with($c, $prefixe)));
-            $clesEn = array_values(array_filter(array_keys($data['en']), fn (string $c) => str_starts_with($c, $prefixe)));
-            sort($clesFr);
-            sort($clesEn);
-            $this->assertSame($clesFr, $clesEn, "Parité FR/EN rompue pour $prefixe");
-        }
-        // les accroches data-i18n des templates utilisent des clés embarquées
-        $this->assertArrayHasKey('musee_titre', $data['fr']);
-        $this->assertArrayHasKey('quiz_titre', $data['en']);
-        $this->assertArrayHasKey('defi_eurotunnel', $data['fr']);
-        $this->assertArrayHasKey('salle_artefacts', $data['en']);
+        // parité FR/EN globale (toutes les clés, pas seulement Eurotunnel)
+        $fr = array_keys($GLOBALS['I18N']['fr']);
+        $en = array_keys($GLOBALS['I18N']['en']);
+        sort($fr);
+        sort($en);
+        $this->assertSame($fr, $en, 'Parité FR/EN exacte sur toutes les clés i18n');
     }
 
-    public function testTemplatesOntDesAccrochesI18n(): void
+    public function testReadmeSectionJuryEurotunnelAJour(): void
     {
-        foreach (['accueil', 'musee', 'quiz', 'salle', 'layout'] as $tpl) {
-            $contenu = file_get_contents(dirname(__DIR__) . '/templates/' . $tpl . '.php');
-            $this->assertNotFalse($contenu);
-            $this->assertStringContainsString('data-i18n', $contenu, "$tpl.php doit porter des accroches data-i18n");
-        }
-    }
-
-    public function testCinemaJsExisteEtAccrocheLeMoteur(): void
-    {
-        $js = file_get_contents(dirname(__DIR__) . '/assets/js/traversee-cinema.js');
-        $this->assertNotFalse($js);
-        $this->assertStringContainsString('window.TraverseeEngine', $js);
-        $this->assertStringContainsString("Engine.on('traversee:event'", $js);
-        $this->assertStringContainsString('window.TraverseeCinema', $js);
-        $this->assertStringContainsString('claims', $js);
-        $this->assertStringContainsString('Escape', $js);
-        $this->assertStringContainsString('prefers-reduced-motion', $js);
-        // les 4 séquences
-        foreach (['jouerFilm', 'montrerVagues', 'ouvrirTile', 'confirmerTile'] as $fn) {
-            $this->assertStringContainsString($fn, $js);
-        }
-    }
-
-    public function testJeuJsExisteEtExposeSonApi(): void
-    {
-        $js = file_get_contents(dirname(__DIR__) . '/assets/js/traversee-jeu.js');
-        $this->assertNotFalse($js);
-        $this->assertStringContainsString('window.TraverseeJeu', $js);
-        $this->assertStringContainsString('traversee:jeu:v1', $js);
-        $this->assertStringContainsString('localStorage', $js);
-        // API extensible requise
-        foreach (['open', 'close', 'toggle', 'reset', 'getProgress', 'registerActivity'] as $fn) {
-            $this->assertStringContainsString($fn, $js);
-        }
-        // les 6 missions + le défi bilingue + les hooks moteur
-        foreach (['remous', 'tunnel', 'uk', 'explorer', 'offline', 'bilingue'] as $id) {
-            $this->assertStringContainsString("'" . $id . "'", $js);
-        }
-        $this->assertStringContainsString("Engine.on('traversee:event'", $js);
-        $this->assertStringContainsString("Engine.on('traversee:offline'", $js);
-        $this->assertStringContainsString("family-pause", $js);
-        $this->assertStringContainsString('prefers-reduced-motion', $js);
-    }
-
-    public function testI18nClientInclutJeuFrEn(): void
-    {
-        $data = traversee_i18n_pour_client();
-        $clesJeu = [
-            'jeu_titre', 'jeu_sous_titre', 'jeu_badge', 'jeu_fermer',
-            'jeu_m1', 'jeu_m2', 'jeu_m3', 'jeu_m4', 'jeu_m5', 'jeu_m6',
-            'jeu_verrouille', 'jeu_debloque', 'jeu_toast',
-            'jeu_match_titre', 'jeu_match_ok', 'jeu_match_ko', 'jeu_match_restant',
-            'jeu_gagne_titre', 'jeu_gagne_texte', 'jeu_rejouer',
-            'jeu_aria_ouvert', 'jeu_aria_tampon', 'jeu_aria_gagne',
-        ];
-        foreach (['fr', 'en'] as $lang) {
-            foreach ($clesJeu as $cle) {
-                $this->assertArrayHasKey($cle, $data[$lang], "Clé $cle manquante en $lang");
-                $this->assertNotEmpty($data[$lang][$cle]);
-            }
-        }
-        // parité FR/EN complète sur la famille jeu_
-        $clesFr = array_values(array_filter(array_keys($data['fr']), fn (string $c) => str_starts_with($c, 'jeu_')));
-        $clesEn = array_values(array_filter(array_keys($data['en']), fn (string $c) => str_starts_with($c, 'jeu_')));
-        sort($clesFr);
-        sort($clesEn);
-        $this->assertSame($clesFr, $clesEn, 'Parité FR/EN rompue pour jeu_');
-        $this->assertCount(23, $clesFr);
-    }
-
-    public function testReadmeContientLaSectionJuryEurotunnel(): void
-    {
-        $readme = file_get_contents(dirname(__DIR__) . '/README.md');
-        $this->assertNotFalse($readme);
+        $readme = (string) file_get_contents(dirname(__DIR__) . '/README.md');
         $this->assertStringContainsString('## Défi Getlink – Eurotunnel : Mission sous la Manche', $readme);
-        // ergonomie + accessibilité + mode dégradé documentés
-        $this->assertStringContainsString('Ergonomie', $readme);
-        $this->assertStringContainsString('Accessibilité', $readme);
+        $this->assertStringContainsString('zéro JavaScript', $readme);
         $this->assertStringContainsString('WCAG AA', $readme);
-        $this->assertStringContainsString('aria-live', $readme);
         $this->assertStringContainsString('prefers-reduced-motion', $readme);
-        $this->assertStringContainsString('mode hors connexion', $readme);
-        $this->assertStringContainsString('Service Worker', $readme);
-        $this->assertStringContainsString('13 fichiers', $readme);
-        // le vieux bullet « pas de Service Worker » ne doit plus exister
-        $this->assertStringNotContainsString('pas de Service Worker (ce serait du JS)', $readme);
+        $this->assertStringContainsString('signal tunnel', $readme);
+        $this->assertStringContainsString('Cache-Control', $readme);
+        $this->assertStringContainsString('$_SESSION', $readme);
+        // le mini-jeu décrit est le « Défi Famille » à 3 questions
+        $this->assertStringContainsString('Défi Famille sous la Manche', $readme);
+        $this->assertStringContainsString('3 questions', $readme);
+        $this->assertStringNotContainsString('6 tampons', $readme);
+        // le README ne doit plus décrire de Service Worker pour ce défi
+        $this->assertStringNotContainsString('sw.js', $readme);
+        $this->assertStringNotContainsString('Service Worker auto-hébergé (`sw.js`', $readme);
     }
 
-    public function testHtaccessSertLeSwEnJavascriptAvecScopeRacine(): void
+    public function testSceneTunnelPresenteEtSansJs(): void
     {
-        $ht = file_get_contents(dirname(__DIR__) . '/.htaccess');
-        $this->assertNotFalse($ht);
-        $this->assertStringContainsString('AddType application/javascript .js', $ht);
-        $this->assertStringContainsString('Service-Worker-Allowed "/"', $ht);
-        $this->assertStringContainsString('sw.js', $ht);
+        $scene = (string) file_get_contents(dirname(__DIR__) . '/templates/scene-tunnel.php');
+        $this->assertStringContainsString('<svg', $scene);
+        $this->assertStringContainsString('g-train', $scene);
+        $this->assertStringContainsString('soleil', $scene);
+        $this->assertStringContainsString('lune', $scene);
+        $this->assertStringNotContainsString('<script', $scene);
     }
 }
