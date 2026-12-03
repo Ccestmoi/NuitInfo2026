@@ -50,7 +50,7 @@ $autorisees = $jouable ? casse_positions_autorisees($casse) : [];
     <h1><?= e(t('casse_titre')) ?></h1>
     <p class="tagline"><?= e(t('casse_intro')) ?></p>
 
-    <div class="casse-tableau" role="status">
+    <div class="casse-tableau" id="jeu" role="status">
         <span><?= e(t('casse_niveau')) ?> <strong><?= (int) $casse['niveau'] ?>/<?= count(casse_niveaux()) ?></strong></span>
         <span><?= e(t('quiz_score')) ?> <strong><?= (int) $casse['score'] ?></strong></span>
         <span><?= e(t('casse_vies')) ?> <strong aria-label="<?= (int) $casse['vies'] ?>"><?= str_repeat('❤️', max(0, (int) $casse['vies'])) ?></strong></span>

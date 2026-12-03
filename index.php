@@ -87,7 +87,8 @@ if ($page === 'casse') {
     $casse = casse_partie_session($_SESSION['casse'] ?? null, $largeurRaquette);
     if (isset($_GET['action'])) {
         $_SESSION['casse'] = casse_action($casse, $_GET, $largeurRaquette);
-        header('Location: ?page=casse', true, 303);
+        // #jeu : après chaque coup, la page s'ouvre directement sur le jeu (téléphone)
+        header('Location: ?page=casse#jeu', true, 303);
         exit;
     }
     // Le trajet n'est animé qu'une fois : un rechargement affiche la position finale
