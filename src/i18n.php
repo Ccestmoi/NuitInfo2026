@@ -37,6 +37,10 @@ return [
         'lang_switch' => 'English',
         'theme_sombre' => 'Mode sombre',
         'theme_clair' => 'Mode clair',
+        'salle_suivante' => 'Salle suivante',
+        'salle_precedente' => 'Salle précédente',
+        'salle_retour' => 'Retour au musée',
+        'salle_inconnue' => 'Cet artefact n’existe pas (encore).',
     ],
     'en' => [
         'nav_accueil' => 'Home',
@@ -66,5 +70,9 @@ return [
         'lang_switch' => 'Français',
         'theme_sombre' => 'Dark mode',
         'theme_clair' => 'Light mode',
+        'salle_suivante' => 'Next room',
+        'salle_precedente' => 'Previous room',
+        'salle_retour' => 'Back to the museum',
+        'salle_inconnue' => 'This artifact does not exist (yet).',
     ],
 ];

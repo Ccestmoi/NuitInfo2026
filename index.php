@@ -22,10 +22,18 @@ if (isset($_GET['theme']) && in_array($_GET['theme'], ['clair', 'sombre'], true)
 }
 $theme = $_SESSION['theme'] ?? 'clair';
 
-// Routage minimal : ?page=accueil|musee (liste blanche anti-injection)
+// Routage minimal : ?page=accueil|musee|salle (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
-$pages = ['accueil', 'musee'];
+$pages = ['accueil', 'musee', 'salle'];
 if (!in_array($page, $pages, true)) {
+    http_response_code(404);
+    $page = '404';
+}
+
+// Index de la salle (?page=salle&i=N) : entier borné, jamais trusté tel quel
+$salleIndex = isset($_GET['i']) ? (int) $_GET['i'] : 0;
+$salle = salle($salleIndex);
+if ($page === 'salle' && $salle === null) {
     http_response_code(404);
     $page = '404';
 }
@@ -36,5 +44,7 @@ render($page, [
     'lang' => $lang,
     'theme' => $theme,
     'salles' => salles(),
+    'salle' => $salle,
+    'salleIndex' => $salleIndex,
     'annee' => (int) date('Y'),
 ]);

@@ -54,3 +54,12 @@ function salles(): array
         ],
     ];
 }
+
+/**
+ * Retourne une salle par son index (0-based), ou null si hors limites.
+ */
+function salle(int $index): ?array
+{
+    $salles = salles();
+    return $salles[$index] ?? null;
+}
