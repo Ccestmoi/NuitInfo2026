@@ -4,29 +4,111 @@ declare(strict_types=1);
 
 /** @var string $lang @var array $quizEtat @var array $quizQuestions @var array|null $quizResultat */
 
-$termine = $quizEtat['index'] >= count($quizQuestions);
-$q = $quizQuestions[min($quizEtat['index'], count($quizQuestions) - 1)];
+$total = count($quizQuestions);
 $cleQ = $lang === 'en' ? 'q_en' : 'q_fr';
 $cleR = $lang === 'en' ? 'r_en' : 'r_fr';
+$cleFait = $lang === 'en' ? 'fait_en' : 'fait_fr';
+$dernier = $quizEtat['dernier'];
 ?>
 <section class="quiz-section">
     <h1><?= e(t('quiz_titre')) ?></h1>
 
-    <?php if ($termine): ?>
-        <div class="quiz">
-            <p class="resultat bonne"><?= e(t('quiz_termine')) ?></p>
-            <p><span class="score"><?= e(t('quiz_score')) ?> : <?= (int) $quizEtat['score'] ?> / <?= count($quizQuestions) ?></span></p>
-            <p><a class="btn" href="?page=quiz&amp;quiz=reset"><?= e(t('quiz_recommencer')) ?></a></p>
+    <?php if ($quizEtat['termine']): ?>
+        <?php
+        $score = $quizEtat['score'];
+        $precision = (int) round(100 * $score / max($total, 1));
+        $rang = quiz_rang($score, $total);
+        ?>
+        <div class="quiz quiz-resultats">
+            <h2 class="quiz-resultats-titre"><?= e(t('quiz_resultats_titre')) ?></h2>
+
+            <div class="passe-musee tier-<?= (int) $rang ?>">
+                <span class="passe-hublot" aria-hidden="true">
+                    <svg width="34" height="34" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
+                </span>
+                <span class="passe-corps">
+                    <strong><?= e(t('quiz_passe')) ?></strong>
+                    <span class="passe-rang"><?= e(t('quiz_rang_' . $rang)) ?></span>
+                    <span class="passe-score"><?= (int) $score ?> / <?= (int) $total ?> · <?= e(t('quiz_precision')) ?> : <?= $precision ?> %</span>
+                </span>
+            </div>
+
+            <p class="quiz-rang-desc"><?= e(t('quiz_rang_' . $rang . '_desc')) ?></p>
+            <p><span class="score"><?= e(t('quiz_score')) ?> : <?= (int) $score ?> / <?= (int) $total ?></span></p>
+
+            <h3 class="quiz-revoir-titre"><?= e(t('quiz_revoir')) ?></h3>
+            <ol class="quiz-recap">
+                <?php foreach ($quizQuestions as $i => $q): ?>
+                    <?php $rep = $quizEtat['reponses'][$i] ?? null; ?>
+                    <li class="recap-item <?= $rep !== null && $rep['bonne'] ? 'bonne' : 'mauvaise' ?>">
+                        <p class="recap-q"><?= (int) ($i + 1) ?>. <?= e($q[$cleQ]) ?></p>
+                        <?php if ($rep !== null): ?>
+                            <p class="recap-r"><?= e(t('quiz_votre_reponse')) ?> : <strong><?= e($q[$cleR][$rep['choix']]) ?></strong>
+                                <?php if (!$rep['bonne']): ?> — <?= e(t('quiz_bonne_reponse')) ?> : <strong><?= e($q[$cleR][$q['bonne']]) ?></strong><?php endif; ?>
+                            </p>
+                        <?php endif; ?>
+                        <p class="recap-fait"><?= e(t('quiz_fait')) ?> <?= e($q[$cleFait]) ?></p>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+
+            <p class="actions">
+                <a class="btn" href="?page=quiz&amp;quiz=reset"><?= e(t('quiz_rejouer')) ?></a>
+                <a class="btn btn-secondaire" href="?page=musee"><?= e(t('voir_musee')) ?></a>
+            </p>
         </div>
+
+    <?php elseif ($quizEtat['en_attente'] && $dernier !== null): ?>
+        <?php
+        $qD = $quizQuestions[$dernier['q']];
+        $estDerniere = $dernier['q'] >= $total - 1;
+        $progression = (int) round(100 * ($dernier['q'] + 1) / max($total, 1));
+        ?>
+        <div class="quiz quiz-feedback">
+            <p class="quiz-progres" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $progression ?>">
+                <span class="quiz-progres-bar" style="--p: <?= $progression / 100 ?>"></span>
+            </p>
+            <p class="quiz-etape"><?= e(t('quiz_question')) ?> <?= (int) ($dernier['q'] + 1) ?> / <?= (int) $total ?></p>
+            <p class="resultat <?= $dernier['bonne'] ? 'bonne' : 'mauvaise' ?>">
+                <?= e($dernier['bonne'] ? t('quiz_bonne') : t('quiz_mauvaise')) ?>
+            </p>
+            <fieldset class="quiz-recap-question">
+                <legend><?= e($qD[$cleQ]) ?></legend>
+                <ul class="quiz-options">
+                    <?php foreach ($qD[$cleR] as $i => $rep): ?>
+                        <?php
+                        $classes = [];
+                        if ($i === $qD['bonne']) {
+                            $classes[] = 'opt-bonne';
+                        }
+                        if ($i === $dernier['choix']) {
+                            $classes[] = $dernier['bonne'] ? 'opt-choisie-bonne' : 'opt-choisie-mauvaise';
+                        }
+                        ?>
+                        <li class="<?= implode(' ', $classes) ?>">
+                            <?= e($rep) ?>
+                            <?php if ($i === $dernier['choix']): ?> — <?= e(t('quiz_votre_reponse')) ?><?php endif; ?>
+                            <?php if ($i === $qD['bonne']): ?> — <?= e(t('quiz_bonne_reponse')) ?><?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </fieldset>
+            <p class="quiz-fait"><strong><?= e(t('quiz_fait')) ?></strong> <?= e($qD[$cleFait]) ?></p>
+            <p><a class="btn" href="?page=quiz&amp;quiz=suite"><?= e($estDerniere ? t('quiz_voir_resultats') : t('quiz_suivant')) ?></a></p>
+        </div>
+
     <?php else: ?>
+        <?php
+        $qIndex = min($quizEtat['index'], $total - 1);
+        $q = $quizQuestions[$qIndex];
+        $progression = (int) round(100 * $qIndex / max($total, 1));
+        ?>
         <div class="quiz">
-            <?php if ($quizResultat !== null): ?>
-                <p class="resultat <?= $quizResultat['bonne'] ? 'bonne' : 'mauvaise' ?>">
-                    <?= e($quizResultat['bonne'] ? t('quiz_bonne') : t('quiz_mauvaise')) ?>
-                </p>
-            <?php endif; ?>
+            <p class="quiz-progres" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $progression ?>">
+                <span class="quiz-progres-bar" style="--p: <?= $progression / 100 ?>"></span>
+            </p>
             <p><span class="score"><?= e(t('quiz_score')) ?> : <?= (int) $quizEtat['score'] ?></span>
-                — <?= e(t('quiz_question')) ?> <?= (int) $quizEtat['index'] + 1 ?> / <?= count($quizQuestions) ?></p>
+                — <?= e(t('quiz_question')) ?> <?= (int) ($qIndex + 1) ?> / <?= (int) $total ?></p>
             <form method="post" action="?page=quiz">
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <fieldset>

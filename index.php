@@ -58,11 +58,15 @@ if ($page === '404') {
     http_response_code(404);
 }
 
-// Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF
+// Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF,
+// navigation GET ?quiz=suite (question suivante / résultats) et ?quiz=reset
 $quizResultat = null;
 if ($page === 'quiz') {
-    if (isset($_GET['quiz']) && $_GET['quiz'] === 'reset') {
+    $quizAction = $_GET['quiz'] ?? null;
+    if ($quizAction === 'reset') {
         quiz_reset();
+    } elseif ($quizAction === 'suite') {
+        quiz_suite();
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!csrf_verifier()) {
