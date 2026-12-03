@@ -11,7 +11,7 @@ declare(strict_types=1);
         <?php foreach ($salles as $salle): ?>
             <li class="artefact">
                 <span class="annee"><?= (int) $salle['annee'] ?></span>
-                <h2><?= e($lang === 'en' ? $salle['titre_en'] : $salle['titre_fr']) ?></h2>
+                <h2><a href="?page=salle&amp;id=<?= (int) $salle['annee'] ?>"><?= e($lang === 'en' ? $salle['titre_en'] : $salle['titre_fr']) ?></a></h2>
                 <p><?= e($lang === 'en' ? $salle['desc_en'] : $salle['desc_fr']) ?></p>
             </li>
         <?php endforeach; ?>

@@ -22,12 +22,25 @@ if (isset($_GET['theme']) && in_array($_GET['theme'], ['clair', 'sombre'], true)
 }
 $theme = $_SESSION['theme'] ?? 'clair';
 
-// Routage minimal : ?page=accueil|musee (liste blanche anti-injection)
+// Routage minimal : ?page=accueil|musee|salle (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
-$pages = ['accueil', 'musee'];
+$pages = ['accueil', 'musee', 'salle'];
 if (!in_array($page, $pages, true)) {
-    http_response_code(404);
     $page = '404';
+}
+
+// Salle demandée : ?page=salle&id=2016 (id = année, entier uniquement)
+$salle = null;
+if ($page === 'salle') {
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    $salle = is_int($id) ? salle($id) : null;
+    if ($salle === null) {
+        $page = '404';
+    }
+}
+
+if ($page === '404') {
+    http_response_code(404);
 }
 
 render($page, [
@@ -36,5 +49,6 @@ render($page, [
     'lang' => $lang,
     'theme' => $theme,
     'salles' => salles(),
+    'salle' => $salle,
     'annee' => (int) date('Y'),
 ]);

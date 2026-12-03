@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
-/** @var string $template @var string $page @var string $lang @var string $theme @var array $salles @var int $annee */
+/** @var string $template @var string $page @var string $lang @var string $theme @var array $salles @var ?array $salle @var int $annee */
 
 $autreLang = $lang === 'fr' ? 'en' : 'fr';
 $autreTheme = $theme === 'sombre' ? 'clair' : 'sombre';
+
+// Lien vers la page courante (garde la salle affichée quand on change de langue/thème)
+$pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] : '');
 ?>
 <!doctype html>
 <html lang="<?= e($lang) ?>">
@@ -24,12 +27,12 @@ $autreTheme = $theme === 'sombre' ? 'clair' : 'sombre';
         </a>
         <nav class="site-nav" aria-label="Navigation principale">
             <a href="?page=accueil" class="<?= $page === 'accueil' ? 'active' : '' ?>"><?= e(t('nav_accueil')) ?></a>
-            <a href="?page=musee" class="<?= $page === 'musee' ? 'active' : '' ?>"><?= e(t('nav_musee')) ?></a>
+            <a href="?page=musee" class="<?= in_array($page, ['musee', 'salle'], true) ? 'active' : '' ?>"><?= e(t('nav_musee')) ?></a>
             <a href="?page=accueil#defis"><?= e(t('nav_defis')) ?></a>
         </nav>
         <div class="site-tools">
-            <a class="tool" href="?page=<?= e($page) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
-            <a class="tool" href="?page=<?= e($page) ?>&amp;theme=<?= e($autreTheme) ?>"><?= e($autreTheme === 'sombre' ? t('theme_sombre') : t('theme_clair')) ?></a>
+            <a class="tool" href="<?= e($pageCourante) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
+            <a class="tool" href="<?= e($pageCourante) ?>&amp;theme=<?= e($autreTheme) ?>"><?= e($autreTheme === 'sombre' ? t('theme_sombre') : t('theme_clair')) ?></a>
         </div>
     </header>
 
