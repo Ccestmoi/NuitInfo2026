@@ -39,6 +39,18 @@ function t(string $key): string
     return $GLOBALS['I18N'][$lang][$key] ?? $GLOBALS['I18N']['fr'][$key] ?? $key;
 }
 
+/**
+ * Préférence visiteur lue dans ?$cle= (liste blanche), gardée en session.
+ * La première valeur de $valeurs est la valeur par défaut.
+ */
+function preference(string $cle, array $valeurs): string
+{
+    if (isset($_GET[$cle]) && in_array($_GET[$cle], $valeurs, true)) {
+        $_SESSION[$cle] = $_GET[$cle];
+    }
+    return $_SESSION[$cle] ?? $valeurs[0];
+}
+
 /** Lit un champ traduit d'une salle/artefact (ex. 'titre' → titre_fr), repli sur le français. */
 function champ(array $item, string $cle): string
 {

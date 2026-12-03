@@ -10,23 +10,16 @@ declare(strict_types=1);
 
 require __DIR__ . '/src/bootstrap.php';
 
+// Préférences du visiteur, gardées en session (valeur par défaut en premier)
 // Langue (?lang=fr|en) — prépare le défi Eurotunnel (interface FR/EN)
-if (isset($_GET['lang']) && in_array($_GET['lang'], ['fr', 'en'], true)) {
-    $_SESSION['lang'] = $_GET['lang'];
-}
-$lang = $_SESSION['lang'] ?? 'fr';
-
+$lang = preference('lang', ['fr', 'en']);
 // Thème (?theme=clair|sombre) — prépare le mode sombre du défi Eurotunnel
-if (isset($_GET['theme']) && in_array($_GET['theme'], ['clair', 'sombre'], true)) {
-    $_SESSION['theme'] = $_GET['theme'];
-}
-$theme = $_SESSION['theme'] ?? 'clair';
-
+$theme = preference('theme', ['clair', 'sombre']);
 // Public (?profil=enfant|adulte) — textes simples + grandes icônes, ou plus de détails
-if (isset($_GET['profil']) && in_array($_GET['profil'], ['enfant', 'adulte'], true)) {
-    $_SESSION['profil'] = $_GET['profil'];
-}
-$profil = $_SESSION['profil'] ?? 'adulte';
+$profil = preference('profil', ['adulte', 'enfant']);
+// Accessibilité : texte agrandi (?texte=grand) et contraste élevé (?contraste=fort)
+$texte = preference('texte', ['normal', 'grand']);
+$contraste = preference('contraste', ['normal', 'fort']);
 
 // Routage minimal : ?page=accueil|musee|salle (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
@@ -55,6 +48,8 @@ render($page, [
     'lang' => $lang,
     'theme' => $theme,
     'profil' => $profil,
+    'texte' => $texte,
+    'contraste' => $contraste,
     'salles' => salles(),
     'salle' => $salle,
     'annee' => (int) date('Y'),

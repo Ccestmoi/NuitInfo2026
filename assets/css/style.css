@@ -21,7 +21,40 @@ body.dark {
     --bord: #33363d;
 }
 
+/* --- Accessibilité : contraste élevé (prioritaire sur clair/sombre) --- */
+body.contraste {
+    --fond: #000000;
+    --texte: #ffffff;
+    --carte: #000000;
+    --accent: #ffd400;
+    --accent-fond: #000000;
+    --bord: #ffffff;
+}
+body.contraste a { text-decoration: underline; }
+body.contraste .artefact, body.contraste .card { border-width: 2px; }
+body.contraste .btn { color: #000; }
+
+/* --- Accessibilité : texte agrandi (tout est en rem, donc tout grandit) --- */
+html.grand-texte { font-size: 125%; }
+
 * { box-sizing: border-box; }
+
+/* Focus clavier toujours bien visible */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Lien d'évitement : caché, apparaît au premier Tab */
+.lien-evitement {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    z-index: 10;
+}
+.lien-evitement:focus { top: 1rem; }
+body.contraste .lien-evitement { color: #000; }
 
 body {
     margin: 0;
