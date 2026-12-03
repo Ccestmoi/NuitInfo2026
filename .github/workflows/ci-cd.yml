@@ -7,7 +7,11 @@
 #      consommé par le scan SonarCloud du défi Toyota)
 #   2. job "deploy"   : si la validation passe, envoi des fichiers
 #                        par FTP/FTPS vers l'hébergement Infomaniak
-# Sur une pull request : seul le job "validate" tourne.
+# Sur une pull request : les jobs "validate" et "sonarcloud" tournent.
+# Le scan SonarCloud y poste le check « SonarCloud Code Analysis » exigé
+# par la protection de main (le workflow Toyota, lui, ne tourne que sur
+# push main) : les PR ne sont ainsi plus bloquées en attente d'un check
+# qui n'arrive jamais. Le déploiement FTP reste réservé à main.
 #
 # Secrets à configurer dans GitHub (Settings > Secrets and variables
 # > Actions) : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_PORT,
@@ -48,6 +52,36 @@ jobs:
         run: |
           composer install --no-interaction --no-progress
           vendor/bin/phpunit --coverage-clover=coverage.xml
+  sonarcloud:
+    name: Analyse SonarCloud (Quality Gate)
+    needs: validate            # ne tourne que si la validation a réussi
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code (historique complet pour le scan)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Installer PHP ${{ env.PHP_VERSION }}
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: pcov
+          tools: composer
+
+      - name: Tests PHPUnit + rapport de couverture Clover
+        run: |
+          composer install --no-interaction --no-progress
+          vendor/bin/phpunit --coverage-clover=coverage.xml
+
+      # Sur une PR, l'action détecte seule le contexte (sonar.pullrequest.*)
+      # et poste le check « SonarCloud Code Analysis » sur la pull request.
+      - name: Scan SonarCloud
+        uses: SonarSource/sonarcloud-github-action@ba3875ecf642b2129de2b589510c81a8b53dbf4e # master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   deploy:
     name: Déploiement FTP vers Infomaniak
     needs: validate            # ne tourne que si la validation a réussi
