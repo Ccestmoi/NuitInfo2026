@@ -1312,6 +1312,27 @@ body.enfant .btn { border-radius: 999px; }
 
 .casse-statut { text-align: center; font-weight: 600; margin: 1rem 0 0.5rem; }
 .casse-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+/* Ancre #jeu (redirection après chaque coup) : ne pas passer sous l'en-tête collant,
+   et saut immédiat (le défilement doux ferait glisser la page à chaque coup) */
+.casse-tableau { scroll-margin-top: 13rem; }
+html:has(.casse-tableau) { scroll-behavior: auto; }
+
+/* Téléphone : tout le jeu (score, terrain, colonnes, boutons) tient sur un écran */
+@media (max-width: 640px) {
+    .casse-tableau { scroll-margin-top: 0.5rem; margin: 0.5rem 0; gap: 0.2rem 1rem; font-size: 0.9rem; }
+    /* Terrain moins haut : les cases deviennent plus larges que hautes, la
+       logique (grille 9 × 13) ne change pas, tout est positionné en % */
+    .casse-terrain { aspect-ratio: auto; height: min(48svh, calc((100vw - 2rem) * 13 / 9)); }
+    .casse-colonne { min-height: 2.4rem; }
+    .casse-statut { margin: 0.5rem 0; font-size: 0.9rem; }
+    /* Les deux « Lancer » côte à côte, « Nouvelle partie » en dessous */
+    .casse-actions { gap: 0.5rem; }
+    .casse-actions .btn { flex: 1 1 40%; padding: 0.5rem 0.4rem; font-size: 0.76rem; letter-spacing: 0.02em; white-space: nowrap; }
+}
+/* Très petits écrans : le libellé passe sur 2 lignes plutôt que d'être coupé */
+@media (max-width: 359px) {
+    .casse-actions .btn { white-space: normal; }
+}
 .casse-messages { list-style: none; padding: 0; margin: 1rem auto 0; max-width: 30rem; }
 .casse-messages li { padding: 0.2rem 0; }
 .casse-regles { max-width: 30rem; margin: 1.5rem auto 0; }
