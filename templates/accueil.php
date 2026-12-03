@@ -6,8 +6,8 @@ declare(strict_types=1);
 
 $defis = [
     ['cle' => 'defi_php', 'desc' => 'defi_php_desc'],
-    ['cle' => 'defi_casse', 'desc' => 'defi_casse_desc'],
-    ['cle' => 'defi_eurotunnel', 'desc' => 'defi_eurotunnel_desc'],
+    ['cle' => 'defi_casse', 'desc' => 'defi_casse_desc', 'lien' => '?page=casse'],
+    ['cle' => 'defi_eurotunnel', 'desc' => 'defi_eurotunnel_desc', 'lien' => '?page=accueil&amp;traversee=start'],
     ['cle' => 'defi_tps', 'desc' => 'defi_tps_desc'],
     ['cle' => 'defi_redbull', 'desc' => 'defi_redbull_desc'],
 ];
@@ -88,6 +88,9 @@ $defis = [
                     <span class="card-num"><?= str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) ?></span>
                     <h3><?= e(t($defi['cle'])) ?></h3>
                     <p><?= e(t($defi['desc'])) ?></p>
+                    <?php if (isset($defi['lien'])): ?>
+                        <p class="card-cta"><a class="tool" href="<?= $defi['lien'] ?>"><?= e(t('defi_cta')) ?> &rarr;</a></p>
+                    <?php endif; ?>
                 </div>
             </article>
         <?php endforeach; ?>

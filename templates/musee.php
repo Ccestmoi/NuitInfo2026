@@ -18,4 +18,13 @@ declare(strict_types=1);
             </li>
         <?php endforeach; ?>
     </ol>
+
+    <aside class="musee-cta">
+        <h2><?= e(t('musee_cta_titre')) ?></h2>
+        <p><?= e(t('musee_cta_desc')) ?></p>
+        <p class="actions">
+            <a class="btn" href="?page=quiz"><?= e(t('nav_quiz')) ?></a>
+            <a class="btn btn-secondaire" href="?page=casse"><?= e(t('nav_casse')) ?></a>
+        </p>
+    </aside>
 </section>
