@@ -93,3 +93,8 @@ notes-perso/
 
 # --- Déploiement FTP (état local de FTP-Deploy-Action) ---
 .ftp-deploy-sync-state.json
+
+# --- Sonar scanner (local) ---
+.scannerwork/
+sonar-analysis/
+trivy-report.json
