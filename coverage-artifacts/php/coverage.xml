@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1796339236">
-  <project timestamp="1796339236" name="Clover Coverage">
+<coverage generated="1796341077">
+  <project timestamp="1796341077" name="Clover Coverage">
     <file name="index.php">
       <line num="12" type="stmt" count="9"/>
       <line num="16" type="stmt" count="9"/>
@@ -325,6 +325,56 @@
       <line num="414" type="stmt" count="2"/>
       <line num="415" type="stmt" count="2"/>
       <metrics loc="417" ncloc="337" classes="0" methods="0" coveredmethods="0" conditionals="0" coveredconditionals="0" statements="195" coveredstatements="189" elements="195" coveredelements="189"/>
+    </file>
+    <file name="src/couverture.php">
+      <line num="26" type="stmt" count="9"/>
+      <line num="27" type="stmt" count="9"/>
+      <line num="28" type="stmt" count="9"/>
+      <line num="29" type="stmt" count="9"/>
+      <line num="30" type="stmt" count="3"/>
+      <line num="33" type="stmt" count="7"/>
+      <line num="34" type="stmt" count="7"/>
+      <line num="35" type="stmt" count="7"/>
+      <line num="36" type="stmt" count="7"/>
+      <line num="37" type="stmt" count="7"/>
+      <line num="38" type="stmt" count="7"/>
+      <line num="40" type="stmt" count="7"/>
+      <line num="42" type="stmt" count="7"/>
+      <line num="43" type="stmt" count="7"/>
+      <line num="52" type="stmt" count="5"/>
+      <line num="53" type="stmt" count="5"/>
+      <line num="54" type="stmt" count="5"/>
+      <line num="55" type="stmt" count="5"/>
+      <line num="56" type="stmt" count="5"/>
+      <line num="57" type="stmt" count="5"/>
+      <line num="58" type="stmt" count="5"/>
+      <line num="59" type="stmt" count="2"/>
+      <line num="62" type="stmt" count="5"/>
+      <line num="63" type="stmt" count="2"/>
+      <line num="66" type="stmt" count="5"/>
+      <line num="67" type="stmt" count="5"/>
+      <line num="78" type="stmt" count="4"/>
+      <line num="79" type="stmt" count="4"/>
+      <line num="80" type="stmt" count="1"/>
+      <line num="81" type="stmt" count="1"/>
+      <line num="85" type="stmt" count="4"/>
+      <line num="86" type="stmt" count="4"/>
+      <line num="87" type="stmt" count="4"/>
+      <line num="88" type="stmt" count="4"/>
+      <line num="89" type="stmt" count="1"/>
+      <line num="90" type="stmt" count="1"/>
+      <line num="91" type="stmt" count="1"/>
+      <line num="94" type="stmt" count="3"/>
+      <line num="95" type="stmt" count="2"/>
+      <line num="96" type="stmt" count="2"/>
+      <line num="98" type="stmt" count="1"/>
+      <line num="99" type="stmt" count="1"/>
+      <line num="100" type="stmt" count="1"/>
+      <line num="102" type="stmt" count="1"/>
+      <line num="103" type="stmt" count="1"/>
+      <line num="104" type="stmt" count="1"/>
+      <line num="105" type="stmt" count="1"/>
+      <metrics loc="107" ncloc="79" classes="0" methods="0" coveredmethods="0" conditionals="0" coveredconditionals="0" statements="47" coveredstatements="47" elements="47" coveredelements="47"/>
     </file>
     <file name="src/data.php">
       <line num="19" type="stmt" count="57"/>
@@ -1437,6 +1487,6 @@
       <line num="63" type="stmt" count="5"/>
       <metrics loc="64" ncloc="62" classes="0" methods="0" coveredmethods="0" conditionals="0" coveredconditionals="0" statements="40" coveredstatements="40" elements="40" coveredelements="40"/>
     </file>
-    <metrics files="16" loc="2202" ncloc="1974" classes="0" methods="0" coveredmethods="0" conditionals="0" coveredconditionals="0" statements="1388" coveredstatements="1127" elements="1388" coveredelements="1127"/>
+    <metrics files="17" loc="2309" ncloc="2053" classes="0" methods="0" coveredmethods="0" conditionals="0" coveredconditionals="0" statements="1435" coveredstatements="1174" elements="1435" coveredelements="1174"/>
   </project>
 </coverage>
