@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Point d'entrée unique du site (front controller).
+ * 100 % PHP, zéro JavaScript : les interactions passent par des liens
+ * et des paramètres GET, l'état est conservé en session.
+ */
+
+require __DIR__ . '/src/bootstrap.php';
+
+// Langue (?lang=fr|en) — prépare le défi Eurotunnel (interface FR/EN)
+if (isset($_GET['lang']) && in_array($_GET['lang'], ['fr', 'en'], true)) {
+    $_SESSION['lang'] = $_GET['lang'];
+}
+$lang = $_SESSION['lang'] ?? 'fr';
+
+// Thème (?theme=clair|sombre) — prépare le mode sombre du défi Eurotunnel
+if (isset($_GET['theme']) && in_array($_GET['theme'], ['clair', 'sombre'], true)) {
+    $_SESSION['theme'] = $_GET['theme'];
+}
+$theme = $_SESSION['theme'] ?? 'clair';
+
+// Routage minimal : ?page=accueil|musee (liste blanche anti-injection)
+$page = $_GET['page'] ?? 'accueil';
+$pages = ['accueil', 'musee'];
+if (!in_array($page, $pages, true)) {
+    http_response_code(404);
+    $page = '404';
+}
+
+render($page, [
+    'template' => $page,
+    'page' => $page,
+    'lang' => $lang,
+    'theme' => $theme,
+    'salles' => salles(),
+    'annee' => (int) date('Y'),
+]);

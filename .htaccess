@@ -1,0 +1,31 @@
+# ============================================================
+# .htaccess — racine du site (docroot = /web/ chez Infomaniak)
+# ============================================================
+
+# Bloquer l'accès direct aux dossiers non publics
+RedirectMatch 403 ^/(src|templates|tests|scripts|\.github)/
+RedirectMatch 403 ^/config\.local\.php$
+
+# Réécriture vers le front controller (les pages existantes restent servies telles quelles)
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+
+# Compression des réponses (défi Red Bull : pages légères)
+<IfModule mod_deflate.c>
+    AddOutputFileByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml
+</IfModule>
+
+# En-têtes de sécurité
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# PHP : limite mémoire basse (défi Red Bull : < 300 Mo) et pas d'affichage des erreurs en prod
+<IfModule mod_php.c>
+    php_value memory_limit 32M
+    php_flag display_errors off
+</IfModule>

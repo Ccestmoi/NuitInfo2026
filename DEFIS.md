@@ -48,15 +48,15 @@
 
 ## 2. Sélection retenue (Sujet 2026 : Musée des réussites de l'Humanité 2006–2046)
 
-Les **5 défis choisis** s'intègrent directement dans le scénario du sujet sans coût d'API ni installation locale :
+Les **5 défis choisis** (sélection définitive) s'intègrent directement dans le scénario du sujet sans coût d'API ni installation locale :
 
-1. **Re-bienvenue au PHP** *(UFA Schuman Dugny)* — Architecture PHP 8 propre sur l'hébergement web (gestion des salles, artefacts 2006–2046 et contributions visiteurs).
-2. **Casse-site** *(Capgemini)* — Bouton « Effacement mémoriel » illustrant les souvenirs de 2046 qui s'effacent (dislocation des éléments DOM et altération des textes).
-3. **Faire revenir une mascotte d'antan** *(CESI Arras)* — Robot-archiviste rétro interactif commentant les inventions de chaque salle avec des répliques pré-générées.
-4. **All in sur l'expérience utilisateur** *(CGI)* — Musée accessible au plus grand nombre : navigation clavier complète, contrastes élevés, taille de texte réglable, balises ARIA.
-5. **GreenSkill** *(Salvia Développement)* — Zéro framework lourd, illustrations des inventions en SVG inline, poids minimal et mode basse consommation.
+1. **Re-bienvenue au PHP** *(UFA Schuman Dugny)* — Tout le site développé **uniquement en PHP** : zéro JavaScript, zéro framework, zéro autre langage. Architecture propre, typage strict, sécurité.
+2. **Casse-site** *(Capgemini)* — Revisité en **casse-briques « Casse-mémoire 2046 »** : les briques sont des souvenirs/artefacts du musée que la balle détruit. 100 % PHP (état du jeu en session, rendu HTML/CSS, aucun JS).
+3. **Défi Getlink Eurotunnel** *(Getlink – Eurotunnel)* — Mode **« Traversée sous la Manche »** : remous (l'écran tremble), passage dans le tunnel (mode sombre), contrôle britannique (interface en anglais), retour côté français (français), pause en famille (quiz bilingue FR/EN hors connexion).
+4. **Développez façon TPS** *(Toyota Motor Manufacturing)* — Usine logicielle : repo GitHub public, workflow SonarCloud (3 lignes, template fourni), branche `main` protégée (Quality Gate), secret `SONAR_TOKEN`, **≥ 20 commits** sur la nuit, tests PHPUnit avec rapport de couverture.
+5. **Prends tes ailes !** *(Red Bull)* — **≤ 300 Mo de mémoire** lors de la visite du site : PHP allégé (`memory_limit` bas, opcache, streaming des données), assets 100 % auto-hébergés et minifiés, aucun CDN.
 
-*(Jokers en cas de contrainte spécifique sur la fiche officielle d'un défi : **Litha Coffee Loading** ou **Conforme by design**).*
+Les spécifications détaillées de chaque défi (éléments attendus, critères d'évaluation, intégration concrète) sont dans `README.md`, section « Spécifications détaillées par défi ». Ce README sert de **guidage pour l'IA** et l'équipe pendant la nuit.
 
 ---
 

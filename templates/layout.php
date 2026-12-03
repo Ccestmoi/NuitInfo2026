@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var string $template @var string $page @var string $lang @var string $theme @var array $salles @var int $annee */
+
+$autreLang = $lang === 'fr' ? 'en' : 'fr';
+$autreTheme = $theme === 'sombre' ? 'clair' : 'sombre';
+?>
+<!doctype html>
+<html lang="<?= e($lang) ?>">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= e(t('titre')) ?> — <?= e(t('sous_titre')) ?></title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b6cb0'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+</head>
+<body class="<?= $theme === 'sombre' ? 'dark' : '' ?>">
+    <header class="site-header">
+        <a class="brand" href="?page=accueil">
+            <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor" opacity="0.15"/><text x="16" y="22" font-size="16" text-anchor="middle" fill="currentColor">M</text></svg>
+            <span><?= e(t('titre')) ?></span>
+        </a>
+        <nav class="site-nav" aria-label="Navigation principale">
+            <a href="?page=accueil" class="<?= $page === 'accueil' ? 'active' : '' ?>"><?= e(t('nav_accueil')) ?></a>
+            <a href="?page=musee" class="<?= $page === 'musee' ? 'active' : '' ?>"><?= e(t('nav_musee')) ?></a>
+            <a href="?page=accueil#defis"><?= e(t('nav_defis')) ?></a>
+        </nav>
+        <div class="site-tools">
+            <a class="tool" href="?page=<?= e($page) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
+            <a class="tool" href="?page=<?= e($page) ?>&amp;theme=<?= e($autreTheme) ?>"><?= e($autreTheme === 'sombre' ? t('theme_sombre') : t('theme_clair')) ?></a>
+        </div>
+    </header>
+
+    <main id="contenu">
+        <?php require __DIR__ . '/' . $template . '.php'; ?>
+    </main>
+
+    <footer class="site-footer">
+        <p><?= e(t('pied')) ?> · <?= $annee ?></p>
+    </footer>
+</body>
+</html>
