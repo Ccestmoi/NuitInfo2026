@@ -37,9 +37,9 @@ if ($langForcee !== null) {
 // Langue utilisée par t() et champ() pour cette requête (sans toucher au choix en session)
 $GLOBALS['LANGUE'] = $lang;
 
-// Routage minimal : ?page=accueil|musee|salle|quiz (liste blanche anti-injection)
+// Routage minimal : ?page=accueil|musee|salle|quiz|casse (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
-$pages = ['accueil', 'musee', 'salle', 'quiz'];
+$pages = ['accueil', 'musee', 'salle', 'quiz', 'casse'];
 if (!in_array($page, $pages, true)) {
     $page = '404';
 }
@@ -75,6 +75,21 @@ if ($page === 'quiz') {
     }
 }
 
+// Casse-mémoire 2046 (défi Capgemini) : partie en session, chaque action
+// redirige vers ?page=casse (Post/Redirect/Get : F5 ne rejoue pas le tour)
+$casse = null;
+if ($page === 'casse') {
+    $largeurRaquette = $profil === 'enfant' ? 5 : 3;
+    $casse = $_SESSION['casse'] ?? casse_nouvelle_partie($largeurRaquette);
+    if (isset($_GET['action'])) {
+        $_SESSION['casse'] = casse_action($casse, $_GET, $largeurRaquette);
+        header('Location: ?page=casse', true, 303);
+        exit;
+    }
+    // Le trajet n'est animé qu'une fois : un rechargement affiche la position finale
+    $_SESSION['casse'] = ['trajet' => []] + $casse;
+}
+
 render($page, [
     'template' => $page,
     'page' => $page,
@@ -89,5 +104,6 @@ render($page, [
     'quizEtat' => quiz_etat(),
     'quizQuestions' => quiz_questions(),
     'quizResultat' => $quizResultat,
+    'casse' => $casse,
     'annee' => (int) date('Y'),
 ]);

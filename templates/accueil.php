@@ -20,6 +20,7 @@ $defis = [
         <p><?= e(t('intro')) ?></p>
         <p class="actions">
             <a class="btn" href="?page=musee"><?= e(t('cta_musee')) ?></a>
+            <a class="btn btn-secondaire" href="?page=casse">🧱 <?= e(t('casse_titre')) ?></a>
             <a class="btn btn-secondaire" href="#defis"><?= e(t('nav_defis')) ?></a>
         </p>
     </div>
