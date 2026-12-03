@@ -2,19 +2,22 @@
 # .htaccess — racine du site (docroot = /web/ chez Infomaniak)
 # ============================================================
 
-# Bloquer l'accès direct aux dossiers non publics
+# Bloquer l'accès direct aux dossiers non publics, aux fichiers dotfiles et aux logs
 RedirectMatch 403 ^/(src|templates|tests|scripts|\.github)/
 RedirectMatch 403 ^/config\.local\.php$
+RedirectMatch 403 /\.
+RedirectMatch 403 \.log$
 
-# Réécriture vers le front controller (les pages existantes restent servies telles quelles)
+# Réécriture vers le front controller (les fichiers existants restent servis tels quels)
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
 
 # Compression des réponses (défi Red Bull : pages légères)
-<IfModule mod_deflate.c>
-    AddOutputFileByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml
+# (AddOutputFileByType n'existe plus en Apache 2.4 : utiliser AddOutputFilterByType)
+<IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml
 </IfModule>
 
 # En-têtes de sécurité
@@ -22,10 +25,4 @@ RewriteRule ^ index.php [QSA,L]
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
-</IfModule>
-
-# PHP : limite mémoire basse (défi Red Bull : < 300 Mo) et pas d'affichage des erreurs en prod
-<IfModule mod_php.c>
-    php_value memory_limit 32M
-    php_flag display_errors off
 </IfModule>
