@@ -43,7 +43,6 @@ $RECYCLE.BIN/
 # --- PHP / Composer ---
 vendor/
 composer.phar
-composer.lock
 *.log
 
 # --- Node / outillage JS (si besoin un jour) ---

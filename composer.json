@@ -1,0 +1,17 @@
+{
+    "name": "ccestmoi/nuitinfo2026",
+    "description": "Musée des réussites de l'Humanité 2006-2046 — Nuit de l'Info 2026 (100 % PHP, zéro dépendance externe)",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "psr/log": "^3.0"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    }
+}
