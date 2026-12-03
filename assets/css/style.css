@@ -183,6 +183,18 @@ h2 { font-size: 1.4rem; }
 }
 .salle-nav .suivante { margin-left: auto; }
 
+/* --- Audioguide --- */
+.audioguide {
+    background: var(--accent-fond);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    margin: 1.5rem 0;
+}
+.audioguide h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.audioguide audio { width: 100%; }
+.audioguide-note { font-size: 0.85rem; margin: 0.5rem 0 0; }
+
 .artefact details { margin-top: 0.4rem; }
 .artefact summary { color: var(--accent); cursor: pointer; font-weight: 600; }
 

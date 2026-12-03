@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** @var string $profil @var array $salles @var array $salle */
+/** @var string $lang @var string $profil @var array $salles @var array $salle */
 
 // Salles voisines pour la navigation précédente / suivante
 $annees = array_column($salles, 'annee');
@@ -11,6 +11,7 @@ $precedente = $salles[$position - 1] ?? null;
 $suivante = $salles[$position + 1] ?? null;
 
 $enfant = $profil === 'enfant';
+$audio = fichier_audioguide($salle['annee'], $lang, $profil);
 ?>
 <section class="salle">
     <p><a href="?page=musee">← <?= e(t('retour_musee')) ?></a></p>
@@ -21,6 +22,15 @@ $enfant = $profil === 'enfant';
     <?php endif; ?>
     <h1><?= e(champ($salle, 'titre')) ?></h1>
     <p class="tagline"><?= e(champ($salle, $enfant ? 'enfant' : 'desc')) ?></p>
+
+    <?php if (is_file(dirname(__DIR__) . '/' . $audio)): ?>
+        <aside class="audioguide" aria-labelledby="audioguide-titre">
+            <h2 id="audioguide-titre"><?= e(t('audioguide')) ?></h2>
+            <!-- preload="none" : rien n'est téléchargé avant d'appuyer sur lecture (Red Bull) -->
+            <audio controls preload="none" src="<?= e($audio) ?>"></audio>
+            <p class="audioguide-note"><?= e(t('audioguide_transcription')) ?></p>
+        </aside>
+    <?php endif; ?>
 
     <h2><?= e(t('salle_artefacts')) ?></h2>
     <ul class="timeline">
