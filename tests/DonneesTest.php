@@ -32,15 +32,15 @@ final class DonneesTest extends TestCase
 
     public function testSalleRetourneLaBonneSalle(): void
     {
-        $salle = salle(0);
+        $salle = salle(2007);
         $this->assertNotNull($salle);
         $this->assertSame(2007, $salle['annee']);
-        $this->assertSame(2046, salle(10)['annee']);
+        $this->assertSame(2046, salle(2046)['annee']);
     }
 
-    public function testSalleHorsLimitesRetourneNull(): void
+    public function testSalleAnneeInconnueRetourneNull(): void
     {
-        $this->assertNull(salle(11));
+        $this->assertNull(salle(2005));
         $this->assertNull(salle(-1));
     }
 }
