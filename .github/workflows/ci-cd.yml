@@ -78,4 +78,9 @@ jobs:
             **/vendor/**
             **/*.log
             **/.env*
+          # ⚠️ TEMPORAIRE (one-shot) : vide le dossier distant avant l'envoi
+          # pour supprimer le index.html placeholder d'Infomaniak.
+          # À RETIRER après le prochain run (sinon config.local.php côté
+          # serveur serait supprimé à chaque push).
+          dangerous-clean-slate: true
           log-level: standard
