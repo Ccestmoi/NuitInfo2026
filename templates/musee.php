@@ -7,8 +7,8 @@ declare(strict_types=1);
 $enfant = $profil === 'enfant';
 ?>
 <section class="musee">
-    <h1><?= e(t('musee_titre')) ?></h1>
-    <p><?= e(t('musee_intro')) ?></p>
+    <h1 data-i18n="musee_titre"><?= e(t('musee_titre')) ?></h1>
+    <p data-i18n="musee_intro"><?= e(t('musee_intro')) ?></p>
     <ol class="timeline">
         <?php foreach ($salles as $salle): ?>
             <li class="artefact">
@@ -23,10 +23,10 @@ $enfant = $profil === 'enfant';
     </ol>
 
     <aside class="musee-cta">
-        <h2><?= e(t('musee_cta_titre')) ?></h2>
-        <p><?= e(t('musee_cta_desc')) ?></p>
+        <h2 data-i18n="musee_cta_titre"><?= e(t('musee_cta_titre')) ?></h2>
+        <p data-i18n="musee_cta_desc"><?= e(t('musee_cta_desc')) ?></p>
         <p class="actions">
-            <a class="btn" href="?page=quiz"><?= e(t('nav_quiz')) ?></a>
+            <a class="btn" href="?page=quiz" data-i18n="nav_quiz"><?= e(t('nav_quiz')) ?></a>
         </p>
     </aside>
 </section>

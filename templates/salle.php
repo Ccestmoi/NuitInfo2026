@@ -14,9 +14,9 @@ $enfant = $profil === 'enfant';
 $audio = fichier_audioguide($salle['annee'], $lang, $profil);
 ?>
 <section class="salle">
-    <p><a href="?page=musee">← <?= e(t('retour_musee')) ?></a></p>
+    <p><a href="?page=musee">← <span data-i18n="retour_musee"><?= e(t('retour_musee')) ?></span></a></p>
 
-    <p class="sous-titre"><?= e(t('salle')) ?> <?= (int) $salle['annee'] ?></p>
+    <p class="sous-titre"><span data-i18n="salle"><?= e(t('salle')) ?></span> <?= (int) $salle['annee'] ?></p>
     <?php if ($enfant): ?>
         <p class="icone-salle" role="img" aria-label="<?= e(champ($salle, 'titre')) ?>"><?= e($salle['icone']) ?></p>
     <?php endif; ?>
@@ -25,14 +25,14 @@ $audio = fichier_audioguide($salle['annee'], $lang, $profil);
 
     <?php if (is_file(dirname(__DIR__) . '/' . $audio)): ?>
         <aside class="audioguide" aria-labelledby="audioguide-titre">
-            <h2 id="audioguide-titre"><?= e(t('audioguide')) ?></h2>
+            <h2 id="audioguide-titre" data-i18n="audioguide"><?= e(t('audioguide')) ?></h2>
             <!-- preload="none" : rien n'est téléchargé avant d'appuyer sur lecture (Red Bull) -->
             <audio controls preload="none" src="<?= e($audio) ?>"></audio>
-            <p class="audioguide-note"><?= e(t('audioguide_transcription')) ?></p>
+            <p class="audioguide-note" data-i18n="audioguide_transcription"><?= e(t('audioguide_transcription')) ?></p>
         </aside>
     <?php endif; ?>
 
-    <h2><?= e(t('salle_artefacts')) ?></h2>
+    <h2 data-i18n="salle_artefacts"><?= e(t('salle_artefacts')) ?></h2>
     <ul class="timeline">
         <?php foreach ($salle['artefacts'] as $artefact): ?>
             <li class="artefact">
@@ -44,7 +44,7 @@ $audio = fichier_audioguide($salle['annee'], $lang, $profil);
                 <p><?= e(champ($artefact, $enfant ? 'enfant' : 'desc')) ?></p>
                 <?php if (!$enfant): ?>
                     <details>
-                        <summary><?= e(t('en_savoir_plus')) ?></summary>
+                        <summary data-i18n="en_savoir_plus"><?= e(t('en_savoir_plus')) ?></summary>
                         <p><?= e(champ($artefact, 'detail')) ?></p>
                     </details>
                 <?php endif; ?>
@@ -54,10 +54,10 @@ $audio = fichier_audioguide($salle['annee'], $lang, $profil);
 
     <nav class="salle-nav" aria-label="<?= e(t('salle_navigation')) ?>">
         <?php if ($precedente !== null): ?>
-            <a class="btn" href="?page=salle&amp;id=<?= (int) $precedente['annee'] ?>">← <?= e(t('salle_precedente')) ?> (<?= (int) $precedente['annee'] ?>)</a>
+            <a class="btn" href="?page=salle&amp;id=<?= (int) $precedente['annee'] ?>">← <span data-i18n="salle_precedente"><?= e(t('salle_precedente')) ?></span> (<?= (int) $precedente['annee'] ?>)</a>
         <?php endif; ?>
         <?php if ($suivante !== null): ?>
-            <a class="btn suivante" href="?page=salle&amp;id=<?= (int) $suivante['annee'] ?>"><?= e(t('salle_suivante')) ?> (<?= (int) $suivante['annee'] ?>) →</a>
+            <a class="btn suivante" href="?page=salle&amp;id=<?= (int) $suivante['annee'] ?>"><span data-i18n="salle_suivante"><?= e(t('salle_suivante')) ?></span> (<?= (int) $suivante['annee'] ?>) →</a>
         <?php endif; ?>
     </nav>
 </section>

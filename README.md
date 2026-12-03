@@ -83,8 +83,35 @@ Le défi « Re-bienvenue au PHP » impose de développer le sujet national **uni
 
 - Bouton « Démarrer la traversée » sur l'accueil → flag `$_SESSION['traversee']` + heure de départ.
 - Pendant la traversée : bannières explicites (« 🌊 Remous sous la Manche — le musée reste avec vous », etc.), le musée reste entièrement utilisable.
-- **Contrainte 100 % PHP** : pas de Service Worker (ce serait du JS). Le mode dégradé est donc : contenu **100 % auto-hébergé** (aucun CDN, aucune requête externe, assets locaux, polices système) + toutes les pages essentielles rendues côté serveur avec données locales/JSON embarqué + quiz jouable en allers-retours serveur très légers. Documenter ce choix.
+- **Contrainte 100 % PHP** : le socle du site reste 100 % PHP et **entièrement fonctionnel sans JavaScript** (routage, traversée en session, quiz, casse-briques). Le mode dégradé est donc : contenu **100 % auto-hébergé** (aucun CDN, aucune requête externe, assets locaux, polices système) + toutes les pages essentielles rendues côté serveur avec données locales/JSON embarqué + quiz jouable en allers-retours serveur très légers. En **amélioration progressive** (progressive enhancement), un Service Worker auto-hébergé (`sw.js`, zéro dépendance externe) ajoute le vrai mode hors connexion navigateur : voir la section jury ci-dessous.
 - Fin de traversée → retour au mode normal avec message de bienvenue côté français.
+
+## Défi Getlink – Eurotunnel : Mission sous la Manche
+
+*Présentation courte, destinée au jury, des choix d'ergonomie, d'accessibilité et de gestion du mode dégradé.*
+
+### Ergonomie & expérience familiale
+
+- **Cockpit LeShuttle rétractable et non intrusif**, ancré en bas de page et persistant entre les pages (`localStorage`) : barre de progression Calais → sous la Manche → Folkestone → retour à Calais, commandes Démarrer / Pause / Réinitialiser, et **déclencheurs instantanés des 5 événements** pour la démonstration jury.
+- **Mode automatique « 35 min en 60 s »** qui enchaîne les 5 événements (remous, tunnel, contrôle britannique, pause en famille, retour en France), plus les mêmes événements en manuel.
+- **Transitions théâtrales modernistes** (SVG/CSS purs, style « paquebot de Gdynia ») : mini-film Soleil→Lune avec le train LeShuttle plongeant dans le portail du tunnel, overlay de vagues de remous, grandes tuiles de contrôle frontalier UK/FR avec tampon passeport animé et bascule FR→EN (puis EN→FR) orchestrée au bon moment.
+- **Chasse au Trésor familiale en arrière-plan** : passeport à 6 tampons (2×3) accroché au cockpit, missions auto-débloquées (remous, tunnel, tampon UK, exploration d'une salle, mode hors connexion) + défi bilingue FR↔EN interactif (3 paires à relier), micro-toasts et compteur animé, récompense 6/6 (pass d'embarquement commémoratif en SVG). L'activité se joue **pendant** que la famille visite librement le musée.
+
+### Accessibilité
+
+- Contraste **WCAG AA** sur les thèmes clair et sombre (variables CSS dédiées, thème à contraste élevé disponible).
+- **Navigation 100 % clavier** : `Tab`, Entrée/Espace, `Échap` ferme film/tiroir sans piège de focus, focus déplacé sur le CTA à l'ouverture et restauré à la fermeture, `:focus-visible` net partout.
+- Annonces **`aria-live="polite"`** pour chaque changement d'état (événements, tampons, résultats du défi bilingue).
+- **`prefers-reduced-motion`** pris en compte strictement : affiche statique, tampons instantanés, aucun tremblement ni balayage.
+- **Interface bilingue FR/EN immédiate**, y compris hors connexion (pont de traduction client synchronisé avec `src/i18n.php` + pages FR/EN pré-cachées).
+
+### Gestion du mode hors connexion / dégradé (amélioration progressive)
+
+- **Architecture 100 % auto-hébergée, zéro dépendance externe** : aucun CDN, aucune requête externe, polices système, SVG inline.
+- **Socle PHP pleinement fonctionnel sans JavaScript** : routage `index.php`, traversée en `$_SESSION`, quiz et casse-briques en allers-retours serveur légers.
+- **Enrichissement progressif par Service Worker** (`sw.js` à la racine, servi en `application/javascript`, scope `/`) : pré-cache d'un **shell léger de 13 fichiers** (pages clés FR+EN, CSS, 3 scripts JS) — **0 fichier audio pré-chargé** : les 44 audioguides `.m4a` sont mis en cache **à la demande** uniquement. Stratégie **network-first avec repli sur le cache** pour les pages HTML (y compris les salles `?page=salle&id=…` visitées), cache d'abord pour l'audio, stale-while-revalidate pour les assets statiques.
+- **Pont i18n client FR↔EN hors ligne** (dictionnaire embarqué depuis `src/i18n.php`, hooks `data-i18n`) + **persistance `localStorage`** (état du cockpit, progression du jeu familial).
+- **Détection réseau réelle** (`online`/`offline`, `navigator.onLine`) + **simulateur manuel « Signal tunnel »** dans le cockpit pour tester le mode dégradé à la demande devant le jury.
 
 ### 4. Développez façon TPS — Toyota Motor Manufacturing
 
