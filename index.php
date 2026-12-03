@@ -8,7 +8,8 @@ declare(strict_types=1);
  * et des paramètres GET, l'état est conservé en session.
  */
 
-require __DIR__ . '/src/bootstrap.php';
+// require_once : les tests (tests/IndexTest.php) exécutent ce fichier après avoir déjà chargé le bootstrap
+require_once __DIR__ . '/src/bootstrap.php';
 
 // Préférences du visiteur, gardées en session (valeur par défaut en premier)
 // Langue (?lang=fr|en) — prépare le défi Eurotunnel (interface FR/EN)
@@ -89,7 +90,8 @@ if ($page === 'casse') {
         $_SESSION['casse'] = casse_action($casse, $_GET, $largeurRaquette);
         // #jeu : après chaque coup, la page s'ouvre directement sur le jeu (téléphone)
         header('Location: ?page=casse#jeu', true, 303);
-        exit;
+        // return (et non exit) : fin du script identique en production, mais testable
+        return;
     }
     // Le trajet n'est animé qu'une fois : un rechargement affiche la position finale
     $_SESSION['casse'] = ['trajet' => []] + $casse;
