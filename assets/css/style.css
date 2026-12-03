@@ -852,20 +852,81 @@ body.remous main { animation: remous 0.4s linear infinite; }
     .hero-texte, .hero-art { box-shadow: 9px 9px 0 var(--ombre); }
     .quiz { padding: 1.1rem 1rem 1.2rem; }
 
-    /* En-tête compact et non collant : sur téléphone il occupait ~270 px
-       fixés en haut de l'écran (près de la moitié de la zone visible) */
-    .site-header { position: relative; gap: 0.3rem 0.8rem; padding: 0.5rem 1rem 0.6rem; }
+    /* En-tête sur une ligne (titre + menu hamburger) et non collant : sur
+       téléphone il occupait ~270 px fixés en haut de l'écran */
+    .site-header { position: relative; flex-wrap: nowrap; gap: 0.6rem; padding: 0.5rem 1rem 0.6rem; }
     section[id] { scroll-margin-top: 1rem; }
-    .brand { min-height: 36px; font-size: 0.78rem; letter-spacing: 0.06em; }
+    .brand { min-height: 40px; font-size: 0.74rem; letter-spacing: 0.05em; line-height: 1.25; }
     .brand svg { width: 24px; height: 24px; }
-    /* Menu compact sur 2 lignes au plus : tous les liens restent visibles */
-    .site-nav { width: 100%; gap: 0 0.1rem; margin: 0 -0.5rem; }
-    .site-nav a { min-height: 40px; padding: 0.3rem 0.5rem; font-size: 0.9rem; }
-    .site-nav a::after { left: 0.5rem; right: 0.5rem; bottom: 0.35rem; }
-    .site-tools { width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: nowrap; }
-    .site-tools .tool, .reglages summary { min-height: 40px; padding: 0.3rem 0.6rem; font-size: 0.82rem; }
-    .reglages summary { display: inline-flex; align-items: center; }
+    .site-header > .site-nav, .site-header > .site-tools { display: none; }
+    /* sélecteur plus précis que « .menu-mobile { display: none } » défini plus bas */
+    .site-header > .menu-mobile { display: block; margin-left: auto; flex: none; }
 }
+
+/* --- Menu hamburger (téléphone) : <details> natif, zéro JS --- */
+.menu-mobile { display: none; }
+.menu-mobile summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+    border: 1px solid var(--bord);
+    border-radius: 2px 12px 2px 12px;
+}
+.menu-mobile summary::-webkit-details-marker { display: none; }
+/* Icône ☰ dessinée en CSS : 3 barres, qui deviennent une croix menu ouvert */
+.menu-mobile-icone {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.menu-mobile[open] .menu-mobile-icone { transform: rotate(45deg); box-shadow: none; }
+.menu-mobile[open] .menu-mobile-icone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    transform: rotate(90deg);
+}
+/* Panneau pleine largeur sous l'en-tête (positionné par rapport à .site-header) */
+.menu-mobile-panneau {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 5px);           /* sous le ruban tricolore */
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem 1.1rem;
+    background: var(--carte);
+    border-bottom: 1px solid var(--bord);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+.menu-mobile-nav { display: flex; flex-direction: column; }
+.menu-mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.4rem;
+    color: var(--texte);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--bord);
+}
+.menu-mobile-nav a.active { color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); padding-left: 0.8rem; }
+.menu-mobile-titre { margin: 0.4rem 0 0; font-weight: 700; font-size: 0.85rem; color: var(--texte-doux); }
+.menu-mobile-reglages { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.menu-mobile-traversee { justify-content: center; }
 
 /* --- 20. Accessibilité : mouvement réduit ---
    On neutralise tout le décoratif ; le tremblement « remous » du défi
