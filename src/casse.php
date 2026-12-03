@@ -373,6 +373,33 @@ function casse_partie_valide(mixed $jeu): bool
         && in_array($jeu['etat'], ['lancer', 'decision', 'niveau_fini', 'gagne', 'perdu'], true);
 }
 
+/** Partie lue en session si elle est valide, sinon une nouvelle partie. */
+function casse_partie_session(mixed $jeu, int $largeurRaquette): array
+{
+    return casse_partie_valide($jeu) ? $jeu : casse_nouvelle_partie($largeurRaquette);
+}
+
+/**
+ * Messages du tour (FR/EN) à partir des événements, sans doublons.
+ * Un type d'événement inconnu est ignoré : un message manquant ne doit
+ * jamais casser la page.
+ */
+function casse_messages(array $evenements): array
+{
+    $messages = [];
+    foreach ($evenements as $evt) {
+        $messages[] = match ($evt['type'] ?? null) {
+            'cassee' => '💥 ' . t('casse_efface') . ' ' . champ(salle($evt['annee']), 'titre') . ' (' . $evt['annee'] . ')',
+            'restauree' => '💎 ' . t('casse_restaure'),
+            'perdue' => '💨 ' . t('casse_perdue'),
+            'niveau' => '🏁 ' . t('casse_niveau_fini'),
+            'aimant' => '🧲 ' . t('casse_aimant'),
+            default => null,
+        };
+    }
+    return array_values(array_unique(array_filter($messages)));
+}
+
 /**
  * Applique une action du joueur (paramètres GET) à la partie en session.
  * Actions : placer&col=N, lancer&dir=-1|1, suivant, recommencer.

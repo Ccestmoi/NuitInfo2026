@@ -249,6 +249,36 @@ final class CasseTest extends TestCase
         $this->assertStringContainsString('@keyframes casse-trajet', $html);
     }
 
+    public function testMessagesDeChaqueEvenement(): void
+    {
+        $messages = casse_messages([
+            ['type' => 'cassee', 'annee' => 2016],
+            ['type' => 'cassee', 'annee' => 2016],
+            ['type' => 'restauree', 'annee' => 2007],
+            ['type' => 'aimant'],
+            ['type' => 'perdue'],
+            ['type' => 'niveau'],
+            ['type' => 'type-inconnu'],
+            ['sans-type' => true],
+        ]);
+        $this->assertSame([
+            '💥 Souvenir effacé : L’intelligence artificielle bat le champion de Go (2016)',
+            '💎 Souvenir restauré ! +1 vie',
+            '🧲 Les souvenirs restants attirent la balle…',
+            '💨 La balle est tombée… −1 vie',
+            '🏁 Niveau terminé ! Les souvenirs de cette époque sont effacés.',
+        ], $messages);
+        $this->assertSame([], casse_messages([]));
+    }
+
+    public function testPartieSession(): void
+    {
+        $enCours = casse_lancer(casse_nouvelle_partie(3), 1);
+        $this->assertSame($enCours, casse_partie_session($enCours, 5));
+        $this->assertSame(casse_nouvelle_partie(5), casse_partie_session(null, 5));
+        $this->assertSame(casse_nouvelle_partie(3), casse_partie_session(['etat' => 'vol'], 3));
+    }
+
     public function testPartieValide(): void
     {
         $this->assertTrue(casse_partie_valide(casse_nouvelle_partie(3)));
