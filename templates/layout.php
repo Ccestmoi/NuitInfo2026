@@ -39,13 +39,17 @@ $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] :
             <a href="?page=musee" class="<?= in_array($page, ['musee', 'salle'], true) ? 'active' : '' ?>"><?= e(t('nav_musee')) ?></a>
             <a href="?page=accueil#defis"><?= e(t('nav_defis')) ?></a>
         </nav>
-        <div class="site-tools" role="group" aria-label="<?= e(t('preferences')) ?>">
-            <a class="tool" href="<?= e($pageCourante) ?>&amp;profil=<?= e($autreProfil) ?>"><?= e($autreProfil === 'enfant' ? t('profil_enfant') : t('profil_adulte')) ?></a>
-            <a class="tool" href="<?= e($pageCourante) ?>&amp;texte=<?= e($autreTexte) ?>"><?= e($autreTexte === 'grand' ? t('texte_grand') : t('texte_normal')) ?></a>
-            <a class="tool" href="<?= e($pageCourante) ?>&amp;contraste=<?= e($autreContraste) ?>"><?= e($autreContraste === 'fort' ? t('contraste_fort') : t('contraste_normal')) ?></a>
-            <a class="tool" href="<?= e($pageCourante) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
-            <a class="tool" href="<?= e($pageCourante) ?>&amp;theme=<?= e($autreTheme) ?>"><?= e($autreTheme === 'sombre' ? t('theme_sombre') : t('theme_clair')) ?></a>
-        </div>
+        <!-- Menu déroulant sans JS : <details> natif, refermé à chaque rechargement -->
+        <details class="reglages">
+            <summary><?= e(t('preferences')) ?></summary>
+            <div class="reglages-liste" role="group" aria-label="<?= e(t('preferences')) ?>">
+                <a class="tool" href="<?= e($pageCourante) ?>&amp;profil=<?= e($autreProfil) ?>"><?= e($autreProfil === 'enfant' ? t('profil_enfant') : t('profil_adulte')) ?></a>
+                <a class="tool" href="<?= e($pageCourante) ?>&amp;texte=<?= e($autreTexte) ?>"><?= e($autreTexte === 'grand' ? t('texte_grand') : t('texte_normal')) ?></a>
+                <a class="tool" href="<?= e($pageCourante) ?>&amp;contraste=<?= e($autreContraste) ?>"><?= e($autreContraste === 'fort' ? t('contraste_fort') : t('contraste_normal')) ?></a>
+                <a class="tool" href="<?= e($pageCourante) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
+                <a class="tool" href="<?= e($pageCourante) ?>&amp;theme=<?= e($autreTheme) ?>"><?= e($autreTheme === 'sombre' ? t('theme_sombre') : t('theme_clair')) ?></a>
+            </div>
+        </details>
     </header>
 
     <main id="contenu" tabindex="-1">
