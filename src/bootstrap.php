@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
+ini_set('session.cookie_secure', '1');
+ini_set('session.cookie_httponly', '1');
 
 session_set_cookie_params([
     'secure' => true,
