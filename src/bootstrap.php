@@ -28,6 +28,7 @@ require __DIR__ . '/audioguide.php';
 require __DIR__ . '/traversee.php';
 require __DIR__ . '/quiz.php';
 require __DIR__ . '/casse.php';
+require __DIR__ . '/navigation.php';
 
 /** Échappe une chaîne pour le HTML (XSS). */
 function e(string $s): string
