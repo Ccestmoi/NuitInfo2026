@@ -22,9 +22,23 @@ if (isset($_GET['theme']) && in_array($_GET['theme'], ['clair', 'sombre'], true)
 }
 $theme = $_SESSION['theme'] ?? 'clair';
 
-// Routage minimal : ?page=accueil|musee|salle (liste blanche anti-injection)
+// Défi Eurotunnel : ?traversee=start|stop (état 100 % en session)
+if (isset($_GET['traversee'])) {
+    if ($_GET['traversee'] === 'start') {
+        traversee_start();
+    } elseif ($_GET['traversee'] === 'stop') {
+        traversee_stop();
+    }
+}
+$traversee = traversee_etat();
+$langForcee = traversee_langue_forcee($traversee);
+if ($langForcee !== null) {
+    $lang = $langForcee;
+}
+
+// Routage minimal : ?page=accueil|musee|salle|quiz (liste blanche anti-injection)
 $page = $_GET['page'] ?? 'accueil';
-$pages = ['accueil', 'musee', 'salle'];
+$pages = ['accueil', 'musee', 'salle', 'quiz'];
 if (!in_array($page, $pages, true)) {
     http_response_code(404);
     $page = '404';
@@ -46,5 +60,6 @@ render($page, [
     'salles' => salles(),
     'salle' => $salle,
     'salleIndex' => $salleIndex,
+    'traversee' => $traversee,
     'annee' => (int) date('Y'),
 ]);

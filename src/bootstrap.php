@@ -26,6 +26,7 @@ $GLOBALS['CONFIG'] = require $configFile;
 
 $GLOBALS['I18N'] = require __DIR__ . '/i18n.php';
 require __DIR__ . '/data.php';
+require __DIR__ . '/traversee.php';
 
 /** Échappe une chaîne pour le HTML (XSS). */
 function e(string $s): string
