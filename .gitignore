@@ -45,6 +45,10 @@ vendor/
 composer.phar
 *.log
 
+# --- Tests PHPUnit (artefacts locaux) ---
+.phpunit.cache/
+coverage.xml
+
 # --- Node / outillage JS (si besoin un jour) ---
 node_modules/
 npm-debug.log*
