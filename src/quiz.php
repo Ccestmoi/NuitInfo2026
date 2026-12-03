@@ -79,7 +79,7 @@ function quiz_repondre(int $reponse): array
     return [
         'bonne' => $bonne,
         'termine' => $termine,
-        'score' => (int) $_SESSION['quiz']['score'],
+        'score' => (int) ($_SESSION['quiz']['score'] ?? 0),
         'index' => $index,
     ];
 }
