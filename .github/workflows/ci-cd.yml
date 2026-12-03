@@ -53,7 +53,24 @@ jobs:
       - name: Tests PHPUnit + rapport de couverture Clover
         run: |
           composer install --no-interaction --no-progress
+          # Copie du rapport versionné avant que coverage.sh ne le régénère
+          cp coverage-artifacts/php/coverage.xml "$RUNNER_TEMP/coverage-versionne.xml"
           bash scripts/coverage.sh
+
+      # Garde-fou (poka-yoke) : la Quality Factory Toyota ne lance pas PHPUnit,
+      # elle lit le rapport versionné. Une PR qui change du PHP sans le
+      # régénérer ferait passer le Quality Gate de main au rouge : bloquée ici.
+      # PR uniquement : sur main, un échec bloquerait le déploiement du site.
+      - name: Garde-fou — rapport de couverture versionné à jour
+        if: github.event_name == 'pull_request'
+        run: php scripts/verifier-couverture.php "$RUNNER_TEMP/coverage-versionne.xml" coverage-artifacts/php/coverage.xml
+
+      - name: Rapport à jour à télécharger (si le garde-fou échoue)
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-a-jour
+          path: coverage-artifacts/php/coverage.xml
   sonarcloud:
     name: Analyse SonarCloud (Quality Gate)
     needs: validate            # ne tourne que si la validation a réussi
