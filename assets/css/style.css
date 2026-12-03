@@ -1,34 +1,896 @@
 /* ============================================================
-   Musée des réussites de l'Humanité 2006–2046 — thème clair/sombre
-   100 % auto-hébergé, zéro dépendance externe (défi Red Bull)
+   Musée des réussites de l'Humanité 2006–2046
+   Identité « modernisme de Gdynia » (styl okrętowy) :
+   géométrie architecturale, bandeaux horizontaux, hublots (bulaj),
+   courbes « bullnose » asymétriques, ombres offset nettes.
+   100 % CSS local : zéro JS, zéro ressource externe (défi Red Bull).
    ============================================================ */
 
+/* --- 1. Tokens — thème clair « travertin ensoleillé & Baltique » --- */
 :root {
-    --fond: #f7f5f0;
-    --texte: #1c1c1e;
-    --carte: #ffffff;
-    --accent: #2b6cb0;
-    --accent-fond: #e3edf9;
-    --bord: #e2ded4;
+    --fond: #f6f1e6;
+    --fond-2: #ece3cf;
+    --carte: #fffdf7;
+    --texte: #1b2a41;
+    --texte-doux: #44536a;
+    --accent: #1d4e89;          /* cobalt baltique */
+    --accent-fond: #e7eef8;
+    --accent-texte: #ffffff;
+    --secondaire: #5b7a99;      /* bleu acier */
+    --ocre: #b4651f;
+    --ocre-texte: #8a4a12;
+    --terracotta: #a34a2a;
+    --bord: #ddd2ba;
+    --ombre: #d9cba6;           /* ombre offset pleine, nette */
+    --bon: #1e7e34;
+    --mauvais: #c92a2a;
+    --balayage: #8a4a12;        /* couleur du balayage des boutons */
+    --bulbe: 28px;              /* rayon « bullnose » asymétrique */
+    --fonte-titre: Futura, "Futura PT", "Avenir Next", "Century Gothic", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    --fonte-corps: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* --- 2. Tokens — thème sombre « port de Gdynia la nuit » --- */
 body.dark {
-    --fond: #14161a;
-    --texte: #ececec;
-    --carte: #1e2127;
-    --accent: #7aa7e0;
-    --accent-fond: #22344d;
-    --bord: #33363d;
+    --fond: #0f1828;
+    --fond-2: #0b1220;
+    --carte: #17233a;
+    --texte: #f0e9d8;
+    --texte-doux: #b9c4d4;
+    --accent: #7fb2f0;
+    --accent-fond: #1d2c47;
+    --accent-texte: #0f1828;
+    --secondaire: #8fa8c4;
+    --ocre: #e2a55a;
+    --ocre-texte: #e2a55a;
+    --terracotta: #d9805f;
+    --bord: #2c3c58;
+    --ombre: #05090f;
+    --bon: #6fd08a;
+    --mauvais: #ff8787;
+    --balayage: #e2a55a;
 }
 
-/* --- Accessibilité : contraste élevé (prioritaire sur clair/sombre) --- */
+/* --- 3. Base --- */
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+html, body { overflow-x: clip; }
+
+body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--texte);
+    font-family: var(--fonte-corps);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+::selection { background: var(--accent); color: var(--accent-texte); }
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+body.dark :focus-visible { outline-color: var(--ocre); }
+
+h1, h2, h3 { font-family: var(--fonte-titre); }
+
+h1 {
+    font-size: clamp(2rem, 5.5vw, 3.4rem);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.08;
+    margin: 0.4rem 0 0.8rem;
+}
+
+h2 {
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    line-height: 1.2;
+    margin: 0 0 1rem;
+}
+
+a { color: var(--accent); }
+
+main p { max-width: 68ch; }
+
+section[id] { scroll-margin-top: 6.5rem; }
+
+/* --- 4. Fond décoratif : soleil-hublot et lignes d'horizon glissantes --- */
+.fond {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fond-soleil {
+    position: absolute;
+    top: 9%;
+    right: -70px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: var(--ocre);
+    opacity: 0.14;
+}
+
+.fond-soleil::after {
+    content: "";
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 2px dashed var(--ocre);
+    opacity: 0.4;
+    animation: rotation 70s linear infinite;
+}
+
+.fond-bande {
+    position: absolute;
+    left: -6%;
+    width: 112%;
+    background: var(--bord);
+    animation: glisser linear infinite;
+}
+
+.fond-bande.b1 { bottom: 9%;  height: 3px; opacity: 0.9; animation-duration: 36s; }
+.fond-bande.b2 { bottom: 15%; height: 2px; animation-duration: 24s; animation-direction: reverse; }
+.fond-bande.b3 { bottom: 21%; height: 2px; background: var(--secondaire); opacity: 0.45; animation-duration: 48s; }
+
+/* --- 5. En-tête : barre collante + ruban tricolore façon affiche --- */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem 1.4rem;
+    flex-wrap: wrap;
+    padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+    background: var(--carte);
+    border-bottom: 1px solid var(--bord);
+}
+
+.site-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent) 0 55%, var(--ocre) 55% 78%, var(--terracotta) 78% 100%);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--texte);
+    text-decoration: none;
+}
+
+.brand svg { flex: none; }
+
+.site-nav { display: flex; gap: 0.2rem 0.6rem; flex-wrap: wrap; }
+
+.site-nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4rem 0.7rem;
+    color: var(--texte);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* indicateur « rail » horizontal qui glisse sous le lien */
+.site-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: 0.45rem;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.25s ease;
+}
+
+.site-nav a:hover::after,
+.site-nav a.active::after { transform: scaleX(1); }
+
+.site-nav a.active, .site-nav a:hover { color: var(--accent); }
+
+.site-tools { margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.tool {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4rem 0.8rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid var(--bord);
+    border-radius: 2px 12px 2px 12px;
+    background: transparent;
+}
+
+.tool:hover { background: var(--accent-fond); }
+
+/* --- 6. Bannière de traversée (défi Eurotunnel) --- */
+.traversee-banniere {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    padding: 0.75rem clamp(1rem, 4vw, 2.5rem) 0.95rem;
+    background: var(--accent-fond);
+    border-bottom: 2px solid var(--accent);
+    font-size: 0.95rem;
+}
+
+/* bandeau ondulé défilant en bas de la bannière */
+.traversee-banniere::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 26px, transparent 26px 52px);
+    animation: defilement 1.1s linear infinite;
+}
+
+.traversee-banniere strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--fonte-titre);
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* hublot pulsant */
+.traversee-banniere strong::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    animation: pulsation 1.5s ease-in-out infinite;
+}
+
+.traversee-banniere em { color: var(--texte-doux); font-style: normal; }
+.traversee-banniere .tool { margin-left: auto; }
+
+.traversee-banniere.fin { background: var(--accent); color: var(--accent-texte); }
+.traversee-banniere.fin em { color: inherit; opacity: 0.85; }
+.traversee-banniere.fin strong::before { border-color: var(--accent-texte); background: var(--accent-texte); }
+.traversee-banniere.fin .tool { color: inherit; border-color: currentColor; }
+
+/* --- 7. Contenu principal --- */
+main {
+    position: relative;
+    z-index: 1;
+    max-width: 74rem;
+    margin: 0 auto;
+    padding: clamp(1.6rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+/* ruban qui se « trace » sous les titres de section */
+.defis > h2::after,
+.musee > h1::after,
+.quiz-section > h1::after {
+    content: "";
+    display: block;
+    width: min(380px, 80%);
+    height: 3px;
+    margin-top: 0.55rem;
+    background: linear-gradient(90deg, var(--accent) 0 65%, var(--ocre) 65% 100%);
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: tracer 0.9s 0.25s ease backwards;
+}
+
+/* --- 8. Héros : panneau bullnose + composition SVG « façadePaquebot » --- */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.6rem, 4vw, 3rem);
+    align-items: center;
+    padding: clamp(1.2rem, 4vw, 3rem) 0 clamp(2rem, 5vw, 3.5rem);
+}
+
+.hero-texte {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px var(--bulbe) 2px 2px;
+    box-shadow: 14px 14px 0 var(--ombre);
+    padding: clamp(1.4rem, 3.5vw, 2.6rem);
+    animation: lever 0.7s 0.05s ease backwards;
+}
+
+.sous-titre {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    color: var(--ocre-texte);
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+}
+
+.sous-titre::before {
+    content: "";
+    flex: none;
+    width: 2.6rem;
+    height: 3px;
+    background: var(--accent);
+}
+
+.hero h1 { margin: 0.7rem 0 0.6rem; font-size: clamp(2.1rem, 5.2vw, 3.6rem); }
+
+.tagline {
+    font-size: clamp(1.05rem, 2vw, 1.22rem);
+    font-weight: 600;
+    color: var(--texte);
+    margin: 0.2rem 0 0.8rem;
+}
+
+.hero-texte > p:not(.sous-titre):not(.tagline):not(.actions) {
+    color: var(--texte-doux);
+    max-width: 62ch;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 1.5rem; }
+
+.hero-art {
+    align-self: center;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 2px 2px var(--bulbe);
+    box-shadow: 14px 14px 0 var(--ombre);
+    padding: clamp(0.7rem, 2vw, 1.2rem);
+    animation: lever 0.7s 0.22s ease backwards;
+}
+
+.hero-art svg { display: block; width: 100%; height: auto; }
+
+/* --- 9. Boutons : balayage net façon affiche --- */
+.btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.7rem 1.5rem;
+    background: var(--accent);
+    color: var(--accent-texte);
+    border: 2px solid var(--accent);
+    border-radius: 2px 16px 2px 16px;
+    text-decoration: none;
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: transform 0.2s ease;
+}
+
+.btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--balayage);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s ease;
+}
+
+.btn:hover::before, .btn:focus-visible::before { transform: scaleX(1); }
+.btn:hover { transform: translate(-2px, -2px); }
+.btn:active { transform: translate(1px, 1px); }
+
+button.btn { cursor: pointer; }
+
+.btn-secondaire { background: transparent; color: var(--accent); }
+.btn-secondaire::before { background: var(--accent-fond); }
+
+/* --- 10. Cartes des défis : plan d'ombre offset + face qui glisse --- */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    gap: 1.6rem 1.4rem;
+    margin-top: 1.6rem;
+}
+
+.card { position: relative; animation: lever 0.6s ease backwards; }
+.card:nth-child(1) { animation-delay: 0.30s; }
+.card:nth-child(2) { animation-delay: 0.38s; }
+.card:nth-child(3) { animation-delay: 0.46s; }
+.card:nth-child(4) { animation-delay: 0.54s; }
+.card:nth-child(5) { animation-delay: 0.62s; }
+
+/* plan d'ombre géométrique, décalé et immobile au survol */
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 2px var(--bulbe) 2px 2px;
+    background: var(--ombre);
+    transform: translate(9px, 9px);
+    transition: transform 0.25s ease;
+}
+
+.card-corps {
+    height: 100%;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px var(--bulbe) 2px 2px;
+    padding: 1.2rem 1.25rem 1.35rem;
+    transition: transform 0.25s ease;
+}
+
+.card:hover .card-corps,
+.card:focus-within .card-corps { transform: translate(-4px, -4px); }
+
+.card:hover::after,
+.card:focus-within::after { transform: translate(13px, 13px); }
+
+/* numéro en hublot */
+.card-num {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 0.6rem;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.card-num::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px solid var(--bord);
+}
+
+.card h3 {
+    margin: 0.2rem 0 0;
+    color: var(--accent);
+    font-size: 1.02rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    line-height: 1.35;
+}
+
+.card p { margin: 0.5rem 0 0; color: var(--texte-doux); font-size: 0.95rem; }
+
+/* --- 11. Timeline du musée : rail vertical + années en hublots --- */
+.timeline {
+    --porth: 58px;
+    list-style: none;
+    margin: 2.4rem 0 0;
+    padding: 0;
+    position: relative;
+}
+
+/* rail structural */
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--porth) / 2 - 1px);
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    background: var(--bord);
+}
+
+.artefact {
+    position: relative;
+    margin: 0 0 1.5rem;
+    padding-left: calc(var(--porth) + 34px);
+}
+
+.artefact::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--porth) + 34px);
+    right: 0;
+    z-index: -1;
+    border-radius: 2px 2px 2px var(--bulbe);
+    background: var(--ombre);
+    transform: translate(8px, 8px);
+    transition: transform 0.25s ease;
+}
+
+.artefact-lien {
+    display: block;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 2px 2px var(--bulbe);
+    padding: 1.05rem 1.3rem 1.15rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.25s ease;
+}
+
+.artefact:hover .artefact-lien,
+.artefact-lien:focus-visible { transform: translate(-4px, -4px); }
+
+.artefact:hover::after { transform: translate(12px, 12px); }
+
+/* année en hublot, ancrée sur le rail */
+.artefact .annee {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 1.15rem;
+    width: var(--porth);
+    height: var(--porth);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--carte);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 0.98rem;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 5px var(--fond);
+}
+
+/* couronne pointillée qui tourne lentement autour du hublot */
+.artefact .annee::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: 50%;
+    border: 1px dashed var(--secondaire);
+    opacity: 0.75;
+    animation: rotation 32s linear infinite;
+}
+
+.artefact h2 {
+    margin: 0.15rem 0 0.3rem;
+    font-size: 1.15rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--texte);
+}
+
+.artefact-lien:hover h2 { color: var(--accent); }
+
+.artefact p { margin: 0; color: var(--texte-doux); }
+
+/* --- 12. Salle détaillée : grande carte + grand hublot d'année --- */
+.salle-detail > p:first-child { margin-top: 0; }
+
+.artefact-detail {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 2px 2px var(--bulbe);
+    padding: 1.5rem 1.7rem 1.7rem;
+}
+
+.artefact-detail::after { left: 0; }
+
+.artefact-detail .annee {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 86px;
+    height: 86px;
+    margin-bottom: 0.9rem;
+    font-size: 1.3rem;
+    box-shadow: none;
+}
+
+.artefact-detail h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); }
+
+.artefact-detail p { color: var(--texte-doux); }
+
+.salle-nav { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 1.6rem; }
+
+/* --- 13. Quiz hors connexion (défi Eurotunnel) --- */
+.quiz {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px var(--bulbe) 2px 2px;
+    box-shadow: 10px 10px 0 var(--ombre);
+    padding: 1.4rem 1.5rem 1.6rem;
+    max-width: 46rem;
+    margin-top: 1.4rem;
+}
+
+.quiz fieldset { border: none; padding: 0; margin: 0.9rem 0 1rem; }
+
+.quiz legend {
+    padding: 0;
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: 0.04em;
+}
+
+.quiz label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.7rem 0.85rem;
+    margin: 0.5rem 0;
+    border: 1px solid var(--bord);
+    border-left: 4px solid var(--accent);
+    border-radius: 2px 10px 2px 10px;
+    cursor: pointer;
+    line-height: 1.45;
+    transition: transform 0.2s ease;
+}
+
+.quiz label:hover { transform: translateX(6px); background: var(--accent-fond); }
+
+.quiz input[type="radio"] {
+    accent-color: var(--accent);
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    margin-top: 0.1rem;
+}
+
+.quiz .score { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.quiz .resultat { font-weight: 600; }
+.quiz .resultat.bonne { color: var(--bon); }
+.quiz .resultat.mauvaise { color: var(--mauvais); }
+
+/* --- 14. Erreur 404 --- */
+.erreur { text-align: center; padding: clamp(2.5rem, 8vw, 5rem) 1rem; }
+
+.erreur h1 {
+    display: inline-block;
+    margin: 0 0 1.2rem;
+    padding: 0.5rem 1.6rem;
+    font-size: clamp(4rem, 15vw, 7.5rem);
+    line-height: 1.05;
+    color: var(--accent);
+    border: 3px solid var(--accent);
+    border-radius: 2px 34px 2px 34px;
+    box-shadow: 12px 12px 0 var(--ombre);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- 15. Pied de page --- */
+.site-footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 1.6rem clamp(1rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--bord);
+    background: var(--carte);
+    color: var(--texte-doux);
+    font-size: 0.88rem;
+}
+
+.site-footer::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--terracotta) 0 22%, var(--ocre) 22% 45%, var(--accent) 45% 100%);
+}
+
+.site-footer p {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 auto;
+    max-width: 70ch;
+}
+
+/* petit hublot devant le texte du pied de page */
+.site-footer p::before {
+    content: "";
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+}
+
+/* --- 16. Illustrations SVG du héros (classes internes) --- */
+.hero-art .trait { stroke: var(--bord); stroke-width: 2; }
+.hero-art .trait-fort { stroke: var(--texte); stroke-width: 3; opacity: 0.8; }
+.hero-art .bat { stroke: var(--bord); stroke-width: 1.5; }
+.hero-art .b1 { fill: var(--secondaire); }
+.hero-art .b2 { fill: var(--accent); }
+.hero-art .b3 { fill: var(--terracotta); }
+.hero-art .b4 { fill: var(--fond-2); }
+.hero-art .fen { fill: var(--carte); opacity: 0.92; }
+.hero-art .fen2 { fill: var(--accent); opacity: 0.85; }
+.hero-art .soleil-disque { fill: var(--ocre); }
+.hero-art .anneau {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-dasharray: 3 10;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rotation 26s linear infinite;
+}
+.hero-art .coque { fill: var(--accent); }
+.hero-art .mer { fill: var(--accent); }
+.hero-art .vagues { animation: glisser-vagues 6s ease-in-out infinite alternate; }
+.hero-art .vagues path { fill: none; stroke: var(--carte); stroke-width: 2.5; stroke-linecap: round; }
+.hero-art .hublot-bateau { fill: none; stroke: var(--carte); stroke-width: 2.5; }
+
+/* --- 17. Cinématiques (keyframes) --- */
+@keyframes lever {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes apparition {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tracer {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+@keyframes rotation { to { transform: rotate(360deg); } }
+
+@keyframes glisser {
+    from { transform: translateX(-3%); }
+    to   { transform: translateX(3%); }
+}
+
+@keyframes glisser-vagues {
+    from { transform: translateX(-9px); }
+    to   { transform: translateX(9px); }
+}
+
+@keyframes defilement { to { transform: translateX(52px); } }
+
+@keyframes pulsation { 50% { opacity: 0.3; } }
+
+/* Défi Eurotunnel : remous sous la Manche (tremblement, conservé tel quel) */
+@keyframes remous {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3px, 2px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, -2px); }
+    80% { transform: translate(2px, 2px); }
+}
+
+body.remous main { animation: remous 0.4s linear infinite; }
+
+/* version adoucie du tremblement si prefers-reduced-motion */
+@keyframes remous-doux {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-1px, 1px); }
+    50% { transform: translate(1px, -1px); }
+    75% { transform: translate(-1px, -1px); }
+}
+
+/* --- 18. Révélations au scroll (CSS pur, sans JS) ---
+   Si le navigateur supporte animation-timeline: view(), les cartes et
+   artefacts se révèlent pendant leur entrée dans le viewport.
+   Sinon, le repli est sûr : aucun masquage, animations d'entrée à la
+   volée définies plus haut. */
+@supports (animation-timeline: view()) {
+    .card,
+    .artefact,
+    .quiz,
+    .erreur,
+    .salle-detail > *,
+    .musee > h1,
+    .musee > p,
+    .quiz-section > h1 {
+        animation: apparition linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+    }
+
+    .defis > h2::after,
+    .musee > h1::after,
+    .quiz-section > h1::after {
+        animation: tracer linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+    }
+}
+
+/* --- 19. Responsive --- */
+@media (max-width: 920px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-art { width: 100%; max-width: 460px; margin: 0 auto; }
+}
+
+@media (max-width: 640px) {
+    .timeline { --porth: 44px; }
+    .artefact { margin-bottom: 1.2rem; }
+    .artefact .annee { top: 1.3rem; font-size: 0.82rem; }
+    .artefact-lien { padding: 0.95rem 1rem 1rem; }
+    .hero-texte, .hero-art { box-shadow: 9px 9px 0 var(--ombre); }
+    .quiz { padding: 1.1rem 1rem 1.2rem; }
+    .site-header { gap: 0.5rem 0.8rem; }
+}
+
+/* --- 20. Accessibilité : mouvement réduit ---
+   On neutralise tout le décoratif ; le tremblement « remous » du défi
+   Eurotunnel est conservé mais adouci (événement exigé par le défi). */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    body.remous main { animation: remous-doux 0.9s linear infinite !important; }
+}
+
+/* --- 21. Accessibilité : contraste élevé (branche musée, prioritaire sur clair/sombre) --- */
 body.contraste {
     --fond: #000000;
-    --texte: #ffffff;
+    --fond-2: #000000;
     --carte: #000000;
+    --texte: #ffffff;
+    --texte-doux: #ffffff;
     --accent: #ffd400;
     --accent-fond: #000000;
+    --accent-texte: #000000;
+    --secondaire: #ffffff;
+    --ocre: #ffd400;
+    --ocre-texte: #ffd400;
+    --terracotta: #ffd400;
     --bord: #ffffff;
+    --ombre: #000000;
+    --bon: #00ff00;
+    --mauvais: #ff0000;
+    --balayage: #ffd400;
 }
 body.contraste a { text-decoration: underline; }
 body.contraste .artefact, body.contraste .card { border-width: 2px; }
@@ -37,59 +899,19 @@ body.contraste .btn { color: #000; }
 /* --- Accessibilité : texte agrandi (tout est en rem, donc tout grandit) --- */
 html.grand-texte { font-size: 125%; }
 
-* { box-sizing: border-box; }
-
-/* Focus clavier toujours bien visible */
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-
 /* Lien d'évitement : caché, apparaît au premier Tab */
 .lien-evitement {
     position: absolute;
     left: 1rem;
     top: -3rem;
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-texte);
     padding: 0.5rem 1rem;
     border-radius: 6px;
     z-index: 10;
 }
 .lien-evitement:focus { top: 1rem; }
 body.contraste .lien-evitement { color: #000; }
-
-body {
-    margin: 0;
-    background: var(--fond);
-    color: var(--texte);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    line-height: 1.6;
-}
-
-/* --- En-tête --- */
-.site-header {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    padding: 0.8rem 1.5rem;
-    background: var(--carte);
-    border-bottom: 1px solid var(--bord);
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-    color: var(--texte);
-    text-decoration: none;
-}
-
-.site-nav { display: flex; gap: 1rem; flex-wrap: wrap; }
-.site-nav a { color: var(--texte); text-decoration: none; }
-.site-nav a.active, .site-nav a:hover { color: var(--accent); }
-
-.site-tools { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-.tool { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
 
 /* Menu « Réglages d'affichage » (<details>, zéro JS) */
 .reglages { position: relative; }
@@ -101,7 +923,9 @@ body {
     padding: 0.3rem 0.6rem;
     border: 1px solid var(--bord);
     border-radius: 6px;
+    list-style: none;
 }
+.reglages summary::-webkit-details-marker { display: none; }
 .reglages-liste {
     position: absolute;
     right: 0;
@@ -120,68 +944,11 @@ body {
 .reglages-liste .tool { padding: 0.4rem 0.6rem; border-radius: 4px; }
 .reglages-liste .tool:hover { background: var(--accent-fond); }
 
-/* --- Contenu --- */
-main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
-
-h1 { font-size: 2.2rem; margin: 0.2rem 0 0.6rem; }
-h2 { font-size: 1.4rem; }
-
-.hero { text-align: center; padding: 2rem 0; }
-.sous-titre { color: var(--accent); font-weight: 700; letter-spacing: 0.15em; margin: 0; }
-.tagline { font-size: 1.1rem; }
-
-.btn {
-    display: inline-block;
-    background: var(--accent);
-    color: #fff;
-    padding: 0.6rem 1.2rem;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: 600;
-}
-.btn:hover { filter: brightness(1.1); }
-
-/* --- Cartes des défis --- */
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-.card {
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-radius: 8px;
-    padding: 1rem 1.2rem;
-}
-.card h3 { margin-top: 0; color: var(--accent); font-size: 1.05rem; }
-
-/* --- Timeline du musée --- */
-.timeline { list-style: none; padding: 0; margin: 2rem 0 0; }
-.artefact {
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-left: 4px solid var(--accent);
-    border-radius: 6px;
-    padding: 0.8rem 1.2rem;
-    margin-bottom: 1rem;
-}
-.artefact .annee { color: var(--accent); font-weight: 700; }
-.artefact h2 { margin: 0.2rem 0; font-size: 1.15rem; }
-.artefact p { margin: 0.2rem 0 0; }
+/* Titres d'artefacts cliquables (page musée) */
 .artefact h2 a { color: inherit; text-decoration: none; }
 .artefact h2 a:hover { color: var(--accent); text-decoration: underline; }
 
-/* --- Page d'une salle --- */
-.salle .artefact h3 { margin: 0.2rem 0; font-size: 1.1rem; }
-.salle-nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-top: 2rem;
-}
+/* Navigation salle précédente / suivante */
 .salle-nav .suivante { margin-left: auto; }
 
 /* --- Audioguide --- */
@@ -196,6 +963,7 @@ h2 { font-size: 1.4rem; }
 .audioguide audio { width: 100%; }
 .audioguide-note { font-size: 0.85rem; margin: 0.5rem 0 0; }
 
+/* « En savoir plus » des artefacts (<details>, zéro JS) */
 .artefact details { margin-top: 0.4rem; }
 .artefact summary { color: var(--accent); cursor: pointer; font-weight: 600; }
 
@@ -211,56 +979,3 @@ body.enfant .icone { display: block; font-size: 3.5rem; line-height: 1.2; }
 body.enfant .icone-salle { font-size: 5rem; margin: 0; text-align: center; }
 body.enfant .salle h1, body.enfant .salle .sous-titre, body.enfant .salle .tagline { text-align: center; }
 body.enfant .btn { border-radius: 999px; }
-
-/* --- Erreur --- */
-.erreur { text-align: center; padding: 3rem 0; }
-
-/* --- Pied de page --- */
-.site-footer {
-    text-align: center;
-    padding: 1.2rem;
-    border-top: 1px solid var(--bord);
-    color: var(--texte);
-    font-size: 0.85rem;
-    background: var(--carte);
-}
-
-/* --- Défi Eurotunnel : remous sous la Manche (tremblement) --- */
-@keyframes remous {
-    0%, 100% { transform: translate(0, 0); }
-    20% { transform: translate(-3px, 2px); }
-    40% { transform: translate(3px, -2px); }
-    60% { transform: translate(-2px, -2px); }
-    80% { transform: translate(2px, 2px); }
-}
-body.remous main { animation: remous 0.4s linear infinite; }
-
-/* --- Défi Eurotunnel : bannière de traversée --- */
-.traversee-banniere {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    flex-wrap: wrap;
-    padding: 0.6rem 1.5rem;
-    background: var(--accent-fond);
-    border-bottom: 1px solid var(--bord);
-    font-size: 0.95rem;
-}
-.traversee-banniere em { color: var(--texte); opacity: 0.75; font-style: normal; }
-.traversee-banniere .tool { margin-left: auto; }
-.traversee-banniere.fin { background: var(--accent); color: #fff; }
-
-/* --- Défi Eurotunnel : quiz hors connexion --- */
-.quiz {
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-radius: 8px;
-    padding: 1.2rem 1.5rem;
-    max-width: 40rem;
-}
-.quiz fieldset { border: none; padding: 0; margin: 0.8rem 0; }
-.quiz label { display: block; padding: 0.3rem 0; cursor: pointer; }
-.quiz .score { font-weight: 700; color: var(--accent); }
-.quiz .resultat { font-weight: 600; }
-.quiz .resultat.bonne { color: #2f9e44; }
-.quiz .resultat.mauvaise { color: #c92a2a; }
