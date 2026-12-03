@@ -22,14 +22,17 @@ $rang = static fn (int $annee): int => (int) array_search($annee, $anneesNiveau,
 
 $messages = [];
 foreach ($casse['evenements'] as $evt) {
+    // Type inconnu ignoré : un message manquant ne doit jamais casser la page
     $messages[] = match ($evt['type']) {
         'cassee' => '💥 ' . t('casse_efface') . ' ' . champ(salle($evt['annee']), 'titre') . ' (' . $evt['annee'] . ')',
         'restauree' => '💎 ' . t('casse_restaure'),
         'perdue' => '💨 ' . t('casse_perdue'),
         'niveau' => '🏁 ' . t('casse_niveau_fini'),
+        'aimant' => '🧲 ' . t('casse_aimant'),
+        default => null,
     };
 }
-$messages = array_values(array_unique($messages));
+$messages = array_values(array_unique(array_filter($messages)));
 
 $direction = ($b['dx'] ?? 0) < 0 ? '↙' : '↘';
 $statut = match ($casse['etat']) {

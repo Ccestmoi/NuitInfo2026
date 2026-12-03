@@ -208,6 +208,61 @@ final class CasseTest extends TestCase
         return casse_placer($jeu, $autorisees[0] + intdiv($jeu['largeur'], 2));
     }
 
+    /** Rend le vrai template de la page avec une partie donnée. */
+    private function rendre(array $casse, string $profil = 'adulte'): string
+    {
+        ob_start();
+        try {
+            require dirname(__DIR__) . '/templates/casse.php';
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+        return $html;
+    }
+
+    /** Régression : un événement « aimant » faisait planter la page (UnhandledMatchError). */
+    public function testLaPageSAfficheAvecChaqueTypeDEvenement(): void
+    {
+        $evenements = [
+            ['type' => 'cassee', 'etape' => 1, 'x' => 0, 'y' => 1, 'annee' => 2007],
+            ['type' => 'restauree', 'etape' => 2, 'x' => 1, 'y' => 1, 'annee' => 2007],
+            ['type' => 'aimant', 'etape' => 3],
+            ['type' => 'perdue', 'etape' => 4],
+            ['type' => 'niveau', 'etape' => 5],
+            ['type' => 'type-inconnu', 'etape' => 6],
+        ];
+        foreach (['lancer', 'decision', 'niveau_fini', 'gagne', 'perdu'] as $etat) {
+            foreach (['adulte', 'enfant'] as $profil) {
+                $casse = ['etat' => $etat, 'evenements' => $evenements, 'trajet' => [[4, 11], [5, 10]]] + casse_nouvelle_partie(3);
+                $html = $this->rendre($casse, $profil);
+                $this->assertStringContainsString('casse-terrain', $html, "$etat / $profil");
+                $this->assertStringContainsString('🧲', $html);
+                $this->assertStringContainsString('Nouvelle partie', $html);
+            }
+        }
+    }
+
+    public function testLaPageSAfficheApresUnRebondAimante(): void
+    {
+        $jeu = ['sans_casse' => CASSE_TOURS_AIMANT] + $this->partie(['1:8' => ['annee' => 2007, 'special' => false], '1:0' => ['annee' => 2007, 'special' => false]], ['x' => 4, 'y' => 11, 'dx' => -1, 'dy' => 1]);
+        $html = $this->rendre(casse_simuler($jeu));
+        $this->assertStringContainsString('@keyframes casse-trajet', $html);
+    }
+
+    public function testPartieValide(): void
+    {
+        $this->assertTrue(casse_partie_valide(casse_nouvelle_partie(3)));
+        $this->assertTrue(casse_partie_valide(casse_lancer(casse_nouvelle_partie(5), -1)));
+        $this->assertFalse(casse_partie_valide(null));
+        $this->assertFalse(casse_partie_valide('casse'));
+        // Ancienne version sans compteur anti-boucle
+        $ancienne = casse_nouvelle_partie(3);
+        unset($ancienne['sans_casse']);
+        $this->assertFalse(casse_partie_valide($ancienne));
+        $this->assertFalse(casse_partie_valide(['etat' => 'vol'] + casse_nouvelle_partie(3)));
+        $this->assertFalse(casse_partie_valide(['balle' => ['x' => 1]] + casse_nouvelle_partie(3)));
+    }
+
     public function testActionsDuJoueur(): void
     {
         $jeu = casse_nouvelle_partie(3);

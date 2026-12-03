@@ -356,6 +356,24 @@ function casse_point_chute(array $jeu): int
 }
 
 /**
+ * Vrai si une partie lue en session a bien la forme attendue. Une partie
+ * commencée avec une ancienne version du code (ou corrompue) est remplacée
+ * par une nouvelle plutôt que de casser la page à chaque visite.
+ */
+function casse_partie_valide(mixed $jeu): bool
+{
+    if (!is_array($jeu)) {
+        return false;
+    }
+    $modele = casse_nouvelle_partie(3);
+    return array_diff_key($modele, $jeu) === []
+        && is_array($jeu['briques'])
+        && is_array($jeu['balle'])
+        && array_diff_key($modele['balle'], $jeu['balle']) === []
+        && in_array($jeu['etat'], ['lancer', 'decision', 'niveau_fini', 'gagne', 'perdu'], true);
+}
+
+/**
  * Applique une action du joueur (paramètres GET) à la partie en session.
  * Actions : placer&col=N, lancer&dir=-1|1, suivant, recommencer.
  */

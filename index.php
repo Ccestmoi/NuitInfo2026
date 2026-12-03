@@ -84,7 +84,9 @@ if ($page === 'quiz') {
 $casse = null;
 if ($page === 'casse') {
     $largeurRaquette = $profil === 'enfant' ? 5 : 3;
-    $casse = $_SESSION['casse'] ?? casse_nouvelle_partie($largeurRaquette);
+    $casse = casse_partie_valide($_SESSION['casse'] ?? null)
+        ? $_SESSION['casse']
+        : casse_nouvelle_partie($largeurRaquette);
     if (isset($_GET['action'])) {
         $_SESSION['casse'] = casse_action($casse, $_GET, $largeurRaquette);
         header('Location: ?page=casse', true, 303);
