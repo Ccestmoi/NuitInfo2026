@@ -110,11 +110,11 @@ $liensReglages = liens_html(liens_reglages($pageCourante, compact('profil', 'tex
     <?php if ($traverseeActive && $traversee['cle'] !== 'remous'): ?>
         <!-- Modale théâtrale centrée. Fermeture INSTANTANÉE sans rechargement :
              case à cocher CSS + <label for> (zéro JavaScript). -->
-        <input type="checkbox" id="traversee-fermer" class="visuellement-cache">
+        <input type="checkbox" id="traversee-fermer" class="visuellement-cache" aria-label="<?= e(t('modale_fermer')) ?>">
         <div class="traversee-modale">
-            <label for="traversee-fermer" class="modale-fond" aria-hidden="true"></label>
+            <label for="traversee-fermer" class="modale-fond" aria-hidden="true"><span class="visuellement-cache"><?= e(t('modale_fermer')) ?></span></label>
             <div class="panneau modale-carte<?= $traversee['cle'] === 'tunnel' ? ' panneau-scene' : '' ?>" role="dialog" aria-label="<?= e(t(TRAVERSEE_NOMS[$traversee['cle']])) ?>">
-                <label for="traversee-fermer" class="modale-croix" role="button" tabindex="0" aria-label="<?= e(t('modale_fermer')) ?>">✕</label>
+                <label for="traversee-fermer" class="modale-croix" aria-hidden="true">✕</label>
 
                 <?php if ($traversee['cle'] === 'tunnel'): ?>
                     <?php require __DIR__ . '/scene-tunnel.php'; ?>
