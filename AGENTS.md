@@ -38,7 +38,8 @@ Le README.md est la **spécification faisant autorité** (rédaction des 5 défi
 
 ## Audioguide
 
-- Fichiers `assets/audio/salle-<année>-<fr|en>-<adulte|enfant>.m4a` pré-générés sur macOS par `php scripts/audioguide.php` (voix `say`, zéro API). À relancer et committer après toute modification des textes de `src/data.php`.
+- Fichiers `assets/audio/salle-<année>-<fr|en>-<adulte|enfant>.m4a` (AAC mono 32 kb/s), voix **Voxtral** (Mistral) générées à l'avance : Manon (FR), Sheila (EN). Le site ne fait aucun appel d'API : il sert ces fichiers statiques.
+- `php scripts/audioguide.php` (macOS, voix `say`) ne régénère que les salles dont le texte a changé (empreintes dans `scripts/audioguide-empreintes.json`). **Ne pas lancer `--tout`** : cela remplacerait les 44 voix Voxtral par des voix macOS. Si un texte de `src/data.php` change, régénérer cette salle avec Voxtral pour garder des voix homogènes.
 
 ## Tests
 
