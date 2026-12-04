@@ -81,6 +81,19 @@ else
 fi
 
 echo ""
+echo "==> 5. Tests PHPUnit (si vendor/bin/phpunit installé en local)"
+if [[ -x vendor/bin/phpunit ]]; then
+  if php -m | grep -qiE '^(xdebug|pcov)$'; then
+    vendor/bin/phpunit --coverage-clover=coverage.xml || fail=1
+  else
+    echo "   Aucun driver de couverture (xdebug/pcov) en local : tests lancés sans rapport de couverture."
+    vendor/bin/phpunit --no-coverage || fail=1
+  fi
+else
+  echo "   vendor/bin/phpunit absent (composer install en dev) : tests sautés ici, ils tournent dans la CI."
+fi
+
+echo ""
 if [[ "$fail" -ne 0 ]]; then
   echo "ECHEC : la validation a échoué -> le déploiement FTP est annulé."
   exit 1

@@ -6,6 +6,10 @@
    100 % CSS local : zéro JS, zéro ressource externe (défi Red Bull).
    ============================================================ */
 
+/* Navigation « app-like » : cross-fade natif entre les pages (zéro JS,
+   ignoré paisiblement par les navigateurs qui ne connaissent pas la règle) */
+@view-transition { navigation: auto; }
+
 /* --- 1. Tokens — thème clair « travertin ensoleillé & Baltique » --- */
 :root {
     --fond: #f6f1e6;
@@ -237,61 +241,6 @@ section[id] { scroll-margin-top: 6.5rem; }
 }
 
 .tool:hover { background: var(--accent-fond); }
-
-/* --- 6. Bannière de traversée (défi Eurotunnel) --- */
-.traversee-banniere {
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    flex-wrap: wrap;
-    padding: 0.75rem clamp(1rem, 4vw, 2.5rem) 0.95rem;
-    background: var(--accent-fond);
-    border-bottom: 2px solid var(--accent);
-    font-size: 0.95rem;
-}
-
-/* bandeau ondulé défilant en bas de la bannière */
-.traversee-banniere::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 4px;
-    background: repeating-linear-gradient(90deg, var(--accent) 0 26px, transparent 26px 52px);
-    animation: defilement 1.1s linear infinite;
-}
-
-.traversee-banniere strong {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    font-family: var(--fonte-titre);
-    font-size: 0.9rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-/* hublot pulsant */
-.traversee-banniere strong::before {
-    content: "";
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    border: 2px solid var(--accent);
-    background: var(--accent);
-    animation: pulsation 1.5s ease-in-out infinite;
-}
-
-.traversee-banniere em { color: var(--texte-doux); font-style: normal; }
-.traversee-banniere .tool { margin-left: auto; }
-
-.traversee-banniere.fin { background: var(--accent); color: var(--accent-texte); }
-.traversee-banniere.fin em { color: inherit; opacity: 0.85; }
-.traversee-banniere.fin strong::before { border-color: var(--accent-texte); background: var(--accent-texte); }
-.traversee-banniere.fin .tool { color: inherit; border-color: currentColor; }
 
 /* --- 7. Contenu principal --- */
 main {
@@ -525,19 +474,22 @@ button.btn { cursor: pointer; }
     background: var(--bord);
 }
 
+/* la carte est le <li> lui-même : le contenu y est directement */
 .artefact {
     position: relative;
     margin: 0 0 1.5rem;
-    padding-left: calc(var(--porth) + 34px);
+    margin-left: calc(var(--porth) + 34px);
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 2px 2px var(--bulbe);
+    padding: 1.05rem 1.3rem 1.15rem;
+    transition: transform 0.25s ease;
 }
 
 .artefact::after {
     content: "";
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--porth) + 34px);
-    right: 0;
+    inset: 0;
     z-index: -1;
     border-radius: 2px 2px 2px var(--bulbe);
     background: var(--ombre);
@@ -545,19 +497,8 @@ button.btn { cursor: pointer; }
     transition: transform 0.25s ease;
 }
 
-.artefact-lien {
-    display: block;
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-radius: 2px 2px 2px var(--bulbe);
-    padding: 1.05rem 1.3rem 1.15rem;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.25s ease;
-}
-
-.artefact:hover .artefact-lien,
-.artefact-lien:focus-visible { transform: translate(-4px, -4px); }
+.artefact:hover,
+.artefact:focus-within { transform: translate(-4px, -4px); }
 
 .artefact:hover::after { transform: translate(12px, 12px); }
 
@@ -565,7 +506,7 @@ button.btn { cursor: pointer; }
 .artefact .annee {
     position: absolute;
     z-index: 2;
-    left: 0;
+    left: calc(-1 * (var(--porth) + 34px));
     top: 1.15rem;
     width: var(--porth);
     height: var(--porth);
@@ -601,7 +542,8 @@ button.btn { cursor: pointer; }
     color: var(--texte);
 }
 
-.artefact-lien:hover h2 { color: var(--accent); }
+.artefact h2 a { color: inherit; text-decoration: none; }
+.artefact h2 a:hover, .artefact h2 a:focus-visible { color: var(--accent); }
 
 .artefact p { margin: 0; color: var(--texte-doux); }
 
@@ -798,24 +740,8 @@ button.btn { cursor: pointer; }
 
 @keyframes pulsation { 50% { opacity: 0.3; } }
 
-/* Défi Eurotunnel : remous sous la Manche (tremblement, conservé tel quel) */
-@keyframes remous {
-    0%, 100% { transform: translate(0, 0); }
-    20% { transform: translate(-3px, 2px); }
-    40% { transform: translate(3px, -2px); }
-    60% { transform: translate(-2px, -2px); }
-    80% { transform: translate(2px, 2px); }
-}
-
-body.remous main { animation: remous 0.4s linear infinite; }
-
-/* version adoucie du tremblement si prefers-reduced-motion */
-@keyframes remous-doux {
-    0%, 100% { transform: translate(0, 0); }
-    25% { transform: translate(-1px, 1px); }
-    50% { transform: translate(1px, -1px); }
-    75% { transform: translate(-1px, -1px); }
-}
+/* Défi Eurotunnel : les remous sont gérés par l'overlay de vagues et la houle
+   de la barre (section 24), plus besoin de keyframes de tremblement ici. */
 
 /* --- 18. Révélations au scroll (CSS pur, sans JS) ---
    Si le navigateur supporte animation-timeline: view(), les cartes et
@@ -855,7 +781,7 @@ body.remous main { animation: remous 0.4s linear infinite; }
     .timeline { --porth: 44px; }
     .artefact { margin-bottom: 1.2rem; }
     .artefact .annee { top: 1.3rem; font-size: 0.82rem; }
-    .artefact-lien { padding: 0.95rem 1rem 1rem; }
+    .artefact { padding: 0.95rem 1rem 1rem; }
     .hero-texte, .hero-art { box-shadow: 9px 9px 0 var(--ombre); }
     .quiz { padding: 1.1rem 1rem 1.2rem; }
     .site-header { gap: 0.5rem 0.8rem; }
@@ -873,7 +799,874 @@ body.remous main { animation: remous 0.4s linear infinite; }
         transition-duration: 0.01ms !important;
     }
 
-    body.remous main { animation: remous-doux 0.9s linear infinite !important; }
+    /* idem en mouvement réduit : la carte .carte-remous est adoucie (section 24) */
+}
+
+/* --- 21. Accessibilité : contraste élevé (branche musée, prioritaire sur clair/sombre) --- */
+body.contraste {
+    --fond: #000000;
+    --fond-2: #000000;
+    --carte: #000000;
+    --texte: #ffffff;
+    --texte-doux: #ffffff;
+    --accent: #ffd400;
+    --accent-fond: #000000;
+    --accent-texte: #000000;
+    --secondaire: #ffffff;
+    --ocre: #ffd400;
+    --ocre-texte: #ffd400;
+    --terracotta: #ffd400;
+    --bord: #ffffff;
+    --ombre: #000000;
+    --bon: #00ff00;
+    --mauvais: #ff0000;
+    --balayage: #ffd400;
+}
+body.contraste a { text-decoration: underline; }
+body.contraste .artefact, body.contraste .card { border-width: 2px; }
+body.contraste .btn { color: #000; }
+
+/* --- Accessibilité : texte agrandi (tout est en rem, donc tout grandit) --- */
+html.grand-texte { font-size: 125%; }
+
+/* Lien d'évitement : caché, apparaît au premier Tab */
+.lien-evitement {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    background: var(--accent);
+    color: var(--accent-texte);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    z-index: 10;
+}
+.lien-evitement:focus { top: 1rem; }
+body.contraste .lien-evitement { color: #000; }
+
+/* Classe utilitaire « visuellement caché mais présent » (case à cocher CSS,
+   lecteurs d'écran) — utilisée par la modale de traversée, zéro JS */
+.visuellement-cache {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Menu « Réglages d'affichage » (<details>, zéro JS) */
+.reglages { position: relative; }
+.reglages summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--bord);
+    border-radius: 6px;
+    list-style: none;
+}
+.reglages summary::-webkit-details-marker { display: none; }
+.reglages-liste {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 13rem;
+    padding: 0.5rem;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+.reglages-liste .tool { padding: 0.4rem 0.6rem; border-radius: 4px; }
+.reglages-liste .tool:hover { background: var(--accent-fond); }
+
+/* Titres d'artefacts cliquables (page musée) */
+.artefact h2 a { color: inherit; text-decoration: none; }
+.artefact h2 a:hover { color: var(--accent); text-decoration: underline; }
+
+/* Navigation salle précédente / suivante */
+.salle-nav .suivante { margin-left: auto; }
+
+/* --- Audioguide --- */
+.audioguide {
+    background: var(--accent-fond);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    margin: 1.5rem 0;
+}
+.audioguide h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.audioguide audio { width: 100%; }
+.audioguide-note { font-size: 0.85rem; margin: 0.5rem 0 0; }
+
+/* « En savoir plus » des artefacts (<details>, zéro JS) */
+.artefact details { margin-top: 0.4rem; }
+.artefact summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+
+/* --- Mode enfant : plus gros, plus rond, grandes icônes --- */
+body.enfant { font-size: 1.15rem; }
+body.enfant .artefact {
+    border-left-width: 0;
+    border-radius: 18px;
+    padding: 1rem 1.4rem;
+    text-align: center;
+}
+body.enfant .icone { display: block; font-size: 3.5rem; line-height: 1.2; }
+body.enfant .icone-salle { font-size: 5rem; margin: 0; text-align: center; }
+body.enfant .salle h1, body.enfant .salle .sous-titre, body.enfant .salle .tagline { text-align: center; }
+body.enfant .btn { border-radius: 999px; }
+
+/* ============================================================
+   21. Quiz (défi Eurotunnel) : progression, feedback, résultats, pass musée
+   ============================================================ */
+.quiz-progres {
+    height: 10px;
+    margin: 1rem 0 1.2rem;
+    background: var(--fond-2);
+    border: 1px solid var(--bord);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.quiz-progres-bar {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent) 0 70%, var(--ocre) 70% 100%);
+    border-radius: 999px;
+    transform: scaleX(var(--p, 0));
+    transform-origin: left center;
+    transition: transform 0.35s ease;
+}
+
+.quiz-etape {
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+/* options rejouées en feedback : bonne réponse révélée, choix marqué */
+.quiz-options { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+
+.quiz-options li {
+    padding: 0.55rem 0.8rem;
+    margin: 0.4rem 0;
+    border: 1px solid var(--bord);
+    border-left: 4px solid var(--secondaire);
+    border-radius: 2px 10px 2px 10px;
+    background: var(--fond);
+}
+
+.quiz-options li.opt-bonne { border-left-color: var(--bon); background: var(--ok-fond); font-weight: 700; }
+.quiz-options li.opt-choisie-bonne { border-left-color: var(--bon); background: var(--ok-fond); }
+.quiz-options li.opt-choisie-mauvaise { border-left-color: var(--mauvais); background: var(--ko-fond); }
+
+.quiz-recap-question { border: none; padding: 0; margin: 0.8rem 0 0; }
+.quiz-recap-question legend {
+    padding: 0;
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: 0.04em;
+}
+
+/* encadré micro-anecdote */
+.quiz-fait {
+    margin: 1rem 0 0;
+    padding: 0.7rem 0.9rem;
+    max-width: 60ch;
+    border-left: 4px solid var(--ocre);
+    border-radius: 2px 10px 2px 10px;
+    background: var(--accent-fond);
+}
+
+/* --- Résultats : pass de musée commémoratif (CSS/SVG purs) --- */
+.quiz-resultats-titre { margin-top: 0; }
+.quiz-rang-desc { color: var(--texte-doux); max-width: 60ch; }
+
+.passe-musee {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    max-width: 36rem;
+    margin: 1.2rem 0;
+    padding: 1.1rem 1.3rem;
+    background: var(--carte);
+    border: 2px solid var(--accent);
+    border-radius: 2px var(--bulbe) 2px 2px;
+    box-shadow: 10px 10px 0 var(--ombre);
+    overflow: hidden;
+}
+
+/* perforation verticale façon billet de musée */
+.passe-musee::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5.6rem;
+    border-left: 2px dashed var(--bord);
+}
+
+.passe-hublot {
+    flex: none;
+    width: 4.4rem;
+    height: 4.4rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 3px solid currentColor;
+    color: var(--accent);
+    background: var(--accent-fond);
+}
+
+.passe-corps { display: grid; gap: 0.15rem; }
+.passe-corps strong {
+    font-family: var(--fonte-titre);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+}
+.passe-rang {
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.passe-score { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--texte-doux); }
+
+.passe-musee.tier-1 { border-color: var(--ocre); }
+.passe-musee.tier-1 .passe-hublot, .passe-musee.tier-1 .passe-rang { color: var(--ocre-texte); }
+.passe-musee.tier-3 { border-color: var(--secondaire); }
+.passe-musee.tier-3 .passe-hublot, .passe-musee.tier-3 .passe-rang { color: var(--secondaire); }
+.passe-musee.tier-4 { border-color: var(--bord); }
+.passe-musee.tier-4 .passe-hublot, .passe-musee.tier-4 .passe-rang { color: var(--texte-doux); }
+
+/* relecture des réponses */
+.quiz-recap { list-style: none; padding: 0; margin: 0.8rem 0 0; }
+
+.recap-item {
+    margin-bottom: 0.7rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--fond);
+    border: 1px solid var(--bord);
+    border-left: 4px solid var(--mauvais);
+    border-radius: 2px 10px 2px 10px;
+}
+
+.recap-item.bonne { border-left-color: var(--bon); }
+.recap-q { margin: 0 0 0.25rem; font-weight: 700; }
+.recap-r { margin: 0.15rem 0; }
+.recap-fait { margin: 0.3rem 0 0; color: var(--texte-doux); font-size: 0.92rem; }
+.quiz-revoir-titre { margin: 1.4rem 0 0; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ============================================================
+   22. Parcours : CTA des cartes, panneau final du musée, navire du 404
+   ============================================================ */
+.card-cta { margin: 0.8rem 0 0; }
+
+.musee-cta {
+    margin-top: 2.5rem;
+    padding: 1.4rem 1.6rem;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px var(--bulbe) 2px 2px;
+    box-shadow: 10px 10px 0 var(--ombre);
+}
+
+.musee-cta h2 { margin-top: 0; }
+
+.erreur-navire { color: var(--accent); margin-bottom: 0.6rem; animation: glisser-vagues 5s ease-in-out infinite alternate; }
+.navire-coque { fill: currentColor; }
+.navire-cabine { fill: var(--secondaire); }
+.navire-hublot { fill: var(--carte); stroke: var(--accent); stroke-width: 2; }
+.navire-vague { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; }
+
+/* ============================================================
+   23. Défi Capgemini : Casse-mémoire 2046 (casse-briques au tour par tour)
+   ============================================================ */
+.casse-tableau {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 1rem 0;
+    font-family: var(--fonte-titre);
+}
+.casse-tableau strong { color: var(--accent); }
+
+.casse-jeu { max-width: 30rem; margin: 0 auto; }
+.casse-terrain {
+    position: relative;
+    aspect-ratio: 9 / 13;            /* CASSE_LARGEUR / CASSE_HAUTEUR */
+    overflow: hidden;
+    background: var(--carte);
+    border: 3px solid var(--texte);
+    border-bottom-style: dashed;     /* le vide sous la raquette */
+    border-radius: var(--bulbe) var(--bulbe) 0 0;
+}
+.casse-brique {
+    position: absolute;
+    width: calc(100% / 9);
+    height: calc(100% / 13);
+    display: grid;
+    place-items: center;
+    font-size: clamp(0.8rem, 3.5vw, 1.3rem);
+    border: 2px solid var(--carte);
+    border-radius: 6px;
+    background: var(--accent);
+}
+.casse-brique.rang-1 { background: var(--ocre); }
+.casse-brique.rang-2 { background: var(--terracotta); }
+.casse-brique.speciale { background: var(--bon); box-shadow: inset 0 0 0 3px var(--accent-texte); }
+.casse-brique.brisee { animation: casse-briser 0.35s ease-in both; }
+@keyframes casse-briser {
+    from { opacity: 1; transform: scale(1) rotate(0); }
+    to { opacity: 0; transform: scale(0.3) rotate(25deg); }
+}
+
+.casse-raquette {
+    position: absolute;
+    height: calc(100% / 13 * 0.45);
+    margin-top: calc(100% / 13 * 0.2);
+    background: var(--texte);
+    border-radius: 999px;
+}
+.casse-balle {
+    position: absolute;
+    width: calc(100% / 9 * 0.55);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--terracotta);
+    box-shadow: 0 0 0 3px var(--carte);
+}
+/* Aide du mode enfant : là où la balle va tomber */
+.casse-chute {
+    position: absolute;
+    width: calc(100% / 9);
+    height: calc(100% / 13);
+    border: 3px dashed var(--bon);
+    border-radius: 50%;
+    animation: casse-apparaitre 0.3s ease both;
+}
+.casse-apres { animation-name: casse-apparaitre; animation-duration: 0.3s; animation-fill-mode: both; }
+@keyframes casse-apparaitre { from { opacity: 0; } to { opacity: 1; } }
+
+.casse-colonnes {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 3px;
+    margin-top: 0.4rem;
+}
+.casse-colonne {
+    display: grid;
+    place-items: center;
+    min-height: 2.6rem;              /* cible tactile confortable */
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--accent-texte);
+    background: var(--accent);
+    border-radius: 6px;
+}
+.casse-colonne:hover, .casse-colonne:focus-visible { background: var(--ocre); }
+.casse-colonne.interdite { background: var(--fond-2); color: var(--texte-doux); opacity: 0.6; }
+
+.casse-statut { text-align: center; font-weight: 600; margin: 1rem 0 0.5rem; }
+.casse-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+.casse-messages { list-style: none; padding: 0; margin: 1rem auto 0; max-width: 30rem; }
+.casse-messages li { padding: 0.2rem 0; }
+.casse-regles { max-width: 30rem; margin: 1.5rem auto 0; }
+
+/* Mouvement réduit : pas d'animation de trajet, la balle apparaît à sa place */
+@media (prefers-reduced-motion: reduce) {
+    .casse-balle, .casse-brique.brisee, .casse-apres, .casse-chute { animation: none !important; }
+    .casse-brique.brisee { display: none; }
+}
+
+
+/* ============================================================
+   24. Défi Eurotunnel — « Mission sous la Manche » 100 % PHP + CSS/SVG
+   Barre minimaliste + modale théâtrale (fermeture instantanée par case à
+   cocher CSS) + overlay de vagues pour les remous. Zéro JavaScript.
+   ============================================================ */
+
+/* --- 24.1 bannière « mode bas débit » (dans le flux) --- */
+.bar-degrade {
+    position: relative;
+    z-index: 2;
+    padding: 0.45rem clamp(1rem, 4vw, 2.5rem);
+    background: var(--ocre);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+}
+body.dark .bar-degrade { color: #0f1828; }
+
+/* --- 24.2 barre de traversée minimaliste --- */
+.traversee-bar {
+    position: relative;
+    z-index: 2;
+    background: var(--accent-fond);
+    border-bottom: 2px solid var(--accent);
+    padding: 0.6rem clamp(1rem, 4vw, 2.5rem) 0.7rem;
+}
+.traversee-bar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 26px, transparent 26px 52px);
+    animation: defilement 1.1s linear infinite;
+}
+/* remous : la barre ondule brièvement, sans jamais bloquer les clics */
+body.remous .traversee-bar { animation: houle-barre 0.9s ease-in-out 4; }
+@keyframes houle-barre {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+.traversee-bar-ligne {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+}
+
+.traversee-bar-titre {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--fonte-titre);
+    font-size: 0.92rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.traversee-bar-titre .hublot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    animation: pulsation 1.5s ease-in-out infinite;
+}
+
+.traversee-bar-actions { margin-left: auto; display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.traversee-bar-actions .tool { min-height: 38px; }
+.traversee-bar-actions .tool.cta {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-texte);
+    font-weight: 700;
+}
+.traversee-bar-actions .tool.cta:hover { background: var(--ocre); border-color: var(--ocre); color: #fff; }
+body.dark .traversee-bar-actions .tool.cta:hover { color: #0f1828; }
+
+/* pastilles : état courant + 5 déclencheurs, même hauteur, retour à la ligne propre */
+.traversee-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid var(--bord);
+    border-radius: 999px;
+    background: var(--carte);
+    color: var(--texte-doux);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.traversee-pill.etat { border-color: var(--accent); color: var(--accent); }
+.traversee-pill.etat.fin { border-color: var(--bon); color: var(--bon); }
+
+.traversee-events {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.55rem;
+}
+.traversee-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-texte);
+}
+a.traversee-pill:hover { background: var(--accent-fond); }
+a.traversee-pill.active:hover { background: var(--accent); }
+
+/* --- 24.3 modale théâtrale centrée (tunnel, contrôle, retour, pause) --- */
+/* Case à cocher placée juste avant la modale : cochée = modale fermée,
+   instantanément, sans aucun rechargement (zéro JS). */
+.traversee-modale {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+}
+#traversee-fermer:checked + .traversee-modale {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.modale-fond {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 22, 40, 0.62);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+}
+body.degrade .modale-fond { backdrop-filter: none; background: rgba(10, 22, 40, 0.8); }
+
+.modale-carte {
+    position: relative;
+    width: min(780px, 100%);
+    max-height: 90dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 24px 2px 24px;
+    box-shadow: 10px 10px 0 var(--ombre);
+    padding: 1.5rem;
+    animation: modaleEntree 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes modaleEntree {
+    from { opacity: 0; transform: scale(0.94) translateY(14px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modale-carte h2 { margin-top: 0; font-size: clamp(1.15rem, 3vw, 1.45rem); }
+
+/* croix de fermeture (label cliquable + focus clavier reporté depuis la case) */
+.modale-croix {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--bord);
+    border-radius: 50%;
+    background: var(--carte);
+    color: var(--texte);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+}
+.modale-croix:hover { background: var(--accent-fond); border-color: var(--accent); color: var(--accent); }
+.modale-croix:focus-visible,
+#traversee-fermer:focus-visible + .traversee-modale .modale-croix {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* --- 24.4 remous : overlay de vagues fixe en bas, non bloquant, fondu auto --- */
+.vagues-fond {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    height: clamp(60px, 12vh, 110px);
+    pointer-events: none;
+    overflow: hidden;
+    animation: vagues-fondu 3.8s ease 0.2s forwards;
+}
+.vagues-fond .vague {
+    position: absolute;
+    left: -5%;
+    bottom: 0;
+    width: 110%;
+    height: 100%;
+}
+.vagues-fond .v1 { fill: var(--accent); opacity: 0.35; animation: vague-glisse-a 5s ease-in-out infinite alternate; }
+.vagues-fond .v2 { fill: var(--accent-fond); opacity: 0.85; animation: vague-glisse-b 3.4s ease-in-out infinite alternate; }
+@keyframes vague-glisse-a { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+@keyframes vague-glisse-b { from { transform: translateX(4%); } to { transform: translateX(-4%); } }
+@keyframes vagues-fondu {
+    0% { opacity: 0; }
+    10% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+/* --- 24.5 scène tunnel : carte 16/9, SVG animé en @keyframes --- */
+.panneau-scene { padding: 0; }
+.scene-cadre {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    overflow: hidden;
+    background: #0b1220;
+}
+.scene-cadre > svg { display: block; width: 100%; height: 100%; }
+.scene-barre {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.9rem;
+    background: var(--fond-2);
+    border-top: 1px solid var(--bord);
+}
+.scene-titre {
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+/* « Passer la scène » : label = fermeture instantanée de la modale (case CSS) */
+.scene-passer {
+    margin-left: auto;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.9rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--texte-doux);
+    border: 2px solid var(--bord);
+    border-radius: 2px 14px 2px 14px;
+    cursor: pointer;
+}
+.scene-passer:hover { background: var(--accent-fond); border-color: var(--accent); color: var(--accent); }
+.scene-passer:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.scene-suite {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.9rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--accent-texte);
+    background: var(--accent);
+    text-decoration: none;
+    border-radius: 2px 14px 2px 14px;
+}
+.scene-suite:hover { background: var(--ocre); }
+
+/* phases de la scène, pilotées uniquement par @keyframes (chargement) */
+.scene-cadre .ciel-nuit { animation: fondu 1.6s ease 0.3s both; }
+.scene-cadre .soleil {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: soleil-coucher 1.6s ease 0.3s both;
+}
+.scene-cadre .lune { transform-box: fill-box; animation: lune-lever 1.2s ease 1.1s both; }
+.scene-cadre .etoiles { animation: fondu 1s ease 1.4s both; }
+.scene-cadre .fen-ambre { animation: fondu 1s ease 1.6s both; }
+.scene-cadre .batiment { animation: batiment-nuit 1.2s ease 0.5s both; }
+.scene-cadre .mer { animation: mer-nuit 1.4s ease 0.5s both; }
+.scene-cadre .phare-luz { animation: phare-nuit 1s ease 1.4s both; }
+.scene-cadre .g-train {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: train-avance 4.2s cubic-bezier(0.45, 0.05, 0.35, 1) 1.8s both;
+}
+.scene-cadre .faisceau { animation: fondu 0.4s ease 2.2s both; }
+.scene-cadre .traits-tunnel { animation: fondu 0.4s ease 3.8s both, defilement-traits 0.7s linear 3.8s infinite; }
+
+@keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes soleil-coucher { to { transform: translate(150px, 300px) scale(0.5); opacity: 0; } }
+@keyframes lune-lever { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes batiment-nuit { to { fill: #22344f; } }
+@keyframes mer-nuit { to { fill: #0d1626; } }
+@keyframes phare-nuit { to { fill: #ffe9a8; } }
+@keyframes train-avance {
+    0%   { transform: translateX(-480px); }
+    55%  { transform: translateX(690px); }
+    100% { transform: translateX(905px) scale(0.42); }
+}
+@keyframes defilement-traits { from { transform: translateX(-140px); } to { transform: translateX(140px); } }
+
+.scene-cadre .fen { fill: #b9c9da; }
+.scene-cadre .fen-a { fill: #f5b942; }
+.scene-cadre .hublot-fen { fill: #b9c9da; }
+.scene-cadre .hublot-a { fill: #ffcf6e; }
+.scene-cadre .horizon { stroke: #b4651f; stroke-width: 2; opacity: 0.6; }
+.scene-cadre .vagues-mer path { stroke: #fffdf7; stroke-width: 2.5; }
+.scene-cadre .phare { fill: #1b2a41; }
+.scene-cadre .phare-luz { fill: #e8a13c; }
+.scene-cadre .phare-faisceau { fill: #e8a13c; opacity: 0.25; }
+.scene-cadre .tablier { fill: #1b2a41; }
+.scene-cadre .rail { stroke: #f6f1e6; stroke-width: 4; }
+.scene-cadre .traverses { fill: #0f1828; }
+.scene-cadre .portail-corps { fill: #c9b98f; stroke: #1b2a41; stroke-width: 4; }
+.scene-cadre .portail-ombre { fill: #05090f; }
+.scene-cadre .traits-tunnel rect { fill: #7fb2f0; }
+.scene-cadre .train-corps { fill: #1d4e89; }
+.scene-cadre .train-wagon { fill: #5b7a99; }
+.scene-cadre .train-cabine { fill: #f6f1e6; }
+.scene-cadre .train-roue { fill: #0f1828; stroke: #f6f1e6; stroke-width: 2; }
+.scene-cadre .train-nez { fill: #ffe9a8; }
+.scene-cadre .train-bandeau { fill: #b4651f; }
+.scene-cadre .faisceau { fill: #ffe9a8; opacity: 0; }
+.scene-cadre .batiment { fill: #e7dcc2; }
+.scene-cadre .mer { fill: #1d4e89; }
+
+/* --- 24.6 carte de contrôle frontalier --- */
+.tile-frontiere {
+    position: relative;
+    text-align: center;
+}
+.tile-bandeau { position: absolute; top: 0; left: 0; right: 0; height: 10px; border-radius: 2px 22px 0 0; }
+.tile-bandeau.uk { background: linear-gradient(90deg, #1d3a8a 0 34%, #fffdf7 34% 66%, #c92a2a 66% 100%); }
+.tile-bandeau.fr { background: linear-gradient(90deg, #1d4e89 0 34%, #fffdf7 34% 66%, #a34a2a 66% 100%); }
+.tile-hublot {
+    display: inline-grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0.4rem 0 0.5rem;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    color: var(--accent);
+    background: var(--accent-fond);
+}
+.tile-frontiere h2 { margin: 0.2rem 0 0.1rem; font-size: clamp(1.1rem, 3.4vw, 1.5rem); text-transform: uppercase; letter-spacing: 0.06em; }
+.tile-sous {
+    margin: 0;
+    color: var(--ocre-texte);
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+}
+.tile-texte { max-width: 46ch; margin: 0.9rem auto 1.1rem; color: var(--texte-doux); }
+.tile-action { margin: 0; }
+
+/* tampon passeport qui s'abat (transform + opacity uniquement) */
+.tile-tampon {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 170px;
+    height: 170px;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    text-align: center;
+    border: 5px double var(--mauvais);
+    border-radius: 50%;
+    color: var(--mauvais);
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    pointer-events: none;
+    opacity: 0;
+    animation: tamponImpact 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.6s forwards;
+}
+.tile-frontiere.fr .tile-tampon { border-color: var(--accent); color: var(--accent); }
+@keyframes tamponImpact {
+    0%   { opacity: 0;    transform: translate(-50%, -50%) scale(2.1) rotate(-18deg); }
+    60%  { opacity: 1; }
+    100% { opacity: 0.92; transform: translate(-50%, -50%) scale(1) rotate(-6deg); }
+}
+
+/* --- 24.7 Défi Famille : 3 questions, grosses pastilles tactiles --- */
+.jeu-defi .jeu-sous { margin: 0.2rem 0 1rem; color: var(--texte-doux); font-size: 0.9rem; }
+.jeu-num { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; margin: 0 0 0.3rem; }
+.jeu-q { margin: 0 0 0.9rem; font-size: 1.15rem; line-height: 1.35; }
+.jeu-feedback {
+    margin: 0 0 0.7rem;
+    font-weight: 700;
+    padding: 0.4rem 0.8rem;
+    border-radius: 2px 10px 2px 10px;
+    animation: feedbackPop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes feedbackPop {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+.jeu-feedback.ok { color: var(--bon); background: var(--ok-fond); border-left: 4px solid var(--bon); }
+.jeu-feedback.ko { color: var(--mauvais); background: var(--ko-fond); border-left: 4px solid var(--mauvais); }
+.jeu-reponses { display: grid; gap: 0.55rem; }
+.jeu-rep {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    background: var(--fond);
+    border: 1px solid var(--bord);
+    border-left: 5px solid var(--accent);
+    border-radius: 2px 14px 2px 14px;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.jeu-rep:hover { background: var(--accent-fond); transform: translateY(-2px); }
+.jeu-rep:active { transform: translateY(1px) scale(0.99); }
+.jeu-rep:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.jeu-fin { text-align: center; padding: 0.6rem 0 0.2rem; }
+.jeu-score {
+    font-family: var(--fonte-titre);
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--accent);
+    margin: 0 0 0.4rem;
+    font-variant-numeric: tabular-nums;
+    animation: feedbackPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.jeu-crew { font-weight: 700; color: var(--bon); margin: 0 0 1rem; }
+
+/* --- 24.8 mode bas débit : on alléège le décor --- */
+body.degrade .fond { display: none; }
+body.degrade .hero-art { display: none; }
+body.degrade .traversee-bar::after { animation: none; }
+
+/* --- 24.9 responsive 360px+ : aucun débordement horizontal --- */
+@media (max-width: 640px) {
+    .traversee-modale { padding: 0.5rem; align-items: end; }
+    .modale-carte { padding: 1.1rem; max-height: 92dvh; }
+    .traversee-bar-actions { margin-left: 0; width: 100%; }
+    .tile-tampon { width: 128px; height: 128px; font-size: 0.72rem; }
+}
+
+/* --- 24.10 mouvement réduit : modale et tampon instantanés, pas de vagues animées --- */
+@media (prefers-reduced-motion: reduce) {
+    .modale-carte, .jeu-feedback, .jeu-score { animation: none !important; }
+    .vagues-fond { display: none; }
+    body.remous .traversee-bar { animation: none; }
+    .scene-cadre, .scene-cadre * { animation: none !important; }
+    .scene-cadre .ciel-jour, .scene-cadre .soleil { display: none; }
+    .scene-cadre .ciel-nuit, .scene-cadre .lune, .scene-cadre .etoiles, .scene-cadre .fen-ambre { opacity: 1; }
+    .scene-cadre .batiment { fill: #22344f; }
+    .scene-cadre .mer { fill: #0d1626; }
+    .scene-cadre .phare-luz { fill: #ffe9a8; }
+    .scene-cadre .g-train { transform: translateX(905px) scale(0.42); }
+    .scene-cadre .faisceau { opacity: 0.75; }
+    .scene-cadre .traits-tunnel { opacity: 1; }
+    .traversee-bar::after, .traversee-bar-titre .hublot { animation: none !important; }
+    .tile-tampon { animation: none; opacity: 0.92; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+    .jeu-rep { transition: none; }
+    .jeu-rep:hover, .jeu-rep:active { transform: none; }
 }
 
 /* ============================================================

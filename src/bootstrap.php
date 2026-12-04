@@ -10,10 +10,14 @@ declare(strict_types=1);
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
-ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
 
-session_set_cookie_params(0, '/', '', true, true);
+// Cookie de session « Secure » UNIQUEMENT en HTTPS : sinon un navigateur
+// sur http:// (test local du jury) refuse de renvoyer le cookie et la
+// session — donc le Défi Famille — semble « cassée » d'une page à l'autre.
+$https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+ini_set('session.cookie_secure', $https ? '1' : '0');
+session_set_cookie_params(0, '/', '', $https, true);
 session_start();
 
 // config.local.php (ignoré par git) prioritaire sur l'exemple committé
@@ -24,7 +28,9 @@ $GLOBALS['CONFIG'] = require $configFile;
 
 $GLOBALS['I18N'] = require __DIR__ . '/i18n.php';
 require __DIR__ . '/data.php';
+require __DIR__ . '/audioguide.php';
 require __DIR__ . '/traversee.php';
+require __DIR__ . '/jeu.php';
 require __DIR__ . '/quiz.php';
 require __DIR__ . '/casse.php';
 
@@ -34,11 +40,39 @@ function e(string $s): string
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
-/** Traduit une clé dans la langue courante (session), repli sur le français. */
+/**
+ * Langue d'affichage de la requête : celle forcée par la traversée Eurotunnel
+ * (définie dans index.php) sinon le choix du visiteur en session.
+ */
+function langue(): string
+{
+    return $GLOBALS['LANGUE'] ?? $_SESSION['lang'] ?? 'fr';
+}
+
+/** Traduit une clé dans la langue courante, repli sur le français. */
 function t(string $key): string
 {
-    $lang = $_SESSION['lang'] ?? 'fr';
+    $lang = langue();
     return $GLOBALS['I18N'][$lang][$key] ?? $GLOBALS['I18N']['fr'][$key] ?? $key;
+}
+
+/**
+ * Préférence visiteur lue dans ?$cle= (liste blanche), gardée en session.
+ * La première valeur de $valeurs est la valeur par défaut.
+ */
+function preference(string $cle, array $valeurs): string
+{
+    if (isset($_GET[$cle]) && in_array($_GET[$cle], $valeurs, true)) {
+        $_SESSION[$cle] = $_GET[$cle];
+    }
+    return $_SESSION[$cle] ?? $valeurs[0];
+}
+
+/** Lit un champ traduit d'une salle/artefact (ex. 'titre' → titre_fr), repli sur le français. */
+function champ(array $item, string $cle): string
+{
+    $lang = langue();
+    return $item[$cle . '_' . $lang] ?? $item[$cle . '_fr'] ?? '';
 }
 
 /** Rend un template dans le layout. */

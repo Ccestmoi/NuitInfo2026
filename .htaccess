@@ -14,10 +14,22 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
 
+# Audioguide : bon type MIME pour les fichiers .m4a (AAC)
+AddType audio/mp4 .m4a
+
+# Cache HTTP des assets statiques (défi Eurotunnel : résilience bas débit —
+# zéro JS, zéro Service Worker ; les assets locaux sont servis avec un cache
+# navigateur d'un jour, les pages HTML restent dynamiques (session PHP))
+<FilesMatch "\.(css|svg|png|jpg|jpeg|webp|ico|m4a)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "public, max-age=86400"
+    </IfModule>
+</FilesMatch>
+
 # Compression des réponses (défi Red Bull : pages légères)
 # (AddOutputFileByType n'existe plus en Apache 2.4 : utiliser AddOutputFilterByType)
 <IfModule mod_filter.c>
-    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript image/svg+xml
+    AddOutputFilterByType DEFLATE text/html text/css text/plain image/svg+xml
 </IfModule>
 
 # En-têtes de sécurité
