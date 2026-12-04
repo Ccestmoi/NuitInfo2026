@@ -269,6 +269,11 @@ Le site est en ligne : **https://nuit-info.gwenole.ch/**. Les réglages (langue,
 - [La même salle en mode enfant](https://nuit-info.gwenole.ch/?page=salle&id=2027&profil=enfant) : grandes icônes, phrases simples, audioguide enfant.
 - [Une salle en anglais](https://nuit-info.gwenole.ch/?page=salle&id=2016&lang=en) : interface, contenus et audioguide.
 
+### Les défis en action
+- **Capgemini** : [le Casse-mémoire 2046](https://nuit-info.gwenole.ch/?page=casse). Placez la raquette, lancez la balle, puis anticipez les rebonds : tout le trajet est calculé en PHP et animé en CSS. En mode enfant, un marqueur montre où la balle va tomber.
+- **Getlink Eurotunnel** : [démarrer la traversée sous la Manche](https://nuit-info.gwenole.ch/?page=accueil&traversee=start). Les étapes s'enchaînent : remous (l'écran tremble), tunnel (mode sombre), contrôle britannique (tout passe en anglais), retour côté français, puis pause en famille avec le [quiz](https://nuit-info.gwenole.ch/?page=quiz).
+- **Re-bienvenue au PHP** : tout ce qui précède fonctionne **sans JavaScript**. Vous pouvez le désactiver dans votre navigateur : rien ne change.
+
 ## Mise en route
 
 Aucune installation locale : on édite, on commit, on push sur `main` → le workflow CI/CD valide le code (lint PHP, secrets) puis le déploie par FTP sur l'hébergement Infomaniak (voir `DEPLOY.md`).
