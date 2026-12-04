@@ -218,7 +218,7 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 - **2 requêtes par page** : le HTML et la feuille de style. L'icône est intégrée dans la page (URI `data:`). Il n'y a aucune ressource externe : pas de CDN, pas de Google Fonts, pas de traceur.
 - **Aucune image bitmap** (aucune balise `<img>`). Les illustrations sont en **SVG intégré** et les icônes sont des emojis. Ce ne sont que du texte, donc rien à décoder en mémoire.
 - **Polices système** : aucun `@font-face`, donc aucune police à télécharger ni à garder en mémoire.
-- **Audioguide en `preload="none"`** : les 44 fichiers (7,2 Mo au total, 165 Ko en moyenne) ne sont **jamais téléchargés tant qu'on n'appuie pas sur lecture**, et seul celui de la salle affichée peut l'être. Ils sont encodés en AAC mono 32 kb/s.
+- **Audioguide en `preload="none"`** : les 44 fichiers (6,2 Mo au total, 144 Ko en moyenne) ne sont **jamais téléchargés tant qu'on n'appuie pas sur lecture**, et seul celui de la salle affichée peut l'être. Ils sont encodés en AAC mono 32 kb/s.
 - **Animations en CSS** (`@keyframes`) : le trajet de la balle du Casse-mémoire, le tremblement de la traversée et les briques qui se brisent sont gérés par le moteur de rendu, sans aucun script.
 - **Casse-mémoire au tour par tour** : **une seule requête par coup**. PHP calcule tout le trajet de la balle d'un coup, et le CSS l'anime. Nous avons écarté un rafraîchissement automatique toutes les 0,3 s (`<meta refresh>`), qui aurait fait recharger la page des centaines de fois par partie.
 - **CSS versionné** (`style.css?v=<date>`) : le navigateur réutilise sa copie en cache d'une page à l'autre, et ne la retélécharge qu'après un déploiement.
@@ -242,7 +242,7 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 ### Écouter plutôt que lire : l'audioguide 🎧
 - Chaque salle a son **audioguide**, en français et en anglais, en version enfant et en version adulte. Cela fait **44 fichiers**, lus avec la balise HTML `<audio>`.
 - **Le texte lu est celui affiché sur la page** : il sert de **transcription** pour les personnes sourdes ou malentendantes.
-- Les fichiers sont générés hors ligne, avec la synthèse vocale de macOS (`scripts/audioguide.php`). Il n'y a aucune API et aucun service externe, et rien n'est téléchargé tant qu'on n'appuie pas sur lecture.
+- Les voix sont **générées à l'avance**, avec la synthèse vocale **Voxtral** (Mistral) : Manon en français, Sheila en anglais. Le site, lui, n'appelle **aucune API** : il sert des fichiers audio statiques, et rien n'est téléchargé tant qu'on n'appuie pas sur lecture.
 
 ### Voir confortablement
 - **Texte agrandi** : tout le site grandit de 25 %, puisque toutes les tailles sont exprimées en `rem`.
@@ -293,7 +293,7 @@ La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow 
 │   ├── validate.sh          # lint PHP, secrets commités, point d'entrée
 │   ├── coverage.sh          # rapport de couverture Clover (PHP 8.3 + pcov)
 │   ├── verifier-couverture.php  # garde-fou : rapport versionné à jour ?
-│   └── audioguide.php       # génère les audioguides (macOS, voix `say`)
+│   └── audioguide.php       # régénère un audioguide si son texte change (voix macOS `say`, en secours)
 ├── coverage-artifacts/php/coverage.xml  # couverture lue par la Quality Factory Toyota
 ├── tests/                   # 100+ tests PHPUnit (dont IndexTest : le vrai index.php)
 ├── phpunit.xml, sonar-project.properties, composer.json
