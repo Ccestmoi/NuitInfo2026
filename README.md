@@ -218,7 +218,7 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 - **2 requêtes par page** : le HTML et la feuille de style. L'icône est intégrée dans la page (URI `data:`). Il n'y a aucune ressource externe : pas de CDN, pas de Google Fonts, pas de traceur.
 - **Aucune image bitmap** (aucune balise `<img>`). Les illustrations sont en **SVG intégré** et les icônes sont des emojis. Ce ne sont que du texte, donc rien à décoder en mémoire.
 - **Polices système** : aucun `@font-face`, donc aucune police à télécharger ni à garder en mémoire.
-- **Audioguide en `preload="none"`** : les 44 fichiers (7,2 Mo au total, 165 Ko en moyenne) ne sont **jamais téléchargés tant qu'on n'appuie pas sur lecture**, et seul celui de la salle affichée peut l'être. Ils sont encodés en AAC mono 32 kb/s.
+- **Audioguide en `preload="none"`** : les 44 fichiers (6,2 Mo au total, 144 Ko en moyenne) ne sont **jamais téléchargés tant qu'on n'appuie pas sur lecture**, et seul celui de la salle affichée peut l'être. Ils sont encodés en AAC mono 32 kb/s.
 - **Animations en CSS** (`@keyframes`) : le trajet de la balle du Casse-mémoire, le tremblement de la traversée et les briques qui se brisent sont gérés par le moteur de rendu, sans aucun script.
 - **Casse-mémoire au tour par tour** : **une seule requête par coup**. PHP calcule tout le trajet de la balle d'un coup, et le CSS l'anime. Nous avons écarté un rafraîchissement automatique toutes les 0,3 s (`<meta refresh>`), qui aurait fait recharger la page des centaines de fois par partie.
 - **CSS versionné** (`style.css?v=<date>`) : le navigateur réutilise sa copie en cache d'une page à l'autre, et ne la retélécharge qu'après un déploiement.
