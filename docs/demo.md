@@ -17,3 +17,23 @@ Script des présentations au jury, et liste de contrôle avant de passer. Site e
 6. **Conclusion (30 s)** : « Un jeu de réflexes devenu un jeu de réflexion, accessible aux enfants, sans une ligne de JavaScript. »
 
 **Si une question porte sur le code** : `src/casse.php` (logique), `templates/casse.php` (affichage), `tests/CasseTest.php`.
+
+## Getlink Eurotunnel — Mission sous la Manche
+
+**Ouvrir** : https://nuit-info.gwenole.ch/?page=accueil
+
+1. **Démarrer la traversée** (bouton de l'en-tête). Le musée reste entièrement utilisable pendant tout le trajet.
+2. **Les 5 événements**, que l'on peut appeler directement pour la démo :
+   - [remous](https://nuit-info.gwenole.ch/?page=accueil&traversee=remous) : l'écran tremble ;
+   - [tunnel](https://nuit-info.gwenole.ch/?page=accueil&traversee=tunnel) : mode sombre et scène du train qui plonge sous la Manche ;
+   - [contrôle britannique](https://nuit-info.gwenole.ch/?page=accueil&traversee=controle) : toute l'interface passe en anglais, contenus et audioguide compris ;
+   - [retour côté français](https://nuit-info.gwenole.ch/?page=accueil&traversee=retour) : retour en français ;
+   - [pause en famille](https://nuit-info.gwenole.ch/?page=accueil&traversee=pause) : le Défi Famille, 3 questions, jouable hors connexion.
+3. **Connexion faible** : [mode « signal tunnel »](https://nuit-info.gwenole.ch/?page=accueil&degrade=faible), qui retire les éléments lourds (décor animé, audio).
+4. [Terminer la traversée](https://nuit-info.gwenole.ch/?page=accueil&traversee=reset) avant la démo suivante.
+
+## Re-bienvenue au PHP
+
+- **Le point fort** : tout le site, le jeu, la traversée et le quiz fonctionnent **sans JavaScript**. Désactiver JavaScript dans le navigateur devant le jury : rien ne change.
+- **Des tests le garantissent** : aucun fichier `.js`, aucune balise `<script>`, aucun Service Worker (`tests/TraverseeTest.php`).
+- **Architecture** : un seul point d'entrée (`index.php`, routage en liste blanche), `declare(strict_types=1)` partout, sorties échappées, CSRF sur les formulaires, sessions sécurisées.
