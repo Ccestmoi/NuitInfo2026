@@ -30,6 +30,17 @@ final class DonneesTest extends TestCase
         }
     }
 
+    /** Le mode enfant affiche l'icône et la phrase simple de chaque salle. */
+    public function testChaqueSalleAUneIconeEtUnTexteEnfant(): void
+    {
+        foreach (salles() as $salle) {
+            foreach (['icone', 'enfant_fr', 'enfant_en'] as $cle) {
+                $this->assertNotSame('', trim((string) ($salle[$cle] ?? '')), "salle {$salle['annee']} : $cle manquant");
+            }
+            $this->assertNotEmpty($salle['artefacts'], "salle {$salle['annee']} sans artefact");
+        }
+    }
+
     public function testSalleRetourneLaBonneSalle(): void
     {
         $salle = salle(2007);
