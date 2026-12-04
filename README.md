@@ -203,6 +203,32 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 
 ---
 
+## Accessibilité et publics
+
+Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus grand nombre** ». Tout ce qui suit fonctionne **sans JavaScript**, avec des liens, des formulaires, des sessions PHP et du CSS. Les réglages sont regroupés dans le menu **⚙️ Réglages d'affichage**, et ils restent sur la page affichée.
+
+### Enfants et adultes
+- **Mode enfant** : grandes icônes, phrases courtes et simples, texte plus gros, cartes arrondies. Au Casse-mémoire, la raquette est plus large et un marqueur montre où la balle va tomber.
+- **Mode adulte** : sous chaque artefact, un bloc « En savoir plus » donne des détails, des dates et des noms. Il s'ouvre avec `<details>`, sans script.
+- **Chaque artefact est écrit deux fois**, en version enfant et en version adulte, et dans les deux langues.
+
+### Écouter plutôt que lire : l'audioguide 🎧
+- Chaque salle a son **audioguide**, en français et en anglais, en version enfant et en version adulte. Cela fait **44 fichiers**, lus avec la balise HTML `<audio>`.
+- **Le texte lu est celui affiché sur la page** : il sert de **transcription** pour les personnes sourdes ou malentendantes.
+- Les fichiers sont générés hors ligne, avec la synthèse vocale de macOS (`scripts/audioguide.php`). Il n'y a aucune API et aucun service externe, et rien n'est téléchargé tant qu'on n'appuie pas sur lecture.
+
+### Voir confortablement
+- **Texte agrandi** : tout le site grandit de 25 %, puisque toutes les tailles sont exprimées en `rem`.
+- **Contraste élevé** : fond noir, texte blanc, liens jaunes toujours soulignés, bordures épaisses. Ce réglage l'emporte sur le thème clair ou sombre, et le Casse-mémoire le suit aussi.
+- **Mode sombre**, et **mouvement réduit** : si le système le demande (`prefers-reduced-motion`), les animations décoratives et celles du jeu sont coupées.
+- **Sur téléphone**, un menu hamburger permet de garder un en-tête sur une seule ligne. Le jeu tient sur un seul écran.
+
+### Clavier, lecteurs d'écran et langues
+- Le premier appui sur Tab fait apparaître un **lien « Aller au contenu »**. Ensuite, le **focus clavier reste toujours bien visible**, et tout se fait avec des liens et des boutons natifs, sans élément cliquable « maison ».
+- **Pour les lecteurs d'écran** : la page courante est marquée avec `aria-current="page"`, les menus et les groupes ont des libellés ARIA traduits, et le score du jeu comme la bannière de traversée sont annoncés avec `role="status"`. Les icônes décoratives sont masquées aux lecteurs d'écran.
+- **Le site existe en français et en anglais.** L'attribut `lang` de la page suit la langue choisie, et le lien « English » / « Français » porte sa propre langue, pour être prononcé correctement.
+- **Le contenu parle aussi d'accessibilité** : la salle 2027, « Le traducteur universel », présente la traduction de la langue des signes.
+
 ## Stack technique
 
 - **PHP 8 uniquement** (zéro JS, zéro framework) : front controller, `strict_types`, PDO préparées, sessions, i18n FR/EN par tableaux PHP.
