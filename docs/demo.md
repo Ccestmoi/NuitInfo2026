@@ -37,3 +37,18 @@ Script des présentations au jury, et liste de contrôle avant de passer. Site e
 - **Le point fort** : tout le site, le jeu, la traversée et le quiz fonctionnent **sans JavaScript**. Désactiver JavaScript dans le navigateur devant le jury : rien ne change.
 - **Des tests le garantissent** : aucun fichier `.js`, aucune balise `<script>`, aucun Service Worker (`tests/TraverseeTest.php`).
 - **Architecture** : un seul point d'entrée (`index.php`, routage en liste blanche), `declare(strict_types=1)` partout, sorties échappées, CSRF sur les formulaires, sessions sécurisées.
+
+## Toyota et Red Bull (si le jury demande)
+
+- **Toyota** : montrer [le classement](https://haingue.github.io/nuitdelinfo2026/), puis une pull request sur GitHub avec ses vérifications (validation, tests, garde-fou de couverture, SonarCloud). L'argument : **le garde-fou de couverture**, notre poka-yoke, et la couverture passée de 0 à plus de 79 % pendant la nuit.
+- **Red Bull** : moins de 1 Mo de mémoire PHP par page, et environ 2 requêtes par page. Les mesures sont dans le README, section « Prends tes ailes ! ».
+
+## Liste de contrôle avant de passer
+
+- [ ] Le site répond : accueil, musée, une salle, Casse-mémoire, quiz.
+- [ ] Une **nouvelle partie** de Casse-mémoire est lancée (bouton « Nouvelle partie »).
+- [ ] La traversée est **terminée** (pas d'écran qui tremble au mauvais moment).
+- [ ] Réglages remis à zéro : adulte, français, contraste normal.
+- [ ] Le son de l'ordinateur est allumé (pour l'audioguide).
+- [ ] Un téléphone chargé, avec le site ouvert.
+- [ ] Le dernier commit sur `main` est vert (onglet *Actions*).
