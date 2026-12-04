@@ -173,4 +173,13 @@ final class RenduTest extends TestCase
         $this->assertStringContainsString('404', $html);
         $this->assertStringContainsString('?page=accueil', $html);
     }
+
+    /** La fenêtre de la traversée se ferme au clavier : la case « Fermer » a un nom accessible. */
+    public function testLaFenetreDeTraverseeSeFermeAuClavier(): void
+    {
+        $_SESSION['traversee'] = ['debut' => time() - (TRAVERSEE_PALIER + 5)];
+        $html = $this->rendre('accueil');
+        $this->assertMatchesRegularExpression('#<input type="checkbox" id="traversee-fermer"[^>]*aria-label="[^"]+"#', $html);
+        $this->assertMatchesRegularExpression('#<label for="traversee-fermer" class="modale-croix" aria-hidden="true">#', $html);
+    }
 }

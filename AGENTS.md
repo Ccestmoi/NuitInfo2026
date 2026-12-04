@@ -59,3 +59,13 @@ Le README.md est la **spécification faisant autorité** (rédaction des 5 défi
 
 - Projet et code en **français** (commentaires, templates, commits). Commits atomiques et réguliers (défi Toyota : ≥ 20 commits).
 - Défi Eurotunnel : la traversée vit entièrement en session (`src/traversee.php`, constantes `TRAVERSEE_DUREE`/`TRAVERSEE_PALIER`) — ne pas y réintroduire de JS.
+
+## Accessibilité (zéro JavaScript)
+
+- **Jamais de « faux bouton »** : un `<label>` (ou un `<div>`) avec `role="button"` / `tabindex` est atteignable au clavier, mais Entrée/Espace n'y font rien sans script. Les contrôles clavier sont de vrais liens `<a>`, boutons de formulaire ou champs (`tests/AccessibiliteTest.php` le vérifie).
+- **Fenêtres fermables sans JS** : c'est la case à cocher (`#traversee-fermer`) qui reçoit le focus, avec un `aria-label` ; les `<label for>` restent de simples zones cliquables à la souris (`aria-hidden` pour la croix).
+
+## Rythme des commits et score Toyota (fin de nuit)
+
+- Le malus « régression » (−5) tombe dès qu'un calcul du classement est inférieur au précédent. Une **heure qui commence par 1 ou 2 commits** fait baisser l'Heijunka : ouvrir chaque heure par une PR de 5 ou 6 vrais commits écrits dans l'heure, et ne fusionner les PR isolées qu'ensuite (un merge crée lui-même un commit daté de l'heure).
+- **Ne jamais supprimer de runs GitHub Actions** pour influencer le calcul de la résilience (fenêtre de 100 runs : voir l'issue #139 des organisateurs).
