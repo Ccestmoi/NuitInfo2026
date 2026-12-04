@@ -11,9 +11,23 @@ final class I18nTest extends TestCase
         $_SESSION = [];
     }
 
+    /**
+     * Relit src/i18n.php pendant le test : chargé par le bootstrap avant le
+     * début de la mesure, il apparaissait sinon à 0 % de couverture.
+     */
+    private function traductions(): array
+    {
+        return require dirname(__DIR__) . '/src/i18n.php';
+    }
+
+    public function testLeFichierEstCeluiQueLeSiteUtilise(): void
+    {
+        $this->assertSame($GLOBALS['I18N'], $this->traductions());
+    }
+
     public function testPariteDesClesFrEtEn(): void
     {
-        $i18n = $GLOBALS['I18N'];
+        $i18n = $this->traductions();
         $this->assertArrayHasKey('fr', $i18n);
         $this->assertArrayHasKey('en', $i18n);
         $clesFr = array_keys($i18n['fr']);
@@ -25,7 +39,7 @@ final class I18nTest extends TestCase
 
     public function testAucuneChaineVide(): void
     {
-        foreach ($GLOBALS['I18N'] as $lang => $chaines) {
+        foreach ($this->traductions() as $lang => $chaines) {
             foreach ($chaines as $cle => $valeur) {
                 $this->assertNotSame('', trim($valeur), "Chaîne vide : $lang.$cle");
             }
