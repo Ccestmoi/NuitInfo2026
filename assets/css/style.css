@@ -2184,3 +2184,7 @@ body.degrade .traversee-bar::after { animation: none; }
     .traversee-bar-actions { gap: 0.35rem; }
     .traversee-bar-actions .tool { min-height: 34px; padding: 0.25rem 0.45rem; font-size: 0.72rem; }
 }
+@media (max-width: 640px) {
+    .traversee-events { gap: 0.3rem; margin-top: 0.4rem; }
+    .traversee-pill { min-height: 30px; padding: 0.1rem 0.45rem; font-size: 0.72rem; }
+}
