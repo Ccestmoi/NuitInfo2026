@@ -259,6 +259,16 @@ La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow 
 └── README.md
 ```
 
+## Comment tester (pour le jury)
+
+Le site est en ligne : **https://nuit-info.gwenole.ch/**. Les réglages (langue, mode enfant, contraste…) restent mémorisés pendant la visite. Pour revenir en arrière, il suffit d'utiliser le menu **⚙️ Réglages d'affichage**.
+
+### Le musée en 2 minutes
+- [Accueil](https://nuit-info.gwenole.ch/?page=accueil), puis [Le musée](https://nuit-info.gwenole.ch/?page=musee) : 11 salles, de 2007 à 2046.
+- [Une salle du futur : 2027, le traducteur universel](https://nuit-info.gwenole.ch/?page=salle&id=2027) : ses artefacts, « En savoir plus », et l'audioguide 🎧.
+- [La même salle en mode enfant](https://nuit-info.gwenole.ch/?page=salle&id=2027&profil=enfant) : grandes icônes, phrases simples, audioguide enfant.
+- [Une salle en anglais](https://nuit-info.gwenole.ch/?page=salle&id=2016&lang=en) : interface, contenus et audioguide.
+
 ## Mise en route
 
 Aucune installation locale : on édite, on commit, on push sur `main` → le workflow CI/CD valide le code (lint PHP, secrets) puis le déploie par FTP sur l'hébergement Infomaniak (voir `DEPLOY.md`).
