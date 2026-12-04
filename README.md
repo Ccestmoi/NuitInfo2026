@@ -212,6 +212,11 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 - **Mode adulte** : sous chaque artefact, un bloc « En savoir plus » donne des détails, des dates et des noms. Il s'ouvre avec `<details>`, sans script.
 - **Chaque artefact est écrit deux fois**, en version enfant et en version adulte, et dans les deux langues.
 
+### Écouter plutôt que lire : l'audioguide 🎧
+- Chaque salle a son **audioguide**, en français et en anglais, en version enfant et en version adulte. Cela fait **44 fichiers**, lus avec la balise HTML `<audio>`.
+- **Le texte lu est celui affiché sur la page** : il sert de **transcription** pour les personnes sourdes ou malentendantes.
+- Les fichiers sont générés hors ligne, avec la synthèse vocale de macOS (`scripts/audioguide.php`). Il n'y a aucune API et aucun service externe, et rien n'est téléchargé tant qu'on n'appuie pas sur lecture.
+
 ## Stack technique
 
 - **PHP 8 uniquement** (zéro JS, zéro framework) : front controller, `strict_types`, PDO préparées, sessions, i18n FR/EN par tableaux PHP.
