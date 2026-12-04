@@ -203,6 +203,15 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 
 ---
 
+## Accessibilité et publics
+
+Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus grand nombre** ». Tout ce qui suit fonctionne **sans JavaScript**, avec des liens, des formulaires, des sessions PHP et du CSS. Les réglages sont regroupés dans le menu **⚙️ Réglages d'affichage**, et ils restent sur la page affichée.
+
+### Enfants et adultes
+- **Mode enfant** : grandes icônes, phrases courtes et simples, texte plus gros, cartes arrondies. Au Casse-mémoire, la raquette est plus large et un marqueur montre où la balle va tomber.
+- **Mode adulte** : sous chaque artefact, un bloc « En savoir plus » donne des détails, des dates et des noms. Il s'ouvre avec `<details>`, sans script.
+- **Chaque artefact est écrit deux fois**, en version enfant et en version adulte, et dans les deux langues.
+
 ## Stack technique
 
 - **PHP 8 uniquement** (zéro JS, zéro framework) : front controller, `strict_types`, PDO préparées, sessions, i18n FR/EN par tableaux PHP.
