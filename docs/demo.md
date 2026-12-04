@@ -30,7 +30,8 @@ Script des présentations au jury, et liste de contrôle avant de passer. Site e
    - [retour côté français](https://nuit-info.gwenole.ch/?page=accueil&traversee=retour) : retour en français ;
    - [pause en famille](https://nuit-info.gwenole.ch/?page=accueil&traversee=pause) : le Défi Famille, 3 questions, jouable hors connexion.
 3. **Connexion faible** : [mode « signal tunnel »](https://nuit-info.gwenole.ch/?page=accueil&degrade=faible), qui retire les éléments lourds (décor animé, audio).
-4. [Terminer la traversée](https://nuit-info.gwenole.ch/?page=accueil&traversee=reset) avant la démo suivante.
+4. **Accessibilité** : fermer la fenêtre au clavier, sans souris : Tab jusqu’à « Fermer » (le cadre de focus apparaît sur la croix ✕), puis Espace.
+5. [Terminer la traversée](https://nuit-info.gwenole.ch/?page=accueil&traversee=reset) avant la démo suivante.
 
 ## Re-bienvenue au PHP
 
