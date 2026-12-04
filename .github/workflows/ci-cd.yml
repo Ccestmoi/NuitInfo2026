@@ -3,11 +3,14 @@
 #
 # À chaque push sur main/master :
 #   1. job "validate" : lint PHP + contrôles (scripts/validate.sh)
-#      + tests PHPUnit avec rapport de couverture Clover (coverage.xml,
-#      consommé par le scan SonarCloud du défi Toyota)
+#      + tests PHPUnit avec rapport de couverture Clover (scripts/coverage.sh)
 #   2. job "deploy"   : si la validation passe, envoi des fichiers
 #                        par FTP/FTPS vers l'hébergement Infomaniak
-# Sur une pull request : seul le job "validate" tourne.
+# Sur une pull request : les jobs "validate" et "sonarcloud" tournent.
+# Le scan SonarCloud y poste le check « SonarCloud Code Analysis » exigé
+# par la protection de main (le workflow Toyota, lui, ne tourne que sur
+# push main) : les PR ne sont ainsi plus bloquées en attente d'un check
+# qui n'arrive jamais. Le déploiement FTP reste réservé à main.
 #
 # Secrets à configurer dans GitHub (Settings > Secrets and variables
 # > Actions) : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_PORT,
@@ -39,6 +42,9 @@ jobs:
         with:
           php-version: ${{ env.PHP_VERSION }}
           coverage: pcov
+          # Sans réglage, pcov ne mesure que src/ : templates/ et index.php
+          # apparaissaient à 0 % même exécutés par les tests
+          ini-values: pcov.directory=.
           tools: composer
 
       - name: Contrôles (lint PHP, secrets committés, structure)
@@ -47,7 +53,57 @@ jobs:
       - name: Tests PHPUnit + rapport de couverture Clover
         run: |
           composer install --no-interaction --no-progress
-          vendor/bin/phpunit --coverage-clover=coverage.xml
+          # Copie du rapport versionné avant que coverage.sh ne le régénère
+          cp coverage-artifacts/php/coverage.xml "$RUNNER_TEMP/coverage-versionne.xml"
+          bash scripts/coverage.sh
+
+      # Garde-fou (poka-yoke) : la Quality Factory Toyota ne lance pas PHPUnit,
+      # elle lit le rapport versionné. Une PR qui change du PHP sans le
+      # régénérer ferait passer le Quality Gate de main au rouge : bloquée ici.
+      # PR uniquement : sur main, un échec bloquerait le déploiement du site.
+      - name: Garde-fou — rapport de couverture versionné à jour
+        if: github.event_name == 'pull_request'
+        run: php scripts/verifier-couverture.php "$RUNNER_TEMP/coverage-versionne.xml" coverage-artifacts/php/coverage.xml
+
+      - name: Rapport à jour à télécharger (si le garde-fou échoue)
+        if: failure() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-a-jour
+          path: coverage-artifacts/php/coverage.xml
+  sonarcloud:
+    name: Analyse SonarCloud (Quality Gate)
+    needs: validate            # ne tourne que si la validation a réussi
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code (historique complet pour le scan)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Installer PHP ${{ env.PHP_VERSION }}
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: pcov
+          # Sans réglage, pcov ne mesure que src/ : templates/ et index.php
+          # apparaissaient à 0 % même exécutés par les tests
+          ini-values: pcov.directory=.
+          tools: composer
+
+      - name: Tests PHPUnit + rapport de couverture Clover
+        run: |
+          composer install --no-interaction --no-progress
+          bash scripts/coverage.sh
+
+      # Sur une PR, l'action détecte seule le contexte (sonar.pullrequest.*)
+      # et poste le check « SonarCloud Code Analysis » sur la pull request.
+      - name: Scan SonarCloud
+        uses: SonarSource/sonarcloud-github-action@ba3875ecf642b2129de2b589510c81a8b53dbf4e # master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   deploy:
     name: Déploiement FTP vers Infomaniak
     needs: validate            # ne tourne que si la validation a réussi
@@ -76,6 +132,8 @@ jobs:
           exclude: |
             **/.git/**
             **/.github/**
+            **/coverage-artifacts/**
+            coverage.xml
             **/scripts/**
             **/*.md
             .gitignore

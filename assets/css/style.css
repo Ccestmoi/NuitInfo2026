@@ -784,8 +784,82 @@ button.btn { cursor: pointer; }
     .artefact { padding: 0.95rem 1rem 1rem; }
     .hero-texte, .hero-art { box-shadow: 9px 9px 0 var(--ombre); }
     .quiz { padding: 1.1rem 1rem 1.2rem; }
-    .site-header { gap: 0.5rem 0.8rem; }
+
+    /* En-tête sur une ligne (titre + menu hamburger) et non collant : sur
+       téléphone il occupait ~270 px fixés en haut de l'écran */
+    .site-header { position: relative; flex-wrap: nowrap; gap: 0.6rem; padding: 0.5rem 1rem 0.6rem; }
+    section[id] { scroll-margin-top: 1rem; }
+    .brand { min-height: 40px; font-size: 0.74rem; letter-spacing: 0.05em; line-height: 1.25; }
+    .brand svg { width: 24px; height: 24px; }
+    .site-header > .site-nav, .site-header > .site-tools { display: none; }
+    /* sélecteur plus précis que « .menu-mobile { display: none } » défini plus bas */
+    .site-header > .menu-mobile { display: block; margin-left: auto; flex: none; }
 }
+
+/* --- Menu hamburger (téléphone) : <details> natif, zéro JS --- */
+.menu-mobile { display: none; }
+.menu-mobile summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+    border: 1px solid var(--bord);
+    border-radius: 2px 12px 2px 12px;
+}
+.menu-mobile summary::-webkit-details-marker { display: none; }
+/* Icône ☰ dessinée en CSS : 3 barres, qui deviennent une croix menu ouvert */
+.menu-mobile-icone {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.menu-mobile[open] .menu-mobile-icone { transform: rotate(45deg); box-shadow: none; }
+.menu-mobile[open] .menu-mobile-icone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    transform: rotate(90deg);
+}
+/* Panneau pleine largeur sous l'en-tête (positionné par rapport à .site-header) */
+.menu-mobile-panneau {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 5px);           /* sous le ruban tricolore */
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem 1.1rem;
+    background: var(--carte);
+    border-bottom: 1px solid var(--bord);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+.menu-mobile-nav { display: flex; flex-direction: column; }
+.menu-mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.4rem;
+    color: var(--texte);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--bord);
+}
+.menu-mobile-nav a.active { color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); padding-left: 0.8rem; }
+.menu-mobile-titre { margin: 0.4rem 0 0; font-weight: 700; font-size: 0.85rem; color: var(--texte-doux); }
+.menu-mobile-reglages { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.menu-mobile-traversee { justify-content: center; }
 
 /* --- 20. Accessibilité : mouvement réduit ---
    On neutralise tout le décoratif ; le tremblement « remous » du défi
@@ -1186,6 +1260,27 @@ body.enfant .btn { border-radius: 999px; }
 
 .casse-statut { text-align: center; font-weight: 600; margin: 1rem 0 0.5rem; }
 .casse-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+/* Ancre #jeu (redirection après chaque coup) : ne pas passer sous l'en-tête collant,
+   et saut immédiat (le défilement doux ferait glisser la page à chaque coup) */
+.casse-tableau { scroll-margin-top: 13rem; }
+html:has(.casse-tableau) { scroll-behavior: auto; }
+
+/* Téléphone : tout le jeu (score, terrain, colonnes, boutons) tient sur un écran */
+@media (max-width: 640px) {
+    .casse-tableau { scroll-margin-top: 0.5rem; margin: 0.5rem 0; gap: 0.2rem 1rem; font-size: 0.9rem; }
+    /* Terrain moins haut : les cases deviennent plus larges que hautes, la
+       logique (grille 9 × 13) ne change pas, tout est positionné en % */
+    .casse-terrain { aspect-ratio: auto; height: min(48svh, calc((100vw - 2rem) * 13 / 9)); }
+    .casse-colonne { min-height: 2.4rem; }
+    .casse-statut { margin: 0.5rem 0; font-size: 0.9rem; }
+    /* Les deux « Lancer » côte à côte, « Nouvelle partie » en dessous */
+    .casse-actions { gap: 0.5rem; }
+    .casse-actions .btn { flex: 1 1 40%; padding: 0.5rem 0.4rem; font-size: 0.76rem; letter-spacing: 0.02em; white-space: nowrap; }
+}
+/* Très petits écrans : le libellé passe sur 2 lignes plutôt que d'être coupé */
+@media (max-width: 359px) {
+    .casse-actions .btn { white-space: normal; }
+}
 .casse-messages { list-style: none; padding: 0; margin: 1rem auto 0; max-width: 30rem; }
 .casse-messages li { padding: 0.2rem 0; }
 .casse-regles { max-width: 30rem; margin: 1.5rem auto 0; }
@@ -1196,6 +1291,22 @@ body.enfant .btn { border-radius: 999px; }
     .casse-brique.brisee { display: none; }
 }
 
+/* --- Casse-mémoire : finitions visuelles (toutes tailles d'écran) --- */
+/* Repères du terrain : une ligne par colonne (aide à anticiper les rebonds)
+   et la ligne pointillée où la balle s'arrête en redescendant */
+.casse-terrain {
+    background:
+        linear-gradient(to right, var(--fond-2) 1px, transparent 1px) 0 0 / calc(100% / 9) 100%,
+        var(--carte);
+}
+.casse-terrain::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% / 13 * 7.5);      /* CASSE_LIGNE_DECISION, centre de la case */
+    border-top: 2px dashed var(--bord);
+}
 
 /* ============================================================
    24. Défi Eurotunnel — « Mission sous la Manche » 100 % PHP + CSS/SVG
@@ -1945,3 +2056,92 @@ body.degrade .traversee-bar::after { animation: none; }
 .navire-cabine { fill: var(--secondaire); }
 .navire-hublot { fill: var(--carte); stroke: var(--accent); stroke-width: 2; }
 .navire-vague { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0.7; }
+/* Briques en léger relief */
+.casse-brique {
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.22), inset 0 3px 0 rgba(255, 255, 255, 0.2);
+    font-size: clamp(0.8rem, 3.5vw, 1.6rem);
+}
+.casse-brique.speciale { box-shadow: inset 0 0 0 3px var(--accent-texte), 0 0 12px var(--bon); }
+/* Balle et raquette ombrées */
+.casse-balle {
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6) 0 12%, var(--terracotta) 45%);
+    box-shadow: 0 0 0 3px var(--carte), 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+.casse-raquette {
+    background: linear-gradient(var(--secondaire), var(--texte));
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+/* Tableau de bord en petites cartes */
+.casse-tableau > span {
+    padding: 0.35rem 0.8rem;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 12px 2px 12px;
+}
+.casse-messages li {
+    padding: 0.4rem 0.8rem;
+    margin-bottom: 0.35rem;
+    background: var(--carte);
+    border-left: 4px solid var(--ocre);
+    border-radius: 0 8px 8px 0;
+}
+
+/* --- Ordinateur : le terrain à gauche, le tableau de bord à droite ---
+   Grille CSS sur les enfants de .casse : le template ne change pas.
+   Le terrain est dimensionné pour tenir sous l'en-tête collant. */
+@media (min-width: 900px) {
+    .casse {
+        --casse-entete: 186px;           /* hauteur mesurée de l'en-tête collant */
+        display: grid;
+        grid-template-columns: auto minmax(16rem, 26rem);
+        grid-template-areas:
+            "jeu      titre"
+            "jeu      intro"
+            "jeu      tableau"
+            "jeu      statut"
+            "jeu      actions"
+            "jeu      messages"
+            "jeu      regles";
+        /* Titre et intro dans la colonne de droite : le terrain commence
+           juste sous l'en-tête, tout le jeu est visible dès l'arrivée */
+        grid-template-rows: repeat(6, auto) 1fr;
+        column-gap: 2.5rem;
+        justify-content: center;
+        align-items: start;
+    }
+    .casse > h1 { grid-area: titre; margin-top: 0; font-size: clamp(1.8rem, 2.6vw, 2.6rem); line-height: 1.05; }
+    .casse > .tagline { grid-area: intro; margin: 0.4rem 0 1.2rem; font-size: 1rem; }
+    .casse-tableau {
+        grid-area: tableau;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin: 0 0 1rem;
+        /* ancre #jeu : le haut du jeu juste sous l'en-tête collant */
+        scroll-margin-top: calc(var(--casse-entete) + 1rem);
+    }
+    .casse-jeu {
+        grid-area: jeu;
+        /* largeur telle que terrain (9 × 13) + colonnes tiennent dans la fenêtre */
+        width: min(30rem, calc((100svh - var(--casse-entete) - 7rem) * 9 / 13));
+        min-width: 16rem;
+        margin: 0;
+    }
+    .casse-statut {
+        grid-area: statut;
+        margin: 0 0 1rem;
+        padding: 0.8rem 1rem;
+        text-align: left;
+        background: var(--accent-fond);
+        border-left: 4px solid var(--accent);
+        border-radius: 0 8px 8px 0;
+    }
+    .casse-actions { grid-area: actions; justify-content: stretch; gap: 0.6rem; }
+    .casse-actions .btn { flex: 1 1 45%; padding: 0.7rem 0.6rem; font-size: 0.82rem; letter-spacing: 0.04em; white-space: nowrap; }
+    .casse-actions .btn-secondaire { flex-basis: 100%; }
+    .casse-messages { grid-area: messages; margin: 1rem 0 0; max-width: none; }
+    .casse-regles { grid-area: regles; margin: 1rem 0 0; max-width: none; }
+}
+@media (min-width: 1200px) {
+    .casse { --casse-entete: 127px; }
+}

@@ -54,12 +54,34 @@ Le défi « Re-bienvenue au PHP » impose de développer le sujet national **uni
 
 **Éléments attendus.** Une solution déjà hébergée et intégrée au défi national. Jugé sur l'inventivité de la visualisation, le fonctionnement avec la source choisie et l'amusement global.
 
-**Intégration dans le musée : « Casse-mémoire 2046 »**
+**Notre réalisation : « Casse-mémoire 2046 »** (`?page=casse`, lien dans le menu et sur l'accueil)
 
-- Mini-jeu de casse-briques où les briques sont des **souvenirs/artefacts du musée de 2046** que la balle détruit un par un (clin d'œil au thème : la mémoire qui se fissure).
-- **100 % PHP, zéro JS** : l'état du jeu (grille de briques, position balle/raquette, score, vies) vit dans `$_SESSION` ; chaque action (gauche/droite/lancer) est un lien ou un petit formulaire GET/POST vers `index.php` qui met à jour l'état et réaffiche la grille rendue en HTML/CSS (divs colorées). Le mouvement est animé en CSS.
-- Mécaniques : score, vies, niveaux de salles du musée, briques spéciales (bonus « restauration de souvenir »).
-- Page dédiée + lien depuis l'accueil du musée.
+Les souvenirs du futur se fissurent : **chaque brique est une salle du musée**, avec son icône. Chaque brique cassée affiche « 💥 Souvenir effacé : *titre de la salle* (année) ». On casse la mémoire de 2007 à 2046… pendant que le musée, lui, la conserve.
+
+**L'idée clé : un jeu de réflexes devenu un jeu d'anticipation.** Sans JavaScript, la balle ne peut pas bouger en continu : PHP ne s'exécute qu'au chargement d'une page. Nous avons donc conçu un **casse-briques au tour par tour** :
+
+1. On place la raquette et on lance la balle à gauche ou à droite.
+2. **PHP calcule tout le trajet de la balle d'un coup** : rebonds sur les murs, le plafond et les briques, briques cassées.
+3. Le trajet est **animé en CSS**. PHP génère une animation `@keyframes` à partir des cases parcourues, et les briques se brisent au moment exact où la balle les touche.
+4. La balle **s'arrête à mi-hauteur en redescendant**. Le joueur choisit la colonne de sa raquette, **3 colonnes au maximum par tour**, en anticipant les rebonds sur les murs. Raté = −1 vie.
+
+**Règles**
+- Terrain de 9 × 13 cases. **4 niveaux** de 2007 à 2046, avec une rangée de briques par salle (3 salles par niveau, 2 pour le dernier).
+- 3 vies, 10 points par brique. Une brique **💎 « restauration de souvenir »** par niveau rend une vie (5 au maximum) et rapporte 50 points.
+- Touchée sur un bord, la raquette renvoie la balle de ce côté. C'est ce qui permet de viser.
+
+**Pour tous les publics**
+- **Mode enfant** : une raquette de 5 cases au lieu de 3, et un marqueur qui montre où la balle va tomber.
+- Français et anglais, contraste élevé, et animations désactivées si le système le demande (`prefers-reduced-motion`).
+- **Sur téléphone**, tout le jeu tient sur un écran, et après chaque coup la page s'ouvre directement sur le jeu (ancre `#jeu`).
+
+**Les détails qui font que ça marche**
+- **Anti-boucle « aimant »** : une balle qui ne se déplace qu'en diagonale peut tourner indéfiniment sans toucher les dernières briques. Nos tests automatiques ont trouvé ce cas. Après 2 tours sans rien casser, les souvenirs restants « attirent » la balle : PHP essaie les 4 rebonds possibles et garde celui qui casse une brique le plus tôt.
+- **Pas de triche avec F5** : chaque action redirige vers la page du jeu (code HTTP 303). Recharger la page ne rejoue donc pas le tour.
+- **Une seule requête par coup**, et une partie de moins de 1 Ko en session (voir le défi Red Bull).
+- **26 tests PHPUnit** dédiés, dont **un joueur automatique** qui joue des parties complètes, en mode adulte et enfant, avec plusieurs stratégies, et vérifie que **toute partie se termine**. D'autres tests affichent la page avec chaque événement possible.
+
+Le code est dans `src/casse.php` pour la logique et `templates/casse.php` pour l'affichage, avec les tests dans `tests/CasseTest.php`.
 
 ### 3. Défi Getlink Eurotunnel — « Traversée sous la Manche »
 
@@ -139,11 +161,48 @@ Le défi « Re-bienvenue au PHP » impose de développer le sujet national **uni
 
 **Énoncé.** Rendre l'application la plus légère possible : **tout le code doit utiliser au maximum 300 Mo de mémoire lorsque le site est visité**. Sont évaluées les techniques utilisées pour réduire l'utilisation mémoire.
 
-**Techniques à mettre en œuvre (et à documenter)**
+**Résultat : environ 115 Mo au total pendant la visite, dont moins de 1 Mo pour PHP. L'objectif est de 300 Mo.**
 
-- **PHP** : `memory_limit` bas (ex. `32M`) + `opcache` activé ; aucun framework (le nôtre est déjà 100 % PHP natif) ; libération explicite (`unset`) ; **streaming/pagination** des données (jamais de chargement massif en mémoire) ; pas de traitement d'images en mémoire (pas de GD sur de gros fichiers) ; gzip des réponses (`.htaccess`).
-- **Front** : assets 100 % auto-hébergés (aucun CDN), CSS minifié, SVG inline, images compressées + `loading="lazy"`, polices système, zéro JS donc zéro librairie JS.
-- **Mesure** : en dev, logger `memory_get_peak_usage(true)` par page ; objectif affiché < 300 Mo au total (serveur + navigateur).
+#### Mesures (4 décembre 2026, site en ligne `nuit-info.gwenole.ch`)
+
+| Page | Mémoire PHP (pic) | HTML transféré (gzip) | Onglet Chrome |
+| :--- | ---: | ---: | ---: |
+| Accueil | 0,71 Mo | 2,7 Ko | 109 Mo |
+| Le musée | 0,71 Mo | 2,4 Ko | 116 Mo |
+| Une salle (2038) | 0,71 Mo | 2,1 Ko | 108 Mo |
+| Quiz | 0,74 Mo | 1,7 Ko | 109 Mo |
+| Casse-mémoire | 0,79 Mo | 2,5 Ko | 114 Mo |
+| *Onglet vide (`about:blank`), pour comparer* | — | — | *92 Mo* |
+
+- **Serveur** : `memory_get_peak_usage()` mesuré en exécutant le vrai `index.php` page par page (PHP 8.3). La mémoire réservée par PHP au système (`memory_get_peak_usage(true)`) est de **2 Mo** pour chaque page.
+- **Navigateur** : mémoire résidente du processus de l'onglet dans Chrome *headless* (macOS, fenêtre 390 × 844). Un onglet vide consomme déjà 92 Mo ; **le site n'ajoute donc qu'environ 16 à 24 Mo**. Ce chiffre surestime un peu la réalité, car la mémoire résidente inclut des bibliothèques partagées avec les autres processus.
+- **Feuille de style** : 39,7 Ko, soit **9,6 Ko transférés** une fois compressée. Elle est téléchargée une seule fois puis gardée en cache.
+- **Casse-mémoire** : 30 tours de jeu simulés gardent un pic de **0,67 Mo**. La partie stockée en session pèse **0,9 Ko**.
+
+#### Ce qui garde le site léger
+
+**Côté serveur (PHP)**
+- **`memory_limit = 32M`** dans `.user.ini`. C'est un plafond environ 9 fois plus bas que l'objectif du défi : une page qui consommerait trop serait arrêtée tout de suite au lieu de grossir. On utilise `.user.ini`, et non `php_value` dans `.htaccess`, qui provoque une erreur 500 hors mod_php.
+- **Aucun framework et aucune dépendance à l'exécution.** On fait de simples `require` de quelques fichiers de `src/`, et `vendor/` (PHPUnit) n'est pas déployé. PHP ne charge que le code de la page demandée.
+- **Données en tableaux PHP statiques** (11 salles, 21 artefacts). Il n'y a pas de base de données, pas de connexion à ouvrir, et rien de lourd à charger en mémoire.
+- **Aucun traitement d'image ou de son pendant la visite.** Les fichiers audio sont générés une fois pour toutes, avant le déploiement (`scripts/audioguide.php`). Le serveur ne fait que les envoyer.
+- **Sessions minuscules.** La partie de Casse-mémoire pèse moins de 1 Ko. Le trajet de la balle n'est gardé que le temps d'une seule animation, puis effacé.
+- **Réponses compressées en gzip** (`mod_deflate` dans `.htaccess`). Le HTML est réduit d'environ 70 % (par exemple 10,8 Ko → 2,7 Ko pour l'accueil).
+
+**Côté navigateur**
+- **Zéro JavaScript** (défi PHP) : aucun fichier `.js`, aucune balise `<script>`. Le navigateur n'a donc aucun moteur JS à faire travailler, aucune librairie à charger et aucune fuite mémoire JS possible.
+- **2 requêtes par page** : le HTML et la feuille de style. L'icône est intégrée dans la page (URI `data:`). Il n'y a aucune ressource externe : pas de CDN, pas de Google Fonts, pas de traceur.
+- **Aucune image bitmap** (aucune balise `<img>`). Les illustrations sont en **SVG intégré** et les icônes sont des emojis. Ce ne sont que du texte, donc rien à décoder en mémoire.
+- **Polices système** : aucun `@font-face`, donc aucune police à télécharger ni à garder en mémoire.
+- **Audioguide en `preload="none"`** : les 44 fichiers (7,2 Mo au total, 165 Ko en moyenne) ne sont **jamais téléchargés tant qu'on n'appuie pas sur lecture**, et seul celui de la salle affichée peut l'être. Ils sont encodés en AAC mono 32 kb/s.
+- **Animations en CSS** (`@keyframes`) : le trajet de la balle du Casse-mémoire, le tremblement de la traversée et les briques qui se brisent sont gérés par le moteur de rendu, sans aucun script.
+- **Casse-mémoire au tour par tour** : **une seule requête par coup**. PHP calcule tout le trajet de la balle d'un coup, et le CSS l'anime. Nous avons écarté un rafraîchissement automatique toutes les 0,3 s (`<meta refresh>`), qui aurait fait recharger la page des centaines de fois par partie.
+- **CSS versionné** (`style.css?v=<date>`) : le navigateur réutilise sa copie en cache d'une page à l'autre, et ne la retélécharge qu'après un déploiement.
+
+#### Pistes non retenues, et pourquoi
+- **Minifier le CSS** : on gagnerait quelques Ko seulement, puisque gzip ramène déjà le fichier à 9,6 Ko. Nous avons préféré garder un CSS lisible, que toute l'équipe peut modifier pendant la nuit.
+- **OPcache** : il dépend de la configuration de l'hébergeur, et nous ne l'avons pas vérifié chez Infomaniak. Les chiffres ci-dessus ne comptent pas dessus.
+- **En-têtes de cache longs** (`Cache-Control`) : ils sont possibles maintenant que le CSS est versionné, mais ils ne sont pas encore en place.
 
 ---
 

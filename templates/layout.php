@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 /** @var string $template @var string $page @var string $lang @var string $theme @var string $profil @var string $texte @var string $contraste @var string $degrade @var array $salles @var ?array $salle @var int $annee @var array|null $traversee @var array $jeu */
 
-$autreLang = $lang === 'fr' ? 'en' : 'fr';
-$autreTheme = $theme === 'sombre' ? 'clair' : 'sombre';
-$autreProfil = $profil === 'enfant' ? 'adulte' : 'enfant';
-$autreTexte = $texte === 'grand' ? 'normal' : 'grand';
-$autreContraste = $contraste === 'fort' ? 'normal' : 'fort';
-
 // Défi Eurotunnel : les événements de traversée ajoutent leurs classes (remous, tunnel = sombre)
 // (le lien $pageCourante ci-dessous conserve la salle affichée, comme le ?i= de main)
 $traverseeActive = isset($traversee) && $traversee !== null && !$traversee['terminee'];
@@ -24,6 +18,9 @@ $classesBody = implode(' ', array_unique(array_filter([
 
 // Lien vers la page courante (garde la salle affichée quand on change de langue/thème)
 $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] : '');
+// Mêmes liens dans la barre (ordinateur) et dans le menu hamburger (téléphone)
+$liensNav = liens_html(liens_navigation($page));
+$liensReglages = liens_html(liens_reglages($pageCourante, compact('profil', 'texte', 'contraste', 'lang', 'theme')), 'tool');
 ?>
 <!doctype html>
 <html lang="<?= e($lang) ?>"<?= $texte === 'grand' ? ' class="grand-texte"' : '' ?>>
@@ -31,8 +28,8 @@ $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] :
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e(t('titre')) ?> — <?= e(t('sous_titre')) ?></title>
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b6cb0'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="<?= e(asset_versionne('assets/css/style.css')) ?>">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 2h28v20a8 8 0 0 1-8 8H2z' fill='%231d4e89'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23ffffff'/%3E%3C/svg%3E">
 </head>
 <body class="<?= e($classesBody) ?>">
     <a class="lien-evitement" href="#contenu"><?= e(t('aller_contenu')) ?></a>
@@ -44,29 +41,29 @@ $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] :
     </div>
     <header class="site-header">
         <a class="brand" href="?page=accueil">
-            <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor" opacity="0.15"/><text x="16" y="22" font-size="16" text-anchor="middle" fill="currentColor">M</text></svg>
+            <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h28v20a8 8 0 0 1-8 8H2z" fill="currentColor" opacity="0.14"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="3.2" fill="currentColor"/></svg>
             <span><?= e(t('titre')) ?></span>
         </a>
-        <nav class="site-nav" aria-label="<?= e(t('nav_principale')) ?>">
-            <a href="?page=accueil" class="<?= $page === 'accueil' ? 'active' : '' ?>"><?= e(t('nav_accueil')) ?></a>
-            <a href="?page=musee" class="<?= in_array($page, ['musee', 'salle'], true) ? 'active' : '' ?>"><?= e(t('nav_musee')) ?></a>
-            <a href="?page=accueil#defis"><?= e(t('nav_defis')) ?></a>
-            <a href="?page=quiz" class="<?= $page === 'quiz' ? 'active' : '' ?>"><?= e(t('nav_quiz')) ?></a>
-            <a href="?page=casse" class="<?= $page === 'casse' ? 'active' : '' ?>"><?= e(t('nav_casse')) ?></a>
-        </nav>
+        <nav class="site-nav" aria-label="<?= e(t('nav_principale')) ?>"><?= $liensNav ?></nav>
         <div class="site-tools">
             <!-- Menu déroulant natif <details>, zéro JS (profil/texte/contraste/lang/theme) -->
             <details class="reglages">
                 <summary><?= e(t('preferences')) ?></summary>
-                <div class="reglages-liste" role="group" aria-label="<?= e(t('preferences')) ?>">
-                    <a class="tool" href="<?= e($pageCourante) ?>&amp;profil=<?= e($autreProfil) ?>"><?= e($autreProfil === 'enfant' ? t('profil_enfant') : t('profil_adulte')) ?></a>
-                    <a class="tool" href="<?= e($pageCourante) ?>&amp;texte=<?= e($autreTexte) ?>"><?= e($autreTexte === 'grand' ? t('texte_grand') : t('texte_normal')) ?></a>
-                    <a class="tool" href="<?= e($pageCourante) ?>&amp;contraste=<?= e($autreContraste) ?>"><?= e($autreContraste === 'fort' ? t('contraste_fort') : t('contraste_normal')) ?></a>
-                    <a class="tool" href="<?= e($pageCourante) ?>&amp;lang=<?= e($autreLang) ?>" lang="<?= e($autreLang) ?>"><?= e(t('lang_switch')) ?></a>
-                    <a class="tool" href="<?= e($pageCourante) ?>&amp;theme=<?= e($autreTheme) ?>"><?= e($autreTheme === 'sombre' ? t('theme_sombre') : t('theme_clair')) ?></a>
-                </div>
+                <div class="reglages-liste" role="group" aria-label="<?= e(t('preferences')) ?>"><?= $liensReglages ?></div>
             </details>
         </div>
+        <!-- Menu hamburger (téléphone uniquement) : <details> natif, zéro JS -->
+        <details class="menu-mobile">
+            <summary><span class="menu-mobile-icone" aria-hidden="true"></span><?= e(t('menu')) ?></summary>
+            <div class="menu-mobile-panneau">
+                <nav class="menu-mobile-nav" aria-label="<?= e(t('nav_principale')) ?>"><?= $liensNav ?></nav>
+                <?php if (!$traverseeActive): ?>
+                    <a class="tool menu-mobile-traversee" href="<?= e($pageCourante) ?>&amp;traversee=start"><?= e(t('traversee_start')) ?></a>
+                <?php endif; ?>
+                <p class="menu-mobile-titre"><?= e(t('preferences')) ?></p>
+                <div class="menu-mobile-reglages" role="group" aria-label="<?= e(t('preferences')) ?>"><?= $liensReglages ?></div>
+            </div>
+        </details>
     </header>
 
     <?php if ($degrade === 'faible'): ?>

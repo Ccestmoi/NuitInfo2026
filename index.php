@@ -8,7 +8,8 @@ declare(strict_types=1);
  * et des paramètres GET, l'état est conservé en session.
  */
 
-require __DIR__ . '/src/bootstrap.php';
+// require_once : les tests (tests/IndexTest.php) exécutent ce fichier après avoir déjà chargé le bootstrap
+require_once __DIR__ . '/src/bootstrap.php';
 
 // Préférences du visiteur, gardées en session (valeur par défaut en premier)
 // Langue (?lang=fr|en) — prépare le défi Eurotunnel (interface FR/EN)
@@ -78,11 +79,21 @@ if ($page === 'quiz') {
     }
 }
 
-// Casse-mémoire 2046 (défi Casse-site) : actions GET, état en session
-if ($page === 'casse' && isset($_GET['action'])) {
-    casse_action((string) $_GET['action']);
+// Casse-mémoire 2046 (défi Casse-site) : partie en session, chaque action
+// redirige vers ?page=casse#jeu (Post/Redirect/Get : F5 ne rejoue pas le tour)
+$casse = null;
+if ($page === 'casse') {
+    $largeurRaquette = $profil === 'enfant' ? 5 : 3;
+    $casse = casse_partie_session($_SESSION['casse'] ?? null, $largeurRaquette);
+    if (isset($_GET['action'])) {
+        $_SESSION['casse'] = casse_action($casse, $_GET, $largeurRaquette);
+        header('Location: ?page=casse#jeu', true, 303);
+        // return (et non exit) : fin du script identique en production, mais testable
+        return;
+    }
+    // Le trajet n'est animé qu'une fois : un rechargement affiche la position finale
+    $_SESSION['casse'] = ['trajet' => []] + $casse;
 }
-$casseEtat = $page === 'casse' ? casse_etat() : null;
 
 render($page, [
     'template' => $page,
@@ -100,7 +111,6 @@ render($page, [
     'quizEtat' => quiz_etat(),
     'quizQuestions' => quiz_questions(),
     'quizResultat' => $quizResultat,
-    'casseEtat' => $casseEtat,
-    'casseGrille' => $casseEtat === null ? null : casse_grille($casseEtat),
+    'casse' => $casse,
     'annee' => (int) date('Y'),
 ]);

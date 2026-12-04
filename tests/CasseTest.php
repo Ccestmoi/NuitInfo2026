@@ -6,140 +6,301 @@ use PHPUnit\Framework\TestCase;
 
 final class CasseTest extends TestCase
 {
-    protected function setUp(): void
+    /** Partie de test : une seule brique (ou aucune) et la balle placée à la main. */
+    private function partie(array $briques, array $balle, int $raquette = 3, int $largeur = 3): array
     {
-        $_SESSION = [];
-        casse_reset();
+        return ['briques' => $briques, 'balle' => $balle, 'raquette' => $raquette, 'etat' => 'vol']
+            + casse_nouvelle_partie($largeur);
     }
 
-    public function testEtatInitial(): void
+    public function testQuatreNiveauxDeTroisSallesMaximum(): void
     {
-        $e = casse_etat();
-        $this->assertSame(1, $e['niveau']);
-        $this->assertSame(0, $e['score']);
-        $this->assertSame(CASSE_VIES_DEPART, $e['vies']);
-        $this->assertFalse($e['termine']);
-        $this->assertFalse($e['perdu']);
-        $this->assertCount(CASSE_COLONNES * CASSE_LIGNES, $e['briques']);
-        $this->assertFalse($e['balle']['lancee']);
-        $this->assertSame($e['paddle'], $e['balle']['x'], 'La balle repose sur la raquette');
+        $niveaux = casse_niveaux();
+        $this->assertCount(4, $niveaux);
+        $this->assertSame([3, 3, 3, 2], array_map('count', $niveaux));
     }
 
-    public function testDeplacementRaquetteResteBorne(): void
+    public function testNiveauUnUneRangeeParSalleAvecUneBriqueSpeciale(): void
     {
-        $p = casse_etat()['paddle'];
-        casse_action('gauche');
-        $this->assertSame(max(0, $p - 1), casse_etat()['paddle']);
-        for ($i = 0; $i < CASSE_COLONNES + 2; $i++) {
-            casse_action('gauche');
-        }
-        $this->assertSame(0, casse_etat()['paddle']);
-        for ($i = 0; $i < CASSE_COLONNES + 2; $i++) {
-            casse_action('droite');
-        }
-        $this->assertSame(CASSE_COLONNES - 1, casse_etat()['paddle']);
+        $briques = casse_briques_niveau(1);
+        $this->assertCount(3 * CASSE_LARGEUR, $briques);
+        $this->assertSame(2007, $briques['1:0']['annee']);
+        $this->assertSame(2016, $briques['3:8']['annee']);
+        $this->assertCount(1, array_filter($briques, static fn (array $b): bool => $b['special']));
     }
 
-    public function testActionInconnueNeChangeRien(): void
+    public function testNouvellePartieBalleAuCentreDeLaRaquette(): void
     {
-        $avant = casse_etat();
-        $apres = casse_action('bidule');
-        $this->assertSame($avant['score'], $apres['score']);
-        $this->assertSame($avant['paddle'], $apres['paddle']);
+        $jeu = casse_nouvelle_partie(3);
+        $this->assertSame('lancer', $jeu['etat']);
+        $this->assertSame(3, $jeu['raquette']);
+        $this->assertSame(4, $jeu['balle']['x']);
+        $this->assertSame(casse_ligne_balle(), $jeu['balle']['y']);
+        $this->assertSame(CASSE_VIES, $jeu['vies']);
+
+        $enfant = casse_nouvelle_partie(5);
+        $this->assertSame(2, $enfant['raquette']);
+        $this->assertSame(4, $enfant['balle']['x']);
     }
 
-    public function testLancerDetruitUneBriqueEtScore(): void
+    public function testAvantLeLancerLaBalleSuitLaRaquette(): void
     {
-        $e = casse_etat();
-        $p = $e['paddle'];
-        // la balle part avec dx = 1 : elle touche la brique (p+1, ligne du haut)
-        $e = casse_action('lancer');
-        $this->assertTrue($e['balle']['lancee']);
-        $this->assertSame(CASSE_POINTS_BRIQUE, $e['score']);
-        $this->assertFalse($e['briques'][3 * CASSE_COLONNES + $p + 1], 'Brique touchée détruite');
-        $this->assertSame('brique', $e['dernierEvenement']);
+        $jeu = casse_placer(casse_nouvelle_partie(3), 0);
+        $this->assertSame(0, $jeu['raquette']);
+        $this->assertSame(1, $jeu['balle']['x']);
+        $this->assertSame('lancer', $jeu['etat']);
     }
 
-    public function testBallePerdueCouteUneVie(): void
+    public function testLancerCasseUneBriqueEtSArreteALaLigneDeDecision(): void
     {
-        casse_action('lancer'); // détruit une brique, la balle redescend
-        casse_action('lancer'); // descend jusqu'à la ligne raquette
-        $e = casse_action('lancer'); // passe sous la raquette
-        $this->assertSame(CASSE_VIES_DEPART - 1, $e['vies']);
-        $this->assertSame('vie', $e['dernierEvenement']);
-        $this->assertFalse($e['balle']['lancee'], 'La balle est remise sur la raquette');
-        $this->assertFalse($e['termine']);
+        $jeu = casse_lancer(casse_nouvelle_partie(3), 1);
+
+        $this->assertSame('decision', $jeu['etat']);
+        $this->assertSame(['x' => 2, 'y' => CASSE_LIGNE_DECISION, 'dx' => -1, 'dy' => 1], $jeu['balle']);
+        $this->assertCount(26, $jeu['briques']);
+        $this->assertSame(CASSE_POINTS_BRIQUE, $jeu['score']);
+        $this->assertSame([[4, 11], [5, 10], [6, 9]], array_slice($jeu['trajet'], 0, 3));
+        $this->assertSame(['type' => 'cassee', 'etape' => 8, 'x' => 5, 'y' => 3, 'annee' => 2016], $jeu['evenements'][0]);
     }
 
-    public function testPartieTermineeQuandPlusDeVies(): void
+    public function testLancerInvalideNeChangeRien(): void
     {
-        $_SESSION['casse']['vies'] = 1;
-        $_SESSION['casse']['balle'] = ['x' => 0, 'y' => CASSE_LIGNES + 1, 'dx' => 1, 'dy' => 1, 'lancee' => true];
-        $e = casse_action('lancer');
-        $this->assertTrue($e['termine']);
-        $this->assertTrue($e['perdu']);
-        $this->assertSame(0, $e['vies']);
+        $jeu = casse_nouvelle_partie(3);
+        $this->assertSame($jeu, casse_lancer($jeu, 0));
+        $decision = casse_lancer($jeu, 1);
+        $this->assertSame($decision, casse_lancer($decision, 1));
     }
 
-    public function testNiveauTerminePasseAuNiveauSuivant(): void
+    public function testPointDeChuteAvecRebondSurLeMur(): void
     {
-        // il ne reste qu'une brique, en (7, 2) ; la balle tombe dessus
-        $_SESSION['casse']['briques'] = array_fill(0, CASSE_COLONNES * CASSE_LIGNES, false);
-        $_SESSION['casse']['briques'][2 * CASSE_COLONNES + 7] = true;
-        $_SESSION['casse']['balle'] = ['x' => 7, 'y' => 1, 'dx' => 1, 'dy' => 1, 'lancee' => true];
-        $e = casse_action('lancer');
-        $this->assertSame(2, $e['niveau']);
-        $this->assertSame('niveau', $e['dernierEvenement']);
-        $this->assertFalse($e['termine']);
-        $this->assertSame(CASSE_VIES_DEPART + 1, $e['vies'], 'Niveau terminé = une vie offerte');
-        $this->assertContains(true, $e['briques'], 'Nouvelles briques régénérées');
+        $jeu = casse_lancer(casse_nouvelle_partie(3), 1);
+        // (2,7) vers la gauche : (1,8), (0,9), rebond, (1,10), (2,11)
+        $this->assertSame(2, casse_point_chute($jeu));
     }
 
-    public function testVictoireAuDernierNiveau(): void
+    public function testDeplacementLimiteATroisColonnesParTour(): void
     {
-        $_SESSION['casse']['niveau'] = CASSE_NIVEAUX_MAX;
-        $_SESSION['casse']['briques'] = array_fill(0, CASSE_COLONNES * CASSE_LIGNES, false);
-        $_SESSION['casse']['briques'][0] = true;
-        $_SESSION['casse']['balle'] = ['x' => 0, 'y' => 1, 'dx' => 0, 'dy' => -1, 'lancee' => true];
-        $e = casse_action('lancer');
-        $this->assertTrue($e['termine']);
-        $this->assertFalse($e['perdu']);
-        $this->assertSame('gagne', $e['dernierEvenement']);
+        $jeu = ['etat' => 'decision', 'raquette' => 0] + casse_nouvelle_partie(3);
+        $this->assertSame([0, 1, 2, 3], casse_positions_autorisees($jeu));
+        // Colonne 8 = raquette en 6 : trop loin, rien ne bouge
+        $this->assertSame($jeu, casse_placer($jeu, 8));
     }
 
-    public function testApresFinSeulResetRelance(): void
+    public function testBalleRattrapeeRepartVersLeHaut(): void
     {
-        $_SESSION['casse']['vies'] = 0;
-        $_SESSION['casse']['termine'] = true;
-        $_SESSION['casse']['perdu'] = true;
-        $e = casse_action('gauche');
-        $this->assertTrue($e['termine'], 'Une partie terminée ne bouge plus');
-        $e = casse_action('reset');
-        $this->assertFalse($e['termine']);
-        $this->assertSame(0, $e['score']);
-        $this->assertSame(1, $e['niveau']);
+        $jeu = casse_placer(casse_lancer(casse_nouvelle_partie(3), 1), 2);
+        $this->assertSame(1, $jeu['raquette']);
+        $this->assertSame(CASSE_VIES, $jeu['vies']);
+        $this->assertContains([2, 11], $jeu['trajet']);
+        $this->assertContains([3, 10], $jeu['trajet']);
     }
 
-    public function testGrilleExposeToutesLesCellules(): void
+    public function testBalleRateePerdUneVieEtRevientSurLaRaquette(): void
     {
-        $e = casse_etat();
-        $grille = casse_grille($e);
-        $this->assertCount((CASSE_LIGNES + 1) * CASSE_COLONNES, $grille);
-        $briques = array_filter($grille, static fn ($c) => $c['brique'] !== null);
-        $this->assertCount(CASSE_COLONNES * CASSE_LIGNES, $briques);
-        $raquettes = array_filter($grille, static fn ($c) => $c['raquette']);
-        $this->assertCount(1, $raquettes);
-        $balles = array_filter($grille, static fn ($c) => $c['balle']);
-        $this->assertCount(1, $balles);
+        $jeu = casse_placer(casse_lancer(casse_nouvelle_partie(3), 1), 6);
+        $this->assertSame(CASSE_VIES - 1, $jeu['vies']);
+        $this->assertSame('lancer', $jeu['etat']);
+        $this->assertSame(['x' => 6, 'y' => casse_ligne_balle(), 'dx' => 0, 'dy' => 0], $jeu['balle']);
+        $this->assertSame([3, CASSE_HAUTEUR], end($jeu['trajet']));
+        $this->assertSame('perdue', end($jeu['evenements'])['type']);
     }
 
-    public function testSouvenirsRestentDans2006a2046(): void
+    public function testDerniereVieRateeFinDePartie(): void
     {
-        foreach ([1, 2, 3] as $niveau) {
-            foreach (casse_souvenirs($niveau) as $annee) {
-                $this->assertGreaterThanOrEqual(2006, $annee);
-                $this->assertLessThanOrEqual(2046, $annee);
+        $jeu = casse_placer(['vies' => 1] + casse_lancer(casse_nouvelle_partie(3), 1), 6);
+        $this->assertSame('perdu', $jeu['etat']);
+        $this->assertSame(0, $jeu['vies']);
+    }
+
+    public function testBordGaucheDeLaRaquetteRenvoieAGauche(): void
+    {
+        $jeu = casse_simuler($this->partie(['1:0' => ['annee' => 2007, 'special' => false]], ['x' => 3, 'y' => 11, 'dx' => 1, 'dy' => 1]));
+        $this->assertSame([2, 10], $jeu['trajet'][1]);
+    }
+
+    public function testBordDroitDeLaRaquetteRenvoieADroite(): void
+    {
+        $jeu = casse_simuler($this->partie(['1:0' => ['annee' => 2007, 'special' => false]], ['x' => 5, 'y' => 11, 'dx' => -1, 'dy' => 1]));
+        $this->assertSame([6, 10], $jeu['trajet'][1]);
+    }
+
+    public function testBriqueSpecialeRendUneVieDansLaLimite(): void
+    {
+        $speciale = ['1:4' => ['annee' => 2007, 'special' => true], '1:0' => ['annee' => 2007, 'special' => false]];
+        $jeu = casse_simuler($this->partie($speciale, ['x' => 4, 'y' => 2, 'dx' => 1, 'dy' => -1]));
+        $this->assertSame(CASSE_VIES + 1, $jeu['vies']);
+        $this->assertSame(CASSE_POINTS_RESTAURATION, $jeu['score']);
+        $this->assertSame('restauree', $jeu['evenements'][0]['type']);
+
+        $plein = casse_simuler(['vies' => CASSE_VIES_MAX] + $this->partie($speciale, ['x' => 4, 'y' => 2, 'dx' => 1, 'dy' => -1]));
+        $this->assertSame(CASSE_VIES_MAX, $plein['vies']);
+    }
+
+    public function testDerniereBriqueTermineLeNiveauPuisNiveauSuivant(): void
+    {
+        $jeu = casse_simuler($this->partie(['1:4' => ['annee' => 2007, 'special' => false]], ['x' => 4, 'y' => 2, 'dx' => 1, 'dy' => -1]));
+        $this->assertSame('niveau_fini', $jeu['etat']);
+
+        $suivant = casse_niveau_suivant($jeu);
+        $this->assertSame(2, $suivant['niveau']);
+        $this->assertSame($jeu['score'], $suivant['score']);
+        $this->assertSame('lancer', $suivant['etat']);
+        $this->assertSame(2020, $suivant['briques']['1:0']['annee']);
+    }
+
+    public function testDernierNiveauTermineGagne(): void
+    {
+        $jeu = casse_simuler(['niveau' => 4] + $this->partie(['1:4' => ['annee' => 2044, 'special' => false]], ['x' => 4, 'y' => 2, 'dx' => 1, 'dy' => -1]));
+        $this->assertSame('gagne', $jeu['etat']);
+        $this->assertSame($jeu, casse_niveau_suivant($jeu));
+    }
+
+    public function testColonnePlusProche(): void
+    {
+        $briques = ['1:0' => [], '2:6' => [], '3:8' => []];
+        $this->assertSame(6, casse_colonne_plus_proche($briques, 5));
+        $this->assertSame(0, casse_colonne_plus_proche($briques, 2));
+        // Égalité (0 et 6 à distance 3 de 3) : la plus à gauche
+        $this->assertSame(0, casse_colonne_plus_proche($briques, 3));
+    }
+
+    public function testCompteurDeToursSansCasse(): void
+    {
+        $jeu = casse_placer(casse_lancer(casse_nouvelle_partie(3), 1), 2);
+        $this->assertSame(0, casse_fin_tour(['sans_casse' => 5] + $jeu, [], [['type' => 'cassee']])['sans_casse']);
+        $this->assertSame(6, casse_fin_tour(['sans_casse' => 5] + $jeu, [], [])['sans_casse']);
+    }
+
+    public function testAimantDirigeLaBalleVersUneBriqueAtteignable(): void
+    {
+        $jeu = ['sans_casse' => CASSE_TOURS_AIMANT] + $this->partie(['1:8' => ['annee' => 2007, 'special' => false]], ['x' => 4, 'y' => 11, 'dx' => -1, 'dy' => 1]);
+        $resultat = casse_simuler($jeu);
+        $types = array_column($resultat['evenements'], 'type');
+        $this->assertContains('aimant', $types);
+        $this->assertContains('cassee', $types);
+        $this->assertSame('niveau_fini', $resultat['etat']);
+    }
+
+    /** Joueur automatique : quelle que soit la stratégie, une partie se termine toujours. */
+    public function testUnePartieAutomatiqueSeTermineToujours(): void
+    {
+        foreach ([3, 5] as $largeur) {
+            foreach ([-1, 0, 1] as $visee) {
+                $jeu = casse_nouvelle_partie($largeur);
+                for ($tour = 0; $tour < 500 && !in_array($jeu['etat'], ['gagne', 'perdu'], true); $tour++) {
+                    $jeu = match ($jeu['etat']) {
+                        'lancer' => casse_lancer($jeu, 1),
+                        'niveau_fini' => casse_niveau_suivant($jeu),
+                        default => $this->jouerVers($jeu, casse_point_chute($jeu) - $visee * intdiv($largeur, 2)),
+                    };
+                }
+                $this->assertContains($jeu['etat'], ['gagne', 'perdu'], "largeur $largeur, visée $visee");
             }
         }
+    }
+
+    /** Place la raquette au plus près de la colonne voulue, dans la limite autorisée. */
+    private function jouerVers(array $jeu, int $colonne): array
+    {
+        $voulue = casse_position_centree($colonne, $jeu['largeur']);
+        $autorisees = casse_positions_autorisees($jeu);
+        usort($autorisees, static fn (int $a, int $b): int => abs($a - $voulue) <=> abs($b - $voulue));
+        return casse_placer($jeu, $autorisees[0] + intdiv($jeu['largeur'], 2));
+    }
+
+    /** Rend le vrai template de la page avec une partie donnée. */
+    private function rendre(array $casse, string $profil = 'adulte'): string
+    {
+        ob_start();
+        try {
+            require dirname(__DIR__) . '/templates/casse.php';
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+        return $html;
+    }
+
+    /** Régression : un événement « aimant » faisait planter la page (UnhandledMatchError). */
+    public function testLaPageSAfficheAvecChaqueTypeDEvenement(): void
+    {
+        $evenements = [
+            ['type' => 'cassee', 'etape' => 1, 'x' => 0, 'y' => 1, 'annee' => 2007],
+            ['type' => 'restauree', 'etape' => 2, 'x' => 1, 'y' => 1, 'annee' => 2007],
+            ['type' => 'aimant', 'etape' => 3],
+            ['type' => 'perdue', 'etape' => 4],
+            ['type' => 'niveau', 'etape' => 5],
+            ['type' => 'type-inconnu', 'etape' => 6],
+        ];
+        foreach (['lancer', 'decision', 'niveau_fini', 'gagne', 'perdu'] as $etat) {
+            foreach (['adulte', 'enfant'] as $profil) {
+                $casse = ['etat' => $etat, 'evenements' => $evenements, 'trajet' => [[4, 11], [5, 10]]] + casse_nouvelle_partie(3);
+                $html = $this->rendre($casse, $profil);
+                $this->assertStringContainsString('casse-terrain', $html, "$etat / $profil");
+                $this->assertStringContainsString('🧲', $html);
+                $this->assertStringContainsString('Nouvelle partie', $html);
+            }
+        }
+    }
+
+    public function testLaPageSAfficheApresUnRebondAimante(): void
+    {
+        $jeu = ['sans_casse' => CASSE_TOURS_AIMANT] + $this->partie(['1:8' => ['annee' => 2007, 'special' => false], '1:0' => ['annee' => 2007, 'special' => false]], ['x' => 4, 'y' => 11, 'dx' => -1, 'dy' => 1]);
+        $html = $this->rendre(casse_simuler($jeu));
+        $this->assertStringContainsString('@keyframes casse-trajet', $html);
+    }
+
+    public function testMessagesDeChaqueEvenement(): void
+    {
+        $messages = casse_messages([
+            ['type' => 'cassee', 'annee' => 2016],
+            ['type' => 'cassee', 'annee' => 2016],
+            ['type' => 'restauree', 'annee' => 2007],
+            ['type' => 'aimant'],
+            ['type' => 'perdue'],
+            ['type' => 'niveau'],
+            ['type' => 'type-inconnu'],
+            ['sans-type' => true],
+        ]);
+        $this->assertSame([
+            '💥 Souvenir effacé : L’intelligence artificielle bat le champion de Go (2016)',
+            '💎 Souvenir restauré ! +1 vie',
+            '🧲 Les souvenirs restants attirent la balle…',
+            '💨 La balle est tombée… −1 vie',
+            '🏁 Niveau terminé ! Les souvenirs de cette époque sont effacés.',
+        ], $messages);
+        $this->assertSame([], casse_messages([]));
+    }
+
+    public function testPartieSession(): void
+    {
+        $enCours = casse_lancer(casse_nouvelle_partie(3), 1);
+        $this->assertSame($enCours, casse_partie_session($enCours, 5));
+        $this->assertSame(casse_nouvelle_partie(5), casse_partie_session(null, 5));
+        $this->assertSame(casse_nouvelle_partie(3), casse_partie_session(['etat' => 'vol'], 3));
+    }
+
+    public function testPartieValide(): void
+    {
+        $this->assertTrue(casse_partie_valide(casse_nouvelle_partie(3)));
+        $this->assertTrue(casse_partie_valide(casse_lancer(casse_nouvelle_partie(5), -1)));
+        $this->assertFalse(casse_partie_valide(null));
+        $this->assertFalse(casse_partie_valide('casse'));
+        // Ancienne version sans compteur anti-boucle
+        $ancienne = casse_nouvelle_partie(3);
+        unset($ancienne['sans_casse']);
+        $this->assertFalse(casse_partie_valide($ancienne));
+        $this->assertFalse(casse_partie_valide(['etat' => 'vol'] + casse_nouvelle_partie(3)));
+        $this->assertFalse(casse_partie_valide(['balle' => ['x' => 1]] + casse_nouvelle_partie(3)));
+    }
+
+    public function testActionsDuJoueur(): void
+    {
+        $jeu = casse_nouvelle_partie(3);
+        $this->assertSame($jeu, casse_action($jeu, ['action' => 'inconnue'], 3));
+        $this->assertSame($jeu, casse_action($jeu, [], 3));
+        $this->assertSame('decision', casse_action($jeu, ['action' => 'lancer', 'dir' => '1'], 3)['etat']);
+        $this->assertSame(0, casse_action($jeu, ['action' => 'placer', 'col' => '0'], 3)['raquette']);
+        $this->assertSame(5, casse_action($jeu, ['action' => 'recommencer'], 5)['largeur']);
+        $this->assertSame($jeu, casse_action($jeu, ['action' => 'suivant'], 3));
     }
 }
