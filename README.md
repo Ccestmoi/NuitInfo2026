@@ -242,7 +242,7 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 ### Écouter plutôt que lire : l'audioguide 🎧
 - Chaque salle a son **audioguide**, en français et en anglais, en version enfant et en version adulte. Cela fait **44 fichiers**, lus avec la balise HTML `<audio>`.
 - **Le texte lu est celui affiché sur la page** : il sert de **transcription** pour les personnes sourdes ou malentendantes.
-- Les fichiers sont générés hors ligne, avec la synthèse vocale de macOS (`scripts/audioguide.php`). Il n'y a aucune API et aucun service externe, et rien n'est téléchargé tant qu'on n'appuie pas sur lecture.
+- Les voix sont **générées à l'avance**, avec la synthèse vocale **Voxtral** (Mistral) : Manon en français, Sheila en anglais. Le site, lui, n'appelle **aucune API** : il sert des fichiers audio statiques, et rien n'est téléchargé tant qu'on n'appuie pas sur lecture.
 
 ### Voir confortablement
 - **Texte agrandi** : tout le site grandit de 25 %, puisque toutes les tailles sont exprimées en `rem`.
@@ -293,7 +293,7 @@ La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow 
 │   ├── validate.sh          # lint PHP, secrets commités, point d'entrée
 │   ├── coverage.sh          # rapport de couverture Clover (PHP 8.3 + pcov)
 │   ├── verifier-couverture.php  # garde-fou : rapport versionné à jour ?
-│   └── audioguide.php       # génère les audioguides (macOS, voix `say`)
+│   └── audioguide.php       # régénère un audioguide si son texte change (voix macOS `say`, en secours)
 ├── coverage-artifacts/php/coverage.xml  # couverture lue par la Quality Factory Toyota
 ├── tests/                   # 100+ tests PHPUnit (dont IndexTest : le vrai index.php)
 ├── phpunit.xml, sonar-project.properties, composer.json
