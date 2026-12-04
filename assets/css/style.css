@@ -2157,3 +2157,9 @@ body.degrade .traversee-bar::after { animation: none; }
 @media (min-width: 1200px) {
     .casse { --casse-entete: 127px; }
 }
+
+/* --- 24.11 Téléphone : le tampon « UK Border approved » passait sur le titre
+   de la carte de contrôle et le rendait illisible : le texte passe devant --- */
+@media (max-width: 640px) {
+    .tile-frontiere h2, .tile-sous, .tile-texte, .tile-action { position: relative; z-index: 1; }
+}
