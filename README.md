@@ -226,7 +226,7 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 #### Pistes non retenues, et pourquoi
 - **Minifier le CSS** : on gagnerait quelques Ko seulement, puisque gzip ramène déjà le fichier à 9,6 Ko. Nous avons préféré garder un CSS lisible, que toute l'équipe peut modifier pendant la nuit.
 - **OPcache** : il dépend de la configuration de l'hébergeur, et nous ne l'avons pas vérifié chez Infomaniak. Les chiffres ci-dessus ne comptent pas dessus.
-- **En-têtes de cache longs** (`Cache-Control`) : ils sont possibles maintenant que le CSS est versionné, mais ils ne sont pas encore en place.
+- **En-têtes de cache** : maintenant en place. `.htaccess` envoie `Cache-Control: public, max-age=86400` sur le CSS, les images et l'audio. Comme le CSS est versionné (`?v=`), on pourrait allonger cette durée ; nous gardons un jour par prudence.
 
 ---
 
