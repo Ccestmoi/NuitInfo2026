@@ -267,24 +267,65 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow CI/CD envoie la racine telle quelle par FTP à chaque push sur `main` (voir `DEPLOY.md`).
 
 ```
-├── index.php                # front controller (point d'entrée unique)
-├── .htaccess                # blocage de src/, réécriture, gzip, en-têtes, memory_limit 32M
-├── assets/css/style.css     # thèmes clair/sombre, animation « remous » (100 % local)
+├── index.php                # front controller : routage, préférences, redirection du Casse-mémoire
+├── .htaccess                # blocage de src/ et templates/, réécriture, gzip, type MIME audio
+├── .user.ini                # memory_limit = 32M (défi Red Bull)
+├── assets/
+│   ├── css/style.css        # design, thèmes clair/sombre/contraste, téléphone (100 % local)
+│   └── audio/               # 44 audioguides .m4a (salle × FR/EN × enfant/adulte)
 ├── src/
-│   ├── bootstrap.php        # config, session, helpers (e(), t(), render())
-│   ├── i18n.php             # chaînes FR/EN (défi Eurotunnel)
-│   └── data.php             # salles et artefacts du musée
-├── templates/               # vues PHP (layout, accueil, musee, 404)
+│   ├── bootstrap.php        # config, session, helpers (e(), t(), champ(), preference(), render())
+│   ├── i18n.php             # chaînes de l'interface FR/EN
+│   ├── data.php             # 11 salles et 21 artefacts (textes enfant/adulte, FR/EN)
+│   ├── navigation.php       # liens du menu et des réglages, CSS versionné
+│   ├── audioguide.php       # texte lu et fichier audio de chaque salle
+│   ├── casse.php            # Casse-mémoire 2046 (défi Capgemini)
+│   ├── traversee.php        # traversée sous la Manche (défi Eurotunnel)
+│   ├── quiz.php             # quiz bilingue de la traversée
+│   └── couverture.php       # garde-fou CI (jamais chargé par le site)
+├── templates/               # vues : layout, accueil, musee, salle, casse, quiz, 404
 ├── config.example.php       # modèle de configuration (config.local.php ignoré par git)
 ├── .github/workflows/
-│   └── ci-cd.yml            # validate (lint PHP + contrôles) puis deploy FTP Infomaniak
-├── scripts/validate.sh      # contrôles rejouables en local
-├── tests/                   # tests PHPUnit + couverture (à ajouter avec le défi Toyota)
+│   ├── ci-cd.yml            # notre CI : validation + tests + garde-fou, SonarCloud (PR), déploiement FTP
+│   └── appeler-tps-challenge.yml  # fichier d'appel Toyota — NE JAMAIS MODIFIER
+├── scripts/
+│   ├── validate.sh          # lint PHP, secrets commités, point d'entrée
+│   ├── coverage.sh          # rapport de couverture Clover (PHP 8.3 + pcov)
+│   ├── verifier-couverture.php  # garde-fou : rapport versionné à jour ?
+│   └── audioguide.php       # génère les audioguides (macOS, voix `say`)
+├── coverage-artifacts/php/coverage.xml  # couverture lue par la Quality Factory Toyota
+├── tests/                   # 100+ tests PHPUnit (dont IndexTest : le vrai index.php)
+├── phpunit.xml, sonar-project.properties, composer.json
+├── AGENTS.md                # règles pour les assistants IA de l'équipe
 ├── DEFIS.md                 # défis et sélection retenue
 ├── DEPLOY.md                # procédure de déploiement et secrets FTP
 ├── SujetNuitInfo2026.pdf    # sujet officiel
 └── README.md
 ```
+
+## Comment tester (pour le jury)
+
+Le site est en ligne : **https://nuit-info.gwenole.ch/**. Les réglages (langue, mode enfant, contraste…) restent mémorisés pendant la visite. Pour revenir en arrière, il suffit d'utiliser le menu **⚙️ Réglages d'affichage**.
+
+### Le musée en 2 minutes
+- [Accueil](https://nuit-info.gwenole.ch/?page=accueil), puis [Le musée](https://nuit-info.gwenole.ch/?page=musee) : 11 salles, de 2007 à 2046.
+- [Une salle du futur : 2027, le traducteur universel](https://nuit-info.gwenole.ch/?page=salle&id=2027) : ses artefacts, « En savoir plus », et l'audioguide 🎧.
+- [La même salle en mode enfant](https://nuit-info.gwenole.ch/?page=salle&id=2027&profil=enfant) : grandes icônes, phrases simples, audioguide enfant.
+- [Une salle en anglais](https://nuit-info.gwenole.ch/?page=salle&id=2016&lang=en) : interface, contenus et audioguide.
+
+### Les défis en action
+- **Capgemini** : [le Casse-mémoire 2046](https://nuit-info.gwenole.ch/?page=casse). Placez la raquette, lancez la balle, puis anticipez les rebonds : tout le trajet est calculé en PHP et animé en CSS. En mode enfant, un marqueur montre où la balle va tomber.
+- **Getlink Eurotunnel** : [démarrer la traversée sous la Manche](https://nuit-info.gwenole.ch/?page=accueil&traversee=start). Les étapes s'enchaînent : remous (l'écran tremble), tunnel (mode sombre), contrôle britannique (tout passe en anglais), retour côté français, puis pause en famille avec le [quiz](https://nuit-info.gwenole.ch/?page=quiz).
+- **Re-bienvenue au PHP** : tout ce qui précède fonctionne **sans JavaScript**. Vous pouvez le désactiver dans votre navigateur : rien ne change.
+
+### Accessibilité
+- [Contraste élevé](https://nuit-info.gwenole.ch/?page=accueil&contraste=fort) et [texte agrandi](https://nuit-info.gwenole.ch/?page=accueil&texte=grand).
+- **Au clavier** : appuyez sur Tab dès l'arrivée pour voir le lien « Aller au contenu », puis naviguez partout avec Tab et Entrée.
+- **Sur téléphone** : le menu ☰, et le Casse-mémoire qui tient sur un seul écran.
+
+### Qualité et mesures
+- **Toyota** : [le classement en direct](https://haingue.github.io/nuitdelinfo2026/) (équipe « PROS ») et les vérifications de chaque pull request dans l'onglet *Actions* du dépôt.
+- **Red Bull** : les mesures de mémoire sont dans la section « Prends tes ailes ! » ci-dessus.
 
 ## Mise en route
 
