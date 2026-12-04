@@ -740,8 +740,8 @@ button.btn { cursor: pointer; }
 
 @keyframes pulsation { 50% { opacity: 0.3; } }
 
-/* Défi Eurotunnel : les remous sont gérés par l'overlay de vagues et la houle
-   de la barre (section 24), plus besoin de keyframes de tremblement ici. */
+/* Défi Eurotunnel : le tremblement de la page en mode traversée (body.en-traversee)
+   et les remous (overlay de vagues + houle de la barre) vivent en section 24. */
 
 /* --- 18. Révélations au scroll (CSS pur, sans JS) ---
    Si le navigateur supporte animation-timeline: view(), les cartes et
@@ -1345,6 +1345,17 @@ body.dark .bar-degrade { color: #0f1828; }
     background: repeating-linear-gradient(90deg, var(--accent) 0 26px, transparent 26px 52px);
     animation: defilement 1.1s linear infinite;
 }
+/* Tryb przejazdu pociągiem : pendant toute la traversée, la page entière
+   tremble doucement (transform uniquement, GPU-friendly) */
+body.en-traversee { animation: remous 0.45s linear infinite; }
+@keyframes remous {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3px, 2px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, -2px); }
+    80% { transform: translate(2px, 2px); }
+}
+
 /* remous : la barre ondule brièvement, sans jamais bloquer les clics */
 body.remous .traversee-bar { animation: houle-barre 0.9s ease-in-out 4; }
 @keyframes houle-barre {
@@ -1764,6 +1775,7 @@ body.degrade .traversee-bar::after { animation: none; }
 @media (prefers-reduced-motion: reduce) {
     .modale-carte, .jeu-feedback, .jeu-score { animation: none !important; }
     .vagues-fond { display: none; }
+    body.en-traversee { animation: none !important; }
     body.remous .traversee-bar { animation: none; }
     .scene-cadre, .scene-cadre * { animation: none !important; }
     .scene-cadre .ciel-jour, .scene-cadre .soleil { display: none; }

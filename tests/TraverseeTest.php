@@ -420,7 +420,7 @@ final class TraverseeTest extends TestCase
         $html = $this->requete('page=accueil&traversee=tunnel');
         $this->assertStringContainsString('traversee-modale', $html);
         $this->assertStringContainsString('scene-cadre', $html);
-        $this->assertStringContainsString('class="dark"', $html, 'Le tunnel passe le body en sombre');
+        $this->assertStringContainsString('en-traversee dark', $html, 'Traversée active = body en mode secousse ; le tunnel ajoute le sombre');
 
         $html = $this->requete('page=accueil&traversee=remous');
         $this->assertStringContainsString('vagues-fond', $html, 'Remous = overlay de vagues, pas de modale');
