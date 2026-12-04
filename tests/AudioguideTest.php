@@ -18,6 +18,21 @@ final class AudioguideTest extends TestCase
         );
     }
 
+    /** Chaque salle a ses 4 audioguides (FR/EN × adulte/enfant) : un oubli casserait le lecteur. */
+    public function testChaqueSalleASesQuatreFichiersAudio(): void
+    {
+        $racine = dirname(__DIR__);
+        foreach (salles() as $salle) {
+            foreach (['fr', 'en'] as $lang) {
+                foreach (['adulte', 'enfant'] as $profil) {
+                    $fichier = fichier_audioguide($salle['annee'], $lang, $profil);
+                    $this->assertFileExists("$racine/$fichier");
+                    $this->assertGreaterThan(0, filesize("$racine/$fichier"), "$fichier est vide");
+                }
+            }
+        }
+    }
+
     public function testTexteAudioguideAdulteEtEnfant(): void
     {
         $salle = salle(2016);
