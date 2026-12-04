@@ -61,3 +61,10 @@ Script des présentations au jury, et liste de contrôle avant de passer. Site e
 - **« Comment le site marche-t-il hors connexion ? »** Tout est auto-hébergé, sans ressource externe, et les pages sont très légères. Le mode « signal tunnel » retire en plus les éléments lourds. Il n'y a pas de Service Worker, car ce serait du JavaScript.
 - **« Comment avez-vous testé ? »** Plus de 120 tests PHPUnit, dont un qui exécute le vrai `index.php` et un qui affiche chaque page dans le vrai layout. La CI les lance sur chaque pull request, avec SonarCloud et un garde-fou sur le rapport de couverture.
 - **« Qu'est-ce qui rend le site accessible ? »** Les modes enfant et adulte, l'audioguide (le texte affiché sert de transcription), le contraste élevé, le texte agrandi, le mouvement réduit, et la navigation au clavier avec un lien d'évitement.
+
+## Plan B si le réseau ou le site tombe pendant la démo
+
+1. **Basculer sur le partage de connexion du téléphone** : le site est très léger, une connexion 4G suffit largement.
+2. **Lancer le site en local** depuis le dépôt : `php -S localhost:8000`, puis ouvrir http://localhost:8000. Attention : en `http://`, le cookie de session sécurisé n'est pas conservé ; les pages s'affichent, mais une partie de Casse-mémoire repart de zéro à chaque coup. Prévoir de le montrer plutôt avec des captures d'écran.
+3. **Captures d'écran prêtes à l'avance** : préparez-en une par écran clé (salle en mode enfant, partie de Casse-mémoire en cours, carte « contrôle britannique », jeu en famille) dans un dossier sur l'ordinateur de démo.
+4. **Montrer le code et les tests** : le README (sections des défis), `docs/demo.md`, l'onglet *Actions* de GitHub (les vérifications vertes) et le classement Toyota restent accessibles même si le site ne l'est pas.
