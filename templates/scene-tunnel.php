@@ -7,7 +7,8 @@ declare(strict_types=1);
  * 100 % SVG inline + CSS @keyframes (aucun JavaScript) : au chargement,
  * le soleil se couche, la lune se lève, les fenêtres s'allument en ambre
  * et le train LeShuttle plonge dans le portail du tunnel.
- * Le lien « Passer » avance juste à l'événement suivant (lien GET PHP).
+ * « Passer la scène » ferme la modale instantanément (case à cocher CSS),
+ * « Continuer » avance à l'événement suivant (lien GET PHP).
  *
  * @var string $pageCourante
  */
@@ -112,6 +113,7 @@ declare(strict_types=1);
         </svg>
     <div class="scene-barre">
         <span class="scene-titre"><?= e(t('scene_titre')) ?></span>
-        <a class="scene-passer" href="<?= e($pageCourante) ?>&amp;traversee=controle"><?= e(t('scene_continuer')) ?></a>
+        <label for="traversee-fermer" class="scene-passer" role="button" tabindex="0"><?= e(t('scene_passer')) ?></label>
+        <a class="scene-suite" href="<?= e($pageCourante) ?>&amp;traversee=controle"><?= e(t('scene_continuer')) ?></a>
     </div>
 </div>

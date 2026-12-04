@@ -33,6 +33,23 @@ const JEU_QUESTIONS = [
     ],
 ];
 
+/**
+ * Applique les paramètres GET du défi à la session (appelé par index.php
+ * à chaque requête) : ?jeu=reset recommence, ?jeu_rep=0|1|2 répond.
+ */
+function jeu_appliquer_get(): void
+{
+    if (isset($_GET['jeu']) && $_GET['jeu'] === 'reset') {
+        jeu_reset();
+    }
+    if (isset($_GET['jeu_rep'])) {
+        $rep = filter_var($_GET['jeu_rep'], FILTER_VALIDATE_INT);
+        if (is_int($rep)) {
+            jeu_repondre($rep);
+        }
+    }
+}
+
 /** État du défi en session : ['index' => 0..3, 'score' => int, 'dernier' => array|null]. */
 function jeu_etat(): array
 {

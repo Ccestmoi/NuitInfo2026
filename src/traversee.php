@@ -35,6 +35,25 @@ const TRAVERSEE_NOMS = [
     'pause' => 'bar_pill_pause',
 ];
 
+/**
+ * Applique le paramètre GET ?traversee=start|stop|reset|<étape> à la session
+ * (appelé par index.php à chaque requête) et retourne l'état courant.
+ */
+function traversee_appliquer_get(): ?array
+{
+    if (isset($_GET['traversee'])) {
+        $action = (string) $_GET['traversee'];
+        if ($action === 'start') {
+            traversee_start();
+        } elseif ($action === 'stop' || $action === 'reset') {
+            traversee_stop();
+        } elseif (in_array($action, TRAVERSEE_ETAPES, true)) {
+            traversee_declencher($action);
+        }
+    }
+    return traversee_etat();
+}
+
 /** Démarre une nouvelle traversée (mode automatique). */
 function traversee_start(): void
 {

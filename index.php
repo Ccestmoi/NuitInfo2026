@@ -24,17 +24,7 @@ $contraste = preference('contraste', ['normal', 'fort']);
 $degrade = preference('degrade', ['normal', 'faible']);
 
 // Défi Eurotunnel : ?traversee=start|stop|reset|<étape> (état 100 % en session)
-if (isset($_GET['traversee'])) {
-    $actionTraversee = (string) $_GET['traversee'];
-    if ($actionTraversee === 'start') {
-        traversee_start();
-    } elseif ($actionTraversee === 'stop' || $actionTraversee === 'reset') {
-        traversee_stop();
-    } elseif (in_array($actionTraversee, TRAVERSEE_ETAPES, true)) {
-        traversee_declencher($actionTraversee);
-    }
-}
-$traversee = traversee_etat();
+$traversee = traversee_appliquer_get();
 $langForcee = traversee_langue_forcee($traversee);
 if ($langForcee !== null) {
     $lang = $langForcee;
@@ -65,15 +55,7 @@ if ($page === '404') {
 
 // Défi Eurotunnel — « Défi Famille sous la Manche » : liens GET whitelistés,
 // état 100 % en session. ?jeu_rep=0|1|2 répond ; ?jeu=reset rejoue.
-if (isset($_GET['jeu']) && $_GET['jeu'] === 'reset') {
-    jeu_reset();
-}
-if (isset($_GET['jeu_rep'])) {
-    $jeuRep = filter_var($_GET['jeu_rep'], FILTER_VALIDATE_INT);
-    if (is_int($jeuRep)) {
-        jeu_repondre($jeuRep);
-    }
-}
+jeu_appliquer_get();
 
 // Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF,
 // navigation GET ?quiz=suite (question suivante / résultats) et ?quiz=reset

@@ -100,80 +100,83 @@ $pageCourante = '?page=' . $page . ($salle !== null ? '&id=' . $salle['annee'] :
         <?php endif; ?>
     </section>
 
-    <?php if ($traverseeActive): ?>
-        <!-- UN SEUL panneau actif à la fois, carte centrée -->
-        <div class="panneaux">
-            <?php if ($traversee['cle'] === 'remous'): ?>
-                <section class="panneau carte-remous" role="status">
-                    <h2>🌊 <?= e(t(TRAVERSEE_NOMS['remous'])) ?></h2>
-                    <p><?= e(t('evt_remous')) ?></p>
-                    <svg class="vague-accent" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M -30 15 q 15 -12 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 t 30 0 T 630 15 V 26 H -30 Z"/>
-                    </svg>
-                </section>
-            <?php endif; ?>
+    <?php if ($traverseeActive && $traversee['cle'] === 'remous'): ?>
+        <!-- Remous : overlay de vagues géométriques fixe en bas, non bloquant, fondu auto ~3,8 s -->
+        <div class="vagues-fond" aria-hidden="true">
+            <svg class="vague v1" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 48 Q 75 22 150 48 T 300 48 T 450 48 T 600 48 T 750 48 T 900 48 T 1050 48 T 1200 48 V 90 H 0 Z"/></svg>
+            <svg class="vague v2" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 64 Q 100 38 200 64 T 400 64 T 600 64 T 800 64 T 1000 64 T 1200 64 V 90 H 0 Z"/></svg>
+        </div>
+    <?php endif; ?>
 
-            <?php if ($traversee['cle'] === 'tunnel'): ?>
-                <section class="panneau panneau-scene" aria-label="<?= e(t('scene_aria')) ?>">
+    <?php if ($traverseeActive && $traversee['cle'] !== 'remous'): ?>
+        <!-- Modale théâtrale centrée. Fermeture INSTANTANÉE sans rechargement :
+             case à cocher CSS + <label for> (zéro JavaScript). -->
+        <input type="checkbox" id="traversee-fermer" class="visuellement-cache">
+        <div class="traversee-modale">
+            <label for="traversee-fermer" class="modale-fond" aria-hidden="true"></label>
+            <div class="panneau modale-carte<?= $traversee['cle'] === 'tunnel' ? ' panneau-scene' : '' ?>" role="dialog" aria-label="<?= e(t(TRAVERSEE_NOMS[$traversee['cle']])) ?>">
+                <label for="traversee-fermer" class="modale-croix" role="button" tabindex="0" aria-label="<?= e(t('modale_fermer')) ?>">✕</label>
+
+                <?php if ($traversee['cle'] === 'tunnel'): ?>
                     <?php require __DIR__ . '/scene-tunnel.php'; ?>
-                </section>
-            <?php endif; ?>
+                <?php endif; ?>
 
-            <?php if ($traversee['cle'] === 'controle'): ?>
-                <section class="panneau tile-frontiere uk">
-                    <div class="tile-bandeau uk" aria-hidden="true"></div>
-                    <span class="tile-hublot" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg></span>
-                    <h2><?= e(t('tile_uk_titre')) ?></h2>
-                    <p class="tile-sous"><?= e(t('tile_uk_sous')) ?></p>
-                    <p class="tile-texte"><?= e(t('tile_uk_texte')) ?></p>
-                    <p class="tile-action"><a class="btn" href="<?= e($pageCourante) ?>&amp;lang=en"><?= e(t('tile_uk_cta')) ?></a></p>
-                    <span class="tile-tampon" aria-hidden="true"><?= e(t('tile_uk_stamp')) ?></span>
-                </section>
-            <?php endif; ?>
+                <?php if ($traversee['cle'] === 'controle'): ?>
+                    <div class="tile-frontiere uk">
+                        <div class="tile-bandeau uk" aria-hidden="true"></div>
+                        <span class="tile-hublot" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg></span>
+                        <h2><?= e(t('tile_uk_titre')) ?></h2>
+                        <p class="tile-sous"><?= e(t('tile_uk_sous')) ?></p>
+                        <p class="tile-texte"><?= e(t('tile_uk_texte')) ?></p>
+                        <p class="tile-action"><a class="btn" href="<?= e($pageCourante) ?>&amp;lang=en"><?= e(t('tile_uk_cta')) ?></a></p>
+                        <span class="tile-tampon" aria-hidden="true"><?= e(t('tile_uk_stamp')) ?></span>
+                    </div>
+                <?php endif; ?>
 
-            <?php if ($traversee['cle'] === 'retour'): ?>
-                <section class="panneau tile-frontiere fr">
-                    <div class="tile-bandeau fr" aria-hidden="true"></div>
-                    <span class="tile-hublot" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg></span>
-                    <h2><?= e(t('tile_fr_titre')) ?></h2>
-                    <p class="tile-sous"><?= e(t('tile_fr_sous')) ?></p>
-                    <p class="tile-texte"><?= e(t('tile_fr_texte')) ?></p>
-                    <p class="tile-action"><a class="btn" href="<?= e($pageCourante) ?>&amp;lang=fr"><?= e(t('tile_fr_cta')) ?></a></p>
-                    <span class="tile-tampon" aria-hidden="true"><?= e(t('tile_fr_stamp')) ?></span>
-                </section>
-            <?php endif; ?>
+                <?php if ($traversee['cle'] === 'retour'): ?>
+                    <div class="tile-frontiere fr">
+                        <div class="tile-bandeau fr" aria-hidden="true"></div>
+                        <span class="tile-hublot" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg></span>
+                        <h2><?= e(t('tile_fr_titre')) ?></h2>
+                        <p class="tile-sous"><?= e(t('tile_fr_sous')) ?></p>
+                        <p class="tile-texte"><?= e(t('tile_fr_texte')) ?></p>
+                        <p class="tile-action"><a class="btn" href="<?= e($pageCourante) ?>&amp;lang=fr"><?= e(t('tile_fr_cta')) ?></a></p>
+                        <span class="tile-tampon" aria-hidden="true"><?= e(t('tile_fr_stamp')) ?></span>
+                    </div>
+                <?php endif; ?>
 
-            <?php if ($traversee['cle'] === 'pause'): ?>
-                <section class="panneau jeu-defi" aria-label="<?= e(t('jeu_titre')) ?>">
-                    <h2>🎲 <?= e(t('jeu_titre')) ?></h2>
-                    <p class="jeu-sous"><?= e(t('jeu_sous')) ?></p>
-                    <?php if (jeu_termine($jeu)): ?>
-                        <div class="jeu-fin">
-                            <p class="jeu-score">🏆 <?= e(t('jeu_score')) ?> : <?= (int) $jeu['score'] ?>/<?= count(JEU_QUESTIONS) ?></p>
-                            <p class="jeu-crew"><?= e($jeu['score'] === count(JEU_QUESTIONS) ? t('jeu_crew') : t('jeu_termine')) ?></p>
-                            <p><a class="btn" href="<?= e($pageCourante) ?>&amp;jeu=reset"><?= e(t('jeu_rejouer')) ?></a></p>
-                        </div>
-                    <?php else: ?>
-                        <?php
-                        $qJeu = JEU_QUESTIONS[$jeu['index']];
-                        $cleQ = $lang === 'en' ? 'q_en' : 'q_fr';
-                        $cleR = $lang === 'en' ? 'r_en' : 'r_fr';
-                        ?>
-                        <?php if ($jeu['dernier'] !== null): ?>
-                            <p class="jeu-feedback <?= $jeu['dernier']['bonne'] ? 'ok' : 'ko' ?>" role="status">
-                                <?= e(t($jeu['dernier']['bonne'] ? 'jeu_bravo' : 'jeu_presque')) ?>
-                            </p>
+                <?php if ($traversee['cle'] === 'pause'): ?>
+                    <div class="jeu-defi">
+                        <h2>🎲 <?= e(t('jeu_titre')) ?></h2>
+                        <p class="jeu-sous"><?= e(t('jeu_sous')) ?></p>
+                        <?php if (jeu_termine($jeu)): ?>
+                            <div class="jeu-fin">
+                                <p class="jeu-score">🏆 <?= e(t('jeu_score')) ?> : <?= (int) $jeu['score'] ?>/<?= count(JEU_QUESTIONS) ?></p>
+                                <p class="jeu-crew"><?= e($jeu['score'] === count(JEU_QUESTIONS) ? t('jeu_crew') : t('jeu_termine')) ?></p>
+                                <p><a class="btn" href="<?= e($pageCourante) ?>&amp;jeu=reset"><?= e(t('jeu_rejouer')) ?></a></p>
+                            </div>
+                        <?php else: ?>
+                            <?php
+                            $qJeu = JEU_QUESTIONS[$jeu['index']];
+                            $cleQ = $lang === 'en' ? 'q_en' : 'q_fr';
+                            $cleR = $lang === 'en' ? 'r_en' : 'r_fr';
+                            ?>
+                            <?php if ($jeu['dernier'] !== null): ?>
+                                <p class="jeu-feedback <?= $jeu['dernier']['bonne'] ? 'ok' : 'ko' ?>" role="status">
+                                    <?= e(t($jeu['dernier']['bonne'] ? 'jeu_bravo' : 'jeu_presque')) ?>
+                                </p>
+                            <?php endif; ?>
+                            <p class="jeu-num"><?= e(t('jeu_question')) ?> <?= (int) ($jeu['index'] + 1) ?>/<?= count(JEU_QUESTIONS) ?></p>
+                            <h3 class="jeu-q"><?= e($qJeu[$cleQ]) ?></h3>
+                            <div class="jeu-reponses">
+                                <?php foreach ($qJeu[$cleR] as $i => $rep): ?>
+                                    <a class="jeu-rep" href="<?= e($pageCourante) ?>&amp;jeu_rep=<?= $i ?>"><?= e($rep) ?></a>
+                                <?php endforeach; ?>
+                            </div>
                         <?php endif; ?>
-                        <p class="jeu-num"><?= e(t('jeu_question')) ?> <?= (int) ($jeu['index'] + 1) ?>/<?= count(JEU_QUESTIONS) ?></p>
-                        <h3 class="jeu-q"><?= e($qJeu[$cleQ]) ?></h3>
-                        <div class="jeu-reponses">
-                            <?php foreach ($qJeu[$cleR] as $i => $rep): ?>
-                                <a class="jeu-rep" href="<?= e($pageCourante) ?>&amp;jeu_rep=<?= $i ?>"><?= e($rep) ?></a>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </section>
-            <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
     <?php endif; ?>
 
