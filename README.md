@@ -274,6 +274,15 @@ Le site est en ligne : **https://nuit-info.gwenole.ch/**. Les réglages (langue,
 - **Getlink Eurotunnel** : [démarrer la traversée sous la Manche](https://nuit-info.gwenole.ch/?page=accueil&traversee=start). Les étapes s'enchaînent : remous (l'écran tremble), tunnel (mode sombre), contrôle britannique (tout passe en anglais), retour côté français, puis pause en famille avec le [quiz](https://nuit-info.gwenole.ch/?page=quiz).
 - **Re-bienvenue au PHP** : tout ce qui précède fonctionne **sans JavaScript**. Vous pouvez le désactiver dans votre navigateur : rien ne change.
 
+### Accessibilité
+- [Contraste élevé](https://nuit-info.gwenole.ch/?page=accueil&contraste=fort) et [texte agrandi](https://nuit-info.gwenole.ch/?page=accueil&texte=grand).
+- **Au clavier** : appuyez sur Tab dès l'arrivée pour voir le lien « Aller au contenu », puis naviguez partout avec Tab et Entrée.
+- **Sur téléphone** : le menu ☰, et le Casse-mémoire qui tient sur un seul écran.
+
+### Qualité et mesures
+- **Toyota** : [le classement en direct](https://haingue.github.io/nuitdelinfo2026/) (équipe « PROS ») et les vérifications de chaque pull request dans l'onglet *Actions* du dépôt.
+- **Red Bull** : les mesures de mémoire sont dans la section « Prends tes ailes ! » ci-dessus.
+
 ## Mise en route
 
 Aucune installation locale : on édite, on commit, on push sur `main` → le workflow CI/CD valide le code (lint PHP, secrets) puis le déploie par FTP sur l'hébergement Infomaniak (voir `DEPLOY.md`).
