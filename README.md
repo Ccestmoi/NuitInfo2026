@@ -316,7 +316,7 @@ Le site est en ligne : **https://nuit-info.gwenole.ch/**. Les réglages (langue,
 
 ### Les défis en action
 - **Capgemini** : [le Casse-mémoire 2046](https://nuit-info.gwenole.ch/?page=casse). Placez la raquette, lancez la balle, puis anticipez les rebonds : tout le trajet est calculé en PHP et animé en CSS. En mode enfant, un marqueur montre où la balle va tomber.
-- **Getlink Eurotunnel** : [démarrer la traversée sous la Manche](https://nuit-info.gwenole.ch/?page=accueil&traversee=start). Les étapes s'enchaînent : remous (l'écran tremble), tunnel (mode sombre), contrôle britannique (tout passe en anglais), retour côté français, puis pause en famille avec le [quiz](https://nuit-info.gwenole.ch/?page=quiz).
+- **Getlink Eurotunnel** : [démarrer la traversée sous la Manche](https://nuit-info.gwenole.ch/?page=accueil&traversee=start). Les étapes s'enchaînent : remous (l'écran tremble), tunnel (mode sombre), contrôle britannique (tout passe en anglais), retour côté français, puis pause en famille avec le [quiz](https://nuit-info.gwenole.ch/?page=quiz). Pour aller directement à une étape : [tunnel](https://nuit-info.gwenole.ch/?page=accueil&traversee=tunnel), [contrôle britannique](https://nuit-info.gwenole.ch/?page=accueil&traversee=controle), [pause en famille](https://nuit-info.gwenole.ch/?page=accueil&traversee=pause). Le [mode « signal tunnel »](https://nuit-info.gwenole.ch/?page=accueil&degrade=faible) simule une connexion faible. Pour finir, [terminer la traversée](https://nuit-info.gwenole.ch/?page=accueil&traversee=reset).
 - **Re-bienvenue au PHP** : tout ce qui précède fonctionne **sans JavaScript**. Vous pouvez le désactiver dans votre navigateur : rien ne change.
 
 ### Accessibilité
