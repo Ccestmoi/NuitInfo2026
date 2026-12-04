@@ -1342,3 +1342,107 @@ html:has(.casse-tableau) { scroll-behavior: auto; }
     .casse-balle, .casse-brique.brisee, .casse-apres, .casse-chute { animation: none !important; }
     .casse-brique.brisee { display: none; }
 }
+
+/* --- Casse-mémoire : finitions visuelles (toutes tailles d'écran) --- */
+/* Repères du terrain : une ligne par colonne (aide à anticiper les rebonds)
+   et la ligne pointillée où la balle s'arrête en redescendant */
+.casse-terrain {
+    background:
+        linear-gradient(to right, var(--fond-2) 1px, transparent 1px) 0 0 / calc(100% / 9) 100%,
+        var(--carte);
+}
+.casse-terrain::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% / 13 * 7.5);      /* CASSE_LIGNE_DECISION, centre de la case */
+    border-top: 2px dashed var(--bord);
+}
+/* Briques en léger relief */
+.casse-brique {
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.22), inset 0 3px 0 rgba(255, 255, 255, 0.2);
+    font-size: clamp(0.8rem, 3.5vw, 1.6rem);
+}
+.casse-brique.speciale { box-shadow: inset 0 0 0 3px var(--accent-texte), 0 0 12px var(--bon); }
+/* Balle et raquette ombrées */
+.casse-balle {
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6) 0 12%, var(--terracotta) 45%);
+    box-shadow: 0 0 0 3px var(--carte), 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+.casse-raquette {
+    background: linear-gradient(var(--secondaire), var(--texte));
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+/* Tableau de bord en petites cartes */
+.casse-tableau > span {
+    padding: 0.35rem 0.8rem;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 2px 12px 2px 12px;
+}
+.casse-messages li {
+    padding: 0.4rem 0.8rem;
+    margin-bottom: 0.35rem;
+    background: var(--carte);
+    border-left: 4px solid var(--ocre);
+    border-radius: 0 8px 8px 0;
+}
+
+/* --- Ordinateur : le terrain à gauche, le tableau de bord à droite ---
+   Grille CSS sur les enfants de .casse : le template ne change pas.
+   Le terrain est dimensionné pour tenir sous l'en-tête collant. */
+@media (min-width: 900px) {
+    .casse {
+        --casse-entete: 186px;           /* hauteur mesurée de l'en-tête collant */
+        display: grid;
+        grid-template-columns: auto minmax(16rem, 26rem);
+        grid-template-areas:
+            "titre    titre"
+            "intro    intro"
+            "jeu      tableau"
+            "jeu      statut"
+            "jeu      actions"
+            "jeu      messages"
+            "jeu      regles";
+        grid-template-rows: repeat(6, auto) 1fr;
+        column-gap: 2.5rem;
+        justify-content: center;
+        align-items: start;
+    }
+    .casse > h1 { grid-area: titre; }
+    .casse > .tagline { grid-area: intro; }
+    .casse-tableau {
+        grid-area: tableau;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin: 0 0 1rem;
+        /* ancre #jeu : le haut du jeu juste sous l'en-tête collant */
+        scroll-margin-top: calc(var(--casse-entete) + 1rem);
+    }
+    .casse-jeu {
+        grid-area: jeu;
+        /* largeur telle que terrain (9 × 13) + colonnes tiennent dans la fenêtre */
+        width: min(30rem, calc((100svh - var(--casse-entete) - 5.5rem) * 9 / 13));
+        min-width: 16rem;
+        margin: 0;
+    }
+    .casse-statut {
+        grid-area: statut;
+        margin: 0 0 1rem;
+        padding: 0.8rem 1rem;
+        text-align: left;
+        background: var(--accent-fond);
+        border-left: 4px solid var(--accent);
+        border-radius: 0 8px 8px 0;
+    }
+    .casse-actions { grid-area: actions; justify-content: stretch; gap: 0.6rem; }
+    .casse-actions .btn { flex: 1 1 45%; padding: 0.7rem 0.6rem; font-size: 0.82rem; letter-spacing: 0.04em; white-space: nowrap; }
+    .casse-actions .btn-secondaire { flex-basis: 100%; }
+    .casse-messages { grid-area: messages; margin: 1rem 0 0; max-width: none; }
+    .casse-regles { grid-area: regles; margin: 1rem 0 0; max-width: none; }
+}
+@media (min-width: 1200px) {
+    .casse { --casse-entete: 127px; }
+}
