@@ -240,14 +240,23 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow CI/CD envoie la racine telle quelle par FTP à chaque push sur `main` (voir `DEPLOY.md`).
 
 ```
-├── index.php                # front controller (point d'entrée unique)
-├── .htaccess                # blocage de src/, réécriture, gzip, en-têtes, memory_limit 32M
-├── assets/css/style.css     # thèmes clair/sombre, animation « remous » (100 % local)
+├── index.php                # front controller : routage, préférences, redirection du Casse-mémoire
+├── .htaccess                # blocage de src/ et templates/, réécriture, gzip, type MIME audio
+├── .user.ini                # memory_limit = 32M (défi Red Bull)
+├── assets/
+│   ├── css/style.css        # design, thèmes clair/sombre/contraste, téléphone (100 % local)
+│   └── audio/               # 44 audioguides .m4a (salle × FR/EN × enfant/adulte)
 ├── src/
-│   ├── bootstrap.php        # config, session, helpers (e(), t(), render())
-│   ├── i18n.php             # chaînes FR/EN (défi Eurotunnel)
-│   └── data.php             # salles et artefacts du musée
-├── templates/               # vues PHP (layout, accueil, musee, 404)
+│   ├── bootstrap.php        # config, session, helpers (e(), t(), champ(), preference(), render())
+│   ├── i18n.php             # chaînes de l'interface FR/EN
+│   ├── data.php             # 11 salles et 21 artefacts (textes enfant/adulte, FR/EN)
+│   ├── navigation.php       # liens du menu et des réglages, CSS versionné
+│   ├── audioguide.php       # texte lu et fichier audio de chaque salle
+│   ├── casse.php            # Casse-mémoire 2046 (défi Capgemini)
+│   ├── traversee.php        # traversée sous la Manche (défi Eurotunnel)
+│   ├── quiz.php             # quiz bilingue de la traversée
+│   └── couverture.php       # garde-fou CI (jamais chargé par le site)
+├── templates/               # vues : layout, accueil, musee, salle, casse, quiz, 404
 ├── config.example.php       # modèle de configuration (config.local.php ignoré par git)
 ├── .github/workflows/
 │   └── ci-cd.yml            # validate (lint PHP + contrôles) puis deploy FTP Infomaniak
