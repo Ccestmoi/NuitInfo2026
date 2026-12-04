@@ -2175,3 +2175,12 @@ body.degrade .traversee-bar::after { animation: none; }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
     .tile-tampon { opacity: 0.22; }
 }
+
+/* --- 24.12 Téléphone : barre de traversée compacte (elle faisait ~260 px) --- */
+@media (max-width: 640px) {
+    .traversee-bar { padding: 0.45rem 1rem 0.6rem; }
+    .traversee-bar-ligne { gap: 0.4rem; }
+    .traversee-bar-titre { font-size: 0.8rem; }
+    .traversee-bar-actions { gap: 0.35rem; }
+    .traversee-bar-actions .tool { min-height: 34px; padding: 0.25rem 0.45rem; font-size: 0.72rem; }
+}
