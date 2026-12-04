@@ -41,6 +41,22 @@ final class DonneesTest extends TestCase
         }
     }
 
+    /** Chaque artefact est complet (adulte, enfant, détails, FR/EN) et daté entre 2006 et 2046. */
+    public function testChaqueArtefactEstCompletEtDansLaPeriode(): void
+    {
+        $champs = ['icone', 'titre_fr', 'titre_en', 'desc_fr', 'desc_en', 'enfant_fr', 'enfant_en', 'detail_fr', 'detail_en'];
+        foreach (salles() as $salle) {
+            foreach ($salle['artefacts'] as $artefact) {
+                $nom = "{$salle['annee']} / " . ($artefact['titre_fr'] ?? '?');
+                foreach ($champs as $cle) {
+                    $this->assertNotSame('', trim((string) ($artefact[$cle] ?? '')), "$nom : $cle manquant");
+                }
+                $this->assertGreaterThanOrEqual(2006, $artefact['annee'], $nom);
+                $this->assertLessThanOrEqual(2046, $artefact['annee'], $nom);
+            }
+        }
+    }
+
     public function testSalleRetourneLaBonneSalle(): void
     {
         $salle = salle(2007);
