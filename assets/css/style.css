@@ -2163,3 +2163,15 @@ body.degrade .traversee-bar::after { animation: none; }
 @media (max-width: 640px) {
     .tile-frontiere h2, .tile-sous, .tile-texte, .tile-action { position: relative; z-index: 1; }
 }
+/* … et le tampon devient un filigrane discret (même avec mouvement réduit) */
+@keyframes tamponFiligrane {
+    0%   { opacity: 0;    transform: translate(-50%, -50%) scale(2.1) rotate(-18deg); }
+    60%  { opacity: 0.6; }
+    100% { opacity: 0.22; transform: translate(-50%, -50%) scale(1) rotate(-6deg); }
+}
+@media (max-width: 640px) {
+    .tile-tampon { animation-name: tamponFiligrane; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+    .tile-tampon { opacity: 0.22; }
+}
