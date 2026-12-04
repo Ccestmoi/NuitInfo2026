@@ -2208,3 +2208,14 @@ body.degrade .traversee-bar::after { animation: none; }
 }
 .artefact::after { inset: -1px; z-index: -2; border-radius: inherit; }
 body.contraste .artefact::before { inset: -2px; border-width: 2px; }
+
+/* --- 26. Musée : toute la carte d'une salle est cliquable ---
+   Le lien du titre s'étend à toute la carte (cible plus grande sur
+   téléphone et pour les enfants), sans dupliquer le lien. */
+.musee .artefact h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
