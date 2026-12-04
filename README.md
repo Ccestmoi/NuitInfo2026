@@ -2,6 +2,8 @@
 
 Projet de la **Nuit de l'Info 2026** (20ème édition) : un musée en ligne qui retrace les grandes réussites de l'humanité de 2006 à 2046, salle par salle, artefact par artefact.
 
+- **Site en ligne : https://nuit-info.gwenole.ch/**
+- **Dépôt GitHub : https://github.com/Ccestmoi/NuitInfo2026**
 - Sujet officiel : `SujetNuitInfo2026.pdf`
 - Liste des 33 défis et sélection retenue : `DEFIS.md`
 - Ce README contient les **spécifications détaillées des 5 défis choisis** : c'est le document de guidage pour l'équipe et pour l'IA pendant la nuit.
