@@ -52,3 +52,12 @@ Script des présentations au jury, et liste de contrôle avant de passer. Site e
 - [ ] Le son de l'ordinateur est allumé (pour l'audioguide).
 - [ ] Un téléphone chargé, avec le site ouvert.
 - [ ] Le dernier commit sur `main` est vert (onglet *Actions*).
+
+## Questions probables du jury, et nos réponses
+
+- **« Pourquoi un casse-briques au tour par tour ? »** Parce que nous avons aussi relevé le défi PHP : sans JavaScript, la balle ne peut pas bouger en continu. Plutôt que de tricher avec un rafraîchissement automatique (des centaines de requêtes par partie), nous avons fait un jeu d'anticipation : une requête par coup.
+- **« Comment la balle est-elle animée sans JavaScript ? »** PHP calcule tout le trajet et génère une animation CSS `@keyframes` à partir des cases parcourues ; chaque brique se brise avec un délai calculé pour tomber au bon moment.
+- **« Et si la partie tourne en rond ? »** Nos tests automatiques ont trouvé ce cas : une balle en diagonale peut boucler sans toucher les dernières briques. Après 2 tours sans casse, les souvenirs restants « attirent » la balle (PHP teste les 4 rebonds possibles et garde celui qui casse une brique).
+- **« Comment le site marche-t-il hors connexion ? »** Tout est auto-hébergé, sans ressource externe, et les pages sont très légères. Le mode « signal tunnel » retire en plus les éléments lourds. Il n'y a pas de Service Worker, car ce serait du JavaScript.
+- **« Comment avez-vous testé ? »** Plus de 120 tests PHPUnit, dont un qui exécute le vrai `index.php` et un qui affiche chaque page dans le vrai layout. La CI les lance sur chaque pull request, avec SonarCloud et un garde-fou sur le rapport de couverture.
+- **« Qu'est-ce qui rend le site accessible ? »** Les modes enfant et adulte, l'audioguide (le texte affiché sert de transcription), le contraste élevé, le texte agrandi, le mouvement réduit, et la navigation au clavier avec un lien d'évitement.
