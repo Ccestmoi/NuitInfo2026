@@ -223,6 +223,12 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 - **Mode sombre**, et **mouvement réduit** : si le système le demande (`prefers-reduced-motion`), les animations décoratives et celles du jeu sont coupées.
 - **Sur téléphone**, un menu hamburger permet de garder un en-tête sur une seule ligne. Le jeu tient sur un seul écran.
 
+### Clavier, lecteurs d'écran et langues
+- Le premier appui sur Tab fait apparaître un **lien « Aller au contenu »**. Ensuite, le **focus clavier reste toujours bien visible**, et tout se fait avec des liens et des boutons natifs, sans élément cliquable « maison ».
+- **Pour les lecteurs d'écran** : la page courante est marquée avec `aria-current="page"`, les menus et les groupes ont des libellés ARIA traduits, et le score du jeu comme la bannière de traversée sont annoncés avec `role="status"`. Les icônes décoratives sont masquées aux lecteurs d'écran.
+- **Le site existe en français et en anglais.** L'attribut `lang` de la page suit la langue choisie, et le lien « English » / « Français » porte sa propre langue, pour être prononcé correctement.
+- **Le contenu parle aussi d'accessibilité** : la salle 2027, « Le traducteur universel », présente la traduction de la langue des signes.
+
 ## Stack technique
 
 - **PHP 8 uniquement** (zéro JS, zéro framework) : front controller, `strict_types`, PDO préparées, sessions, i18n FR/EN par tableaux PHP.
