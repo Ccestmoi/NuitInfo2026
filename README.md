@@ -146,9 +146,14 @@ Le code est dans `src/casse.php` pour la logique et `templates/casse.php` pour l
 - [x] **Branche `main` protégée** : tout passe par une pull request, fusionnable seulement quand ses vérifications sont vertes.
 - [x] **Token SonarCloud** propre à l'équipe, dans le secret `SONAR_TOKEN`.
 - [x] **Aucune exclusion de fichiers ajoutée** dans SonarCloud. La seule ligne, `sonar.coverage.exclusions=tests/**`, reprend exactement l'exclusion que la Quality Factory impose elle-même.
-- [x] **Bien plus de 20 commits** : 83 commits sur `main` depuis midi, via 19 pull requests (au 4 décembre, 1 h 30).
+- [x] **Bien plus de 20 commits** : 138 commits sur `main` depuis midi, via 30 pull requests (au 4 décembre, 5 h).
 
 **Résultat** au classement du 4 décembre à 0 h 56 : **1ʳᵉ place, 93,92 points**. Le détail : qualité 60/60 (Quality Gate vert, maintenabilité A, sécurité A, couverture 79,6 %, dépendances sans vulnérabilité), pente 20/20, résilience 5/10, Heijunka 8,92/10. Il n'y a **aucune dette technique** : 0 code smell.
+
+**Ce que nous avons appris sur le barème pendant la nuit**
+- **Le malus « régression » (−5)** compare les deux derniers calculs du classement. Une heure qui commence avec un seul commit fait baisser l'Heijunka, et suffit à le déclencher. Depuis 3 h, chaque heure s'ouvre donc par un lot de vrais commits.
+- **La résilience baisse quand l'équipe travaille.** Le calcul ne lit que les 100 dernières exécutions de GitHub Actions, tous workflows confondus. Notre propre CI (validation, déploiement, pull requests) pousse nos anciens runs Toyota hors de cette fenêtre, et leurs redressements ne sont plus comptés : la résilience est passée de 5 à 2,5 sans aucun nouveau run rouge. Nous l'avons signalé aux organisateurs ([issue #139](https://github.com/Haingue/nuitdelinfo2026/issues/139)), sans rien supprimer ni modifier pour influencer le score.
+- Score au classement de 4 h 19 : 91,86 points (13ᵉ sur 57), avec une couverture de 96,1 %.
 
 #### Notre usine logicielle
 
@@ -202,6 +207,17 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 - **Navigateur** : mémoire résidente du processus de l'onglet dans Chrome *headless* (macOS, fenêtre 390 × 844). Un onglet vide consomme déjà 92 Mo ; **le site n'ajoute donc qu'environ 16 à 24 Mo**. Ce chiffre surestime un peu la réalité, car la mémoire résidente inclut des bibliothèques partagées avec les autres processus.
 - **Feuille de style** : 39,7 Ko, soit **9,6 Ko transférés** une fois compressée. Elle est téléchargée une seule fois puis gardée en cache.
 - **Casse-mémoire** : 30 tours de jeu simulés gardent un pic de **0,67 Mo**. La partie stockée en session pèse **0,9 Ko**.
+
+#### Nouvelles mesures (4 décembre, 4 h 15), après l'arrivée de la traversée et du Casse-mémoire
+
+| Page | Mémoire PHP (pic) | HTML transféré (gzip) | Onglet Chrome |
+| :--- | ---: | ---: | ---: |
+| Accueil, musée, salle, quiz | 0,81 Mo | 1,9 à 2,9 Ko | — |
+| Casse-mémoire | 0,85 Mo | 2,6 Ko | 139 Mo |
+| Traversée, étape « tunnel » (cinématique SVG) | 0,81 Mo | 5,1 Ko | 122 Mo |
+| *Onglet vide, pour comparer* | — | — | *93 Mo* |
+
+La page la plus riche (la cinématique du tunnel, entièrement en SVG et CSS) reste sous **5,1 Ko transférés**. La feuille de style a grossi avec la traversée (15,2 Ko compressés), mais elle n'est téléchargée qu'une fois grâce au cache. Le total reste **très loin des 300 Mo**.
 
 #### Ce qui garde le site léger
 
