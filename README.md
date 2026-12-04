@@ -112,23 +112,47 @@ Le code est dans `src/casse.php` pour la logique et `templates/casse.php` pour l
 
 **Énoncé.** Construire son usine logicielle façon Toyota Production System : Quality Gate vert, tests, couverture, commits réguliers, trajectoire d'amélioration continue (Kaizen). La chaîne CI scanne qualité, sécurité, dépendances ; leaderboard mis à jour toutes les 15 minutes.
 
-**Éléments attendus (checklist)**
+**Conditions d'éligibilité : toutes remplies**
 
-- [ ] Un **repository GitHub public**, actif dès l'inscription jusqu'à la clôture du défi.
-- [ ] Le **fichier d'appel du workflow Toyota**, strictement conforme au template fourni (**3 lignes, non modifiable**) → `.github/workflows/`.
-- [ ] Une **branche `main` protégée** : le merge est bloqué si le Quality Gate SonarCloud est rouge.
-- [ ] Un **token SonarCloud** propre à l'équipe, stocké dans le secret GitHub `SONAR_TOKEN` (créé par le propriétaire du repo).
-- [ ] L'**empreinte d'identité** générée à l'inscription, présente dans le fichier d'appel du workflow.
-- [ ] **Minimum 20 commits** sur la nuit (trajectoire Kaizen visible).
-- [ ] Un projet **testé et scanné** : tests avec rapport de couverture (pour du PHP : **PHPUnit + Clover/LCOV**).
+- [x] Repository GitHub **public** (`Ccestmoi/NuitInfo2026`).
+- [x] **Fichier d'appel Toyota** (`.github/workflows/appeler-tps-challenge.yml`) **inchangé depuis l'inscription**, avec l'empreinte d'identité. La Quality Factory le confirme à chaque scan : « Fichier d'appel conforme ✔ ».
+- [x] **Branche `main` protégée** : tout passe par une pull request, fusionnable seulement quand ses vérifications sont vertes.
+- [x] **Token SonarCloud** propre à l'équipe, dans le secret `SONAR_TOKEN`.
+- [x] **Aucune exclusion de fichiers ajoutée** dans SonarCloud. La seule ligne, `sonar.coverage.exclusions=tests/**`, reprend exactement l'exclusion que la Quality Factory impose elle-même.
+- [x] **Bien plus de 20 commits** : 83 commits sur `main` depuis midi, via 19 pull requests (au 4 décembre, 1 h 30).
 
-**Mise en place concrète**
+**Résultat** au classement du 4 décembre à 0 h 56 : **1ʳᵉ place, 93,92 points**. Le détail : qualité 60/60 (Quality Gate vert, maintenabilité A, sécurité A, couverture 79,6 %, dépendances sans vulnérabilité), pente 20/20, résilience 5/10, Heijunka 8,92/10. Il n'y a **aucune dette technique** : 0 code smell.
 
-- Pousser ce dépôt local vers un repo GitHub public.
-- Ajouter `sonar-project.properties` (clé projet, sources `src/`+`index.php`, tests `tests/`, rapport de couverture Clover).
-- CI : PHPUnit (`vendor/bin/phpunit --coverage-clover=coverage.xml`) puis scan SonarCloud via le workflow 3 lignes fourni par Toyota.
-- Branche `main` protégée avec check SonarCloud obligatoire.
-- Convention de commits réguliers et atomiques toute la nuit (≥ 20), petites PR ou commits directs selon la protection choisie.
+#### Notre usine logicielle
+
+Chaque modification suit la même chaîne. Aucune ne va directement sur `main`.
+
+```
+branche → pull request → CI « Validation du code »        → SonarCloud (PR)       → fusion → déploiement
+                          lint PHP, secrets, 102 tests,      Quality Gate :                     + scan de la
+                          couverture, garde-fou              ≥ 80 % de couverture               Quality Factory
+                                                              sur le nouveau code                Toyota
+```
+
+**Jidoka : la ligne s'arrête au premier défaut**
+- `scripts/validate.sh` refuse un fichier PHP invalide ou un secret commité (`.env`, clés, `config.local.php`…).
+- **102 tests PHPUnit**, répartis dans 12 fichiers, tournent sur chaque pull request. `IndexTest` exécute le vrai `index.php` comme une requête HTTP, et `PagesTest` affiche chaque page dans le vrai layout. Un joueur automatique joue des parties complètes de Casse-mémoire.
+- Le Quality Gate SonarCloud est **bloquant** : une PR qui le fait passer au rouge ne peut pas être fusionnée.
+- Notre seul rouge de la nuit (19 h 46 → 20 h 56, « Security Rating on New Code ») a été corrigé à la source : cookie de session `secure`, et actions GitHub épinglées par empreinte SHA.
+
+**Poka-yoke : empêcher le défaut d'entrer**
+- La Quality Factory ne lance pas PHPUnit. Elle lit **le rapport de couverture versionné** `coverage-artifacts/php/coverage.xml`. Si quelqu'un oubliait de le régénérer après une modification de PHP, le nouveau code serait compté comme non testé, et le Quality Gate passerait au rouge.
+- **Notre garde-fou** (`scripts/verifier-couverture.php`, logique dans `src/couverture.php`, testée à 100 %) compare, sur chaque PR, ce rapport versionné avec un rapport frais. S'ils diffèrent, la PR est bloquée, et le rapport à jour est joint au run, prêt à être téléchargé.
+- Le fichier d'appel Toyota est protégé par une règle écrite dans `AGENTS.md`, que lisent les assistants IA de l'équipe.
+
+**Kaizen : progresser à chaque itération**
+- **La couverture est passée de 0 % à 79,6 % pendant la nuit.** Nous avons d'abord fourni le rapport PHP à la Quality Factory. Puis nous avons découvert que `pcov` ne mesurait que `src/` : les templates et `index.php` étaient comptés à 0 % même quand les tests les exécutaient. Nous l'avons corrigé avec `pcov.directory=.`, et nous avons rendu `index.php` testable.
+- **Chaque bug trouvé en production a reçu son test de non-régression.** Par exemple, la page blanche du Casse-mémoire est désormais couverte par un test qui affiche la page avec chaque type d'événement.
+- **Les tests trouvent de vrais bugs avant les visiteurs** : le joueur automatique a révélé une boucle infinie possible dans le Casse-mémoire, corrigée avant la mise en ligne.
+
+**Heijunka : un rythme régulier**
+- Nous faisons de petites pull requests, une par sujet, fusionnées dès qu'elles sont vertes, tout au long de la nuit plutôt qu'en rafale finale.
+- Prévu en fin de nuit : gel du code (documentation uniquement), pour éviter un dernier scan en régression ou un Quality Gate rouge à la livraison.
 
 ### 5. Prends tes ailes ! — Red Bull
 
