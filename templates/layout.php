@@ -12,6 +12,7 @@ $classesBody = implode(' ', array_unique(array_filter([
     $profil === 'enfant' ? 'enfant' : '',
     $contraste === 'fort' ? 'contraste' : '',
     $degrade === 'faible' ? 'degrade' : '',
+    $traverseeActive ? 'en-traversee' : '',
     $traverseeActive && $traversee['cle'] === 'remous' ? 'remous' : '',
     $traverseeActive && $traversee['cle'] === 'tunnel' ? 'dark' : '',
 ])));
