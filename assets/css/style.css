@@ -2219,3 +2219,21 @@ body.contraste .artefact::before { inset: -2px; border-width: 2px; }
     z-index: 1;
     border-radius: inherit;
 }
+/* Repère visuel « → » et focus clavier visible sur toute la carte */
+.musee .artefact h2::after {
+    content: "→";
+    content: "→" / "";
+    position: absolute;
+    top: 0.9rem;
+    right: 1rem;
+    color: var(--accent);
+    font-size: 1.3rem;
+    transition: transform 0.2s ease;
+}
+.musee .artefact:hover h2::after,
+.musee .artefact:focus-within h2::after { transform: translateX(4px); }
+.musee .artefact h2 { padding-right: 1.8rem; }
+.musee .artefact:focus-within::before { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .musee .artefact h2::after { transition: none; }
+}
