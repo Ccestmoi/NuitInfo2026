@@ -217,6 +217,12 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 - **Le texte lu est celui affiché sur la page** : il sert de **transcription** pour les personnes sourdes ou malentendantes.
 - Les fichiers sont générés hors ligne, avec la synthèse vocale de macOS (`scripts/audioguide.php`). Il n'y a aucune API et aucun service externe, et rien n'est téléchargé tant qu'on n'appuie pas sur lecture.
 
+### Voir confortablement
+- **Texte agrandi** : tout le site grandit de 25 %, puisque toutes les tailles sont exprimées en `rem`.
+- **Contraste élevé** : fond noir, texte blanc, liens jaunes toujours soulignés, bordures épaisses. Ce réglage l'emporte sur le thème clair ou sombre, et le Casse-mémoire le suit aussi.
+- **Mode sombre**, et **mouvement réduit** : si le système le demande (`prefers-reduced-motion`), les animations décoratives et celles du jeu sont coupées.
+- **Sur téléphone**, un menu hamburger permet de garder un en-tête sur une seule ligne. Le jeu tient sur un seul écran.
+
 ## Stack technique
 
 - **PHP 8 uniquement** (zéro JS, zéro framework) : front controller, `strict_types`, PDO préparées, sessions, i18n FR/EN par tableaux PHP.
