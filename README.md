@@ -126,6 +126,7 @@ Le code est dans `src/casse.php` pour la logique et `templates/casse.php` pour l
 
 - Contraste **WCAG AA** sur les thèmes clair et sombre (variables CSS dédiées + thème contraste élevé).
 - **Navigation 100 % clavier** et 100 % liens/formulaires : `Tab`, Entrée/Espace sur les liens et `<details>` natifs, `:focus-visible` net, lien d'évitement, aucun piège de focus (aucun JS).
+- **Fermer la fenêtre de la traversée au clavier** : Tab jusqu'à la case « Fermer » (le cadre de focus s'affiche sur la croix ✕), puis Espace. C'est la case à cocher elle-même, nommée pour les lecteurs d'écran, qui ferme la fenêtre : un `<label>` n'est pas activable au clavier sans JavaScript (`tests/AccessibiliteTest.php`).
 - Attributs **`role="status"`** sur l'état de traversée (remous) et le feedback du Défi Famille (« Bravo ! » / « Presque ! »).
 - **`prefers-reduced-motion`** strictement respecté : scène du tunnel affichée en **affiche statique** (état nuit), tampon instantané, plus de tremblement ni d'ondulation.
 - **Interface bilingue FR/EN** immédiate par rechargement serveur (`?lang=fr|en`, tables `src/i18n.php`, langue aussi forcée par la traversée : contrôle britannique → anglais, retour → français).
