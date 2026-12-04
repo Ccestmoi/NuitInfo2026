@@ -203,6 +203,17 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 - **Feuille de style** : 39,7 Ko, soit **9,6 Ko transférés** une fois compressée. Elle est téléchargée une seule fois puis gardée en cache.
 - **Casse-mémoire** : 30 tours de jeu simulés gardent un pic de **0,67 Mo**. La partie stockée en session pèse **0,9 Ko**.
 
+#### Nouvelles mesures (4 décembre, 4 h 15), après l'arrivée de la traversée et du Casse-mémoire
+
+| Page | Mémoire PHP (pic) | HTML transféré (gzip) | Onglet Chrome |
+| :--- | ---: | ---: | ---: |
+| Accueil, musée, salle, quiz | 0,81 Mo | 1,9 à 2,9 Ko | — |
+| Casse-mémoire | 0,85 Mo | 2,6 Ko | 139 Mo |
+| Traversée, étape « tunnel » (cinématique SVG) | 0,81 Mo | 5,1 Ko | 122 Mo |
+| *Onglet vide, pour comparer* | — | — | *93 Mo* |
+
+La page la plus riche (la cinématique du tunnel, entièrement en SVG et CSS) reste sous **5,1 Ko transférés**. La feuille de style a grossi avec la traversée (15,2 Ko compressés), mais elle n'est téléchargée qu'une fois grâce au cache. Le total reste **très loin des 300 Mo**.
+
 #### Ce qui garde le site léger
 
 **Côté serveur (PHP)**
