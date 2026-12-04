@@ -33,6 +33,14 @@ final class AudioguideTest extends TestCase
         }
     }
 
+    /** Défi Red Bull : un audioguide reste léger (AAC mono 32 kb/s ≈ 150 Ko, le plus gros fait 220 Ko). */
+    public function testChaqueAudioguidePeseMoinsDe300Ko(): void
+    {
+        foreach (glob(dirname(__DIR__) . '/assets/audio/*.m4a') as $fichier) {
+            $this->assertLessThan(300 * 1024, filesize($fichier), basename($fichier) . ' est trop lourd');
+        }
+    }
+
     public function testTexteAudioguideAdulteEtEnfant(): void
     {
         $salle = salle(2016);
