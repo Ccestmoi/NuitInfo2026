@@ -2157,3 +2157,52 @@ body.degrade .traversee-bar::after { animation: none; }
 @media (min-width: 1200px) {
     .casse { --casse-entete: 127px; }
 }
+
+/* --- 24.11 Téléphone : le tampon « UK Border approved » passait sur le titre
+   de la carte de contrôle et le rendait illisible : le texte passe devant --- */
+@media (max-width: 640px) {
+    .tile-frontiere h2, .tile-sous, .tile-texte, .tile-action { position: relative; z-index: 1; }
+}
+/* … et le tampon devient un filigrane discret (même avec mouvement réduit) */
+@keyframes tamponFiligrane {
+    0%   { opacity: 0;    transform: translate(-50%, -50%) scale(2.1) rotate(-18deg); }
+    60%  { opacity: 0.6; }
+    100% { opacity: 0.22; transform: translate(-50%, -50%) scale(1) rotate(-6deg); }
+}
+@media (max-width: 640px) {
+    .tile-tampon { animation-name: tamponFiligrane; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+    .tile-tampon { opacity: 0.22; }
+}
+
+/* --- 24.12 Téléphone : barre de traversée compacte (elle faisait ~260 px) --- */
+@media (max-width: 640px) {
+    .traversee-bar { padding: 0.45rem 1rem 0.6rem; }
+    .traversee-bar-ligne { gap: 0.4rem; }
+    .traversee-bar-titre { font-size: 0.8rem; }
+    .traversee-bar-actions { gap: 0.35rem; }
+    .traversee-bar-actions .tool { min-height: 34px; padding: 0.25rem 0.45rem; font-size: 0.72rem; }
+}
+@media (max-width: 640px) {
+    .traversee-events { gap: 0.3rem; margin-top: 0.4rem; }
+    .traversee-pill { min-height: 30px; padding: 0.1rem 0.45rem; font-size: 0.72rem; }
+}
+
+/* --- 25. Cartes du musée : l'ombre décalée passait devant le fond de la carte ---
+   Dès qu'une carte est animée (apparition au défilement dans Chrome, survol),
+   elle forme un contexte d'empilement : l'ombre ::after (z-index: -1) était
+   alors peinte au-dessus de son fond. Le fond est désormais dessiné par
+   ::before, au-dessus de l'ombre, dans une pile isolée : même rendu partout. */
+.artefact { isolation: isolate; background: none; border-color: transparent; }
+.artefact::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: inherit;
+}
+.artefact::after { inset: -1px; z-index: -2; border-radius: inherit; }
+body.contraste .artefact::before { inset: -2px; border-width: 2px; }

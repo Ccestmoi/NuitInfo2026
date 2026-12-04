@@ -247,7 +247,7 @@ Le sujet demande un musée « **ouvert à toutes et tous, accessible au plus gra
 ### Voir confortablement
 - **Texte agrandi** : tout le site grandit de 25 %, puisque toutes les tailles sont exprimées en `rem`.
 - **Contraste élevé** : fond noir, texte blanc, liens jaunes toujours soulignés, bordures épaisses. Ce réglage l'emporte sur le thème clair ou sombre, et le Casse-mémoire le suit aussi.
-- **Mode sombre**, et **mouvement réduit** : si le système le demande (`prefers-reduced-motion`), les animations décoratives et celles du jeu sont coupées.
+- **Mode sombre**, et **mouvement réduit** : si le système le demande (`prefers-reduced-motion`), les animations décoratives et celles du jeu sont coupées. Pendant la traversée, le tremblement de la page et les cinématiques s'arrêtent aussi, et les cartes de la traversée restent lisibles en contraste élevé.
 - **Sur téléphone**, un menu hamburger permet de garder un en-tête sur une seule ligne. Le jeu tient sur un seul écran.
 
 ### Clavier, lecteurs d'écran et langues
