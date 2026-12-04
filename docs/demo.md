@@ -1,0 +1,19 @@
+# Démo — Musée des réussites de l'Humanité 2006–2046
+
+Script des présentations au jury, et liste de contrôle avant de passer. Site en ligne : https://nuit-info.gwenole.ch/
+
+## Capgemini — Casse-mémoire 2046 (5 minutes)
+
+**Ouvrir avant de commencer** : https://nuit-info.gwenole.ch/?page=casse (sur ordinateur, et un téléphone à portée de main).
+
+1. **L'idée (30 s)** : « Le sujet, c'est un musée dont les souvenirs du futur s'effacent. Nous avons donc fait casser… la mémoire : chaque brique est une salle du musée, de 2007 à 2046. »
+2. **La contrainte qui a tout changé (45 s)** : « Nous avons aussi choisi le défi PHP : zéro JavaScript. Une balle ne peut pas bouger en continu sans script. Nous avons transformé le casse-briques en **jeu d'anticipation au tour par tour**. »
+3. **Jouer un tour (1 min 30)** : placer la raquette (cliquer une colonne), lancer à gauche. Montrer :
+   - le trajet **calculé en PHP** puis **animé en CSS** ;
+   - les briques qui se brisent au bon moment et le message « 💥 Souvenir effacé : … » ;
+   - la balle qui s'arrête à mi-hauteur : on choisit sa colonne (3 au maximum), en anticipant les rebonds sur les murs. Les lignes du terrain aident à compter.
+4. **Pour tous les publics (45 s)** : ⚙️ Réglages → Mode enfant : raquette plus large et marqueur du point de chute. Montrer ensuite le téléphone : tout le jeu tient sur un écran.
+5. **Les coulisses (1 min)** : une brique 💎 rend une vie ; l'**« aimant »** anti-boucle (nos tests automatiques ont trouvé une partie qui tournait à l'infini) ; F5 ne rejoue pas le tour ; **26 tests**, dont un joueur automatique qui joue des parties complètes.
+6. **Conclusion (30 s)** : « Un jeu de réflexes devenu un jeu de réflexion, accessible aux enfants, sans une ligne de JavaScript. »
+
+**Si une question porte sur le code** : `src/casse.php` (logique), `templates/casse.php` (affichage), `tests/CasseTest.php`.
