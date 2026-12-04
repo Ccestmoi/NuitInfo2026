@@ -2188,3 +2188,21 @@ body.degrade .traversee-bar::after { animation: none; }
     .traversee-events { gap: 0.3rem; margin-top: 0.4rem; }
     .traversee-pill { min-height: 30px; padding: 0.1rem 0.45rem; font-size: 0.72rem; }
 }
+
+/* --- 25. Cartes du musée : l'ombre décalée passait devant le fond de la carte ---
+   Dès qu'une carte est animée (apparition au défilement dans Chrome, survol),
+   elle forme un contexte d'empilement : l'ombre ::after (z-index: -1) était
+   alors peinte au-dessus de son fond. Le fond est désormais dessiné par
+   ::before, au-dessus de l'ombre, dans une pile isolée : même rendu partout. */
+.artefact { isolation: isolate; background: none; border-color: transparent; }
+.artefact::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: inherit;
+}
+.artefact::after { inset: -1px; z-index: -2; border-radius: inherit; }
+body.contraste .artefact::before { inset: -2px; border-width: 2px; }
