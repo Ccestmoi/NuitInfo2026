@@ -280,10 +280,11 @@ La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow 
 │   ├── navigation.php       # liens du menu et des réglages, CSS versionné
 │   ├── audioguide.php       # texte lu et fichier audio de chaque salle
 │   ├── casse.php            # Casse-mémoire 2046 (défi Capgemini)
-│   ├── traversee.php        # traversée sous la Manche (défi Eurotunnel)
+│   ├── traversee.php        # traversée sous la Manche : 5 étapes, mode dégradé (défi Eurotunnel)
+│   ├── jeu.php              # Défi Famille sous la Manche : 3 questions, 100 % session
 │   ├── quiz.php             # quiz bilingue de la traversée
 │   └── couverture.php       # garde-fou CI (jamais chargé par le site)
-├── templates/               # vues : layout, accueil, musee, salle, casse, quiz, 404
+├── templates/               # vues : layout, accueil, musee, salle, casse, quiz, scene-tunnel, 404
 ├── config.example.php       # modèle de configuration (config.local.php ignoré par git)
 ├── .github/workflows/
 │   ├── ci-cd.yml            # notre CI : validation + tests + garde-fou, SonarCloud (PR), déploiement FTP
