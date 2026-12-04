@@ -32,6 +32,8 @@ final class RenduTest extends TestCase
             'salles' => salles(),
             'salle' => null,
             'traversee' => traversee_etat(),
+            'degrade' => 'normal',
+            'jeu' => jeu_etat(),
             'quizEtat' => quiz_etat(),
             'quizQuestions' => quiz_questions(),
             'quizResultat' => null,
@@ -64,22 +66,31 @@ final class RenduTest extends TestCase
 
     public function testAccueilAvecTraverseeActive(): void
     {
+        // remous = overlay de vagues ; tunnel/pause = modale centrée
         foreach (['remous' => 0, 'tunnel' => TRAVERSEE_PALIER + 5, 'pause' => 4 * TRAVERSEE_PALIER + 5] as $cle => $offset) {
             $_SESSION['traversee'] = ['debut' => time() - $offset];
             $html = $this->rendre('accueil');
-            $this->assertStringContainsString('traversee-banniere', $html, "étape $cle");
+            $this->assertStringContainsString('traversee-bar', $html, "étape $cle");
             $this->assertStringContainsString('traversee=stop', $html, "étape $cle");
+            if ($cle === 'remous') {
+                $this->assertStringContainsString('vagues-fond', $html, "étape $cle");
+            } else {
+                $this->assertStringContainsString('traversee-modale', $html, "étape $cle");
+                $this->assertStringContainsString('id="traversee-fermer"', $html, "étape $cle");
+            }
         }
-        // Étape pause : le bandeau propose aussi le quiz hors connexion
+        // Étape pause : la modale embarque le Défi Famille
         $_SESSION['traversee'] = ['debut' => time() - (4 * TRAVERSEE_PALIER + 5)];
-        $this->assertStringContainsString('?page=quiz', $this->rendre('accueil'));
+        $this->assertStringContainsString('jeu-defi', $this->rendre('accueil'));
     }
 
     public function testAccueilAvecTraverseeTerminee(): void
     {
         $_SESSION['traversee'] = ['debut' => time() - TRAVERSEE_DUREE];
         $html = $this->rendre('accueil');
-        $this->assertStringContainsString('traversee-banniere fin', $html);
+        $this->assertStringContainsString('traversee-bar', $html);
+        $this->assertStringContainsString('etat fin', $html, 'Pastille « traversée terminée »');
+        $this->assertStringNotContainsString('traversee-modale', $html, 'Plus de modale une fois terminée');
     }
 
     public function testMuseeAdulteEtEnfant(): void

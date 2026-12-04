@@ -32,10 +32,12 @@ final class PagesTest extends TestCase
                 'salles' => salles(),
                 'salle' => $salle,
                 'traversee' => null,
+                'degrade' => 'normal',
+                'jeu' => jeu_etat(),
                 'quizEtat' => quiz_etat(),
                 'quizQuestions' => quiz_questions(),
                 'quizResultat' => null,
-                'casse' => $page === 'casse' ? casse_nouvelle_partie(3) : null,
+                'casse' => $page === 'casse' ? casse_partie_session(null, 3) : null,
                 'annee' => 2026,
             ]);
         } finally {
@@ -79,12 +81,18 @@ final class PagesTest extends TestCase
 
     public function testTraverseeEnCoursRetireLeBoutonDemarrerDesDeuxMenus(): void
     {
-        $this->assertSame(2, substr_count($this->entete($this->rendre('accueil')), 'traversee=start'));
+        // « Démarrer » présent 3× quand la traversée est inactive : barre de
+        // traversée, menu hamburger, et carte du défi Eurotunnel sur l'accueil
+        $this->assertSame(3, substr_count($this->rendre('accueil'), 'traversee=start'));
 
         $_SESSION['traversee'] = ['debut' => time() - 5];
         $html = $this->rendre('accueil', ['traversee' => traversee_etat()]);
-        $this->assertSame(0, substr_count($this->entete($html), 'traversee=start'));
-        $this->assertStringContainsString('traversee-banniere', $html);
+        // barre et menu hamburger retirent le bouton ; la carte défi le garde
+        $this->assertSame(1, substr_count($html, 'traversee=start'));
+        // Notre UI : barre de traversée + overlay de vagues pour l'étape remous
+        $this->assertStringContainsString('traversee-bar', $html);
+        $this->assertStringContainsString('vagues-fond', $html, 'étape remous active = overlay de vagues');
+        $this->assertStringNotContainsString('traversee-banniere', $html);
     }
 
     public function testPageEnAnglais(): void

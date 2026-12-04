@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 $defis = [
     ['cle' => 'defi_php', 'desc' => 'defi_php_desc'],
-    ['cle' => 'defi_casse', 'desc' => 'defi_casse_desc'],
+    ['cle' => 'defi_casse', 'desc' => 'defi_casse_desc', 'lien' => '?page=casse'],
     ['cle' => 'defi_eurotunnel', 'desc' => 'defi_eurotunnel_desc', 'lien' => '?page=accueil&amp;traversee=start'],
     ['cle' => 'defi_tps', 'desc' => 'defi_tps_desc'],
     ['cle' => 'defi_redbull', 'desc' => 'defi_redbull_desc'],

@@ -21,16 +21,11 @@ $profil = preference('profil', ['adulte', 'enfant']);
 // Accessibilité : texte agrandi (?texte=grand) et contraste élevé (?contraste=fort)
 $texte = preference('texte', ['normal', 'grand']);
 $contraste = preference('contraste', ['normal', 'fort']);
+// Défi Eurotunnel : mode dégradé « signal tunnel / bas débit » (?degrade=normal|faible)
+$degrade = preference('degrade', ['normal', 'faible']);
 
-// Défi Eurotunnel : ?traversee=start|stop (état 100 % en session)
-if (isset($_GET['traversee'])) {
-    if ($_GET['traversee'] === 'start') {
-        traversee_start();
-    } elseif ($_GET['traversee'] === 'stop') {
-        traversee_stop();
-    }
-}
-$traversee = traversee_etat();
+// Défi Eurotunnel : ?traversee=start|stop|reset|<étape> (état 100 % en session)
+$traversee = traversee_appliquer_get();
 $langForcee = traversee_langue_forcee($traversee);
 if ($langForcee !== null) {
     $lang = $langForcee;
@@ -59,6 +54,10 @@ if ($page === '404') {
     http_response_code(404);
 }
 
+// Défi Eurotunnel — « Défi Famille sous la Manche » : liens GET whitelistés,
+// état 100 % en session. ?jeu_rep=0|1|2 répond ; ?jeu=reset rejoue.
+jeu_appliquer_get();
+
 // Quiz hors connexion (défi Eurotunnel) : POST protégé par CSRF,
 // navigation GET ?quiz=suite (question suivante / résultats) et ?quiz=reset
 $quizResultat = null;
@@ -80,15 +79,14 @@ if ($page === 'quiz') {
     }
 }
 
-// Casse-mémoire 2046 (défi Capgemini) : partie en session, chaque action
-// redirige vers ?page=casse (Post/Redirect/Get : F5 ne rejoue pas le tour)
+// Casse-mémoire 2046 (défi Casse-site) : partie en session, chaque action
+// redirige vers ?page=casse#jeu (Post/Redirect/Get : F5 ne rejoue pas le tour)
 $casse = null;
 if ($page === 'casse') {
     $largeurRaquette = $profil === 'enfant' ? 5 : 3;
     $casse = casse_partie_session($_SESSION['casse'] ?? null, $largeurRaquette);
     if (isset($_GET['action'])) {
         $_SESSION['casse'] = casse_action($casse, $_GET, $largeurRaquette);
-        // #jeu : après chaque coup, la page s'ouvre directement sur le jeu (téléphone)
         header('Location: ?page=casse#jeu', true, 303);
         // return (et non exit) : fin du script identique en production, mais testable
         return;
@@ -108,6 +106,8 @@ render($page, [
     'salles' => salles(),
     'salle' => $salle,
     'traversee' => $traversee,
+    'degrade' => $degrade,
+    'jeu' => jeu_etat(),
     'quizEtat' => quiz_etat(),
     'quizQuestions' => quiz_questions(),
     'quizResultat' => $quizResultat,

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** @var string $lang @var string $profil @var array $salles @var array $salle */
+/** @var string $lang @var string $profil @var string $degrade @var array $salles @var array $salle */
 
 // Salles voisines pour la navigation précédente / suivante
 $annees = array_column($salles, 'annee');
@@ -23,7 +23,8 @@ $audio = fichier_audioguide($salle['annee'], $lang, $profil);
     <h1><?= e(champ($salle, 'titre')) ?></h1>
     <p class="tagline"><?= e(champ($salle, $enfant ? 'enfant' : 'desc')) ?></p>
 
-    <?php if (is_file(dirname(__DIR__) . '/' . $audio)): ?>
+    <?php if ($degrade !== 'faible' && is_file(dirname(__DIR__) . '/' . $audio)): ?>
+        <!-- Mode bas débit (« signal tunnel ») : l'audioguide audio est retiré, la transcription suffit -->
         <aside class="audioguide" aria-labelledby="audioguide-titre">
             <h2 id="audioguide-titre"><?= e(t('audioguide')) ?></h2>
             <!-- preload="none" : rien n'est téléchargé avant d'appuyer sur lecture (Red Bull) -->

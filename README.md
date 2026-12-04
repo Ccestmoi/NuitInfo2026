@@ -105,8 +105,35 @@ Le code est dans `src/casse.php` pour la logique et `templates/casse.php` pour l
 
 - Bouton « Démarrer la traversée » sur l'accueil → flag `$_SESSION['traversee']` + heure de départ.
 - Pendant la traversée : bannières explicites (« 🌊 Remous sous la Manche — le musée reste avec vous », etc.), le musée reste entièrement utilisable.
-- **Contrainte 100 % PHP** : pas de Service Worker (ce serait du JS). Le mode dégradé est donc : contenu **100 % auto-hébergé** (aucun CDN, aucune requête externe, assets locaux, polices système) + toutes les pages essentielles rendues côté serveur avec données locales/JSON embarqué + quiz jouable en allers-retours serveur très légers. Documenter ce choix.
+- **Contrainte 100 % PHP** : zéro JavaScript, zéro Service Worker (ce serait du JS). Le mode dégradé est donc : contenu **100 % auto-hébergé** (aucun CDN, aucune requête externe, assets locaux, polices système, cache HTTP `Cache-Control` sur les assets statiques via `.htaccess`) + toutes les pages essentielles rendues côté serveur avec données locales + quiz jouable en allers-retours serveur très légers + **mode « signal tunnel / bas débit »** en PHP (`?degrade=faible`) qui masque les éléments lourds (décor animé, audioguides audio). Voir la section jury ci-dessous.
 - Fin de traversée → retour au mode normal avec message de bienvenue côté français.
+
+## Défi Getlink – Eurotunnel : Mission sous la Manche
+
+*Présentation courte, destinée au jury, des choix d'ergonomie, d'accessibilité et de gestion du mode dégradé. 100 % PHP + HTML + CSS/SVG, zéro JavaScript, zéro Service Worker, zéro dépendance externe (conforme à AGENTS.md).*
+
+### Ergonomie & expérience familiale
+
+- **Navigation « app-like »** : `@view-transition { navigation: auto; }` en tête de `style.css` — les clics (pastilles, réponses du jeu, CTA) font un **cross-fade natif** entre les pages, zéro JS.
+- **Barre de traversée unique et unifiée** (`.traversee-bar`, dans le flux sous l'en-tête — jamais de recouvrement du contenu ni du pied de page) : état courant de la traversée, mode automatique « ~35 min » piloté en session PHP, **déclencheurs manuels des 5 événements** (`?traversee=remous|tunnel|controle|retour|pause`) pour la démonstration jury, réinitialisation, et bascule **« Mode signal tunnel (bas débit) »**.
+- **Modale théâtrale centrée** pour `tunnel`, `controle`, `retour` et `pause` (fond sombre flouté `backdrop-filter: blur(8px)`, entrée `scale(0.94)→1` en `@keyframes`) avec **fermeture instantanée sans rechargement** grâce à une case à cocher CSS (`#traversee-fermer:checked + .traversee-modale`) reliée à un `<label>` croix ✕ et au fond cliquable — zéro JS.
+- **Cinématiques pures CSS + SVG inline** (déclenchées par `@keyframes` au chargement, zéro JS) : à l'événement `tunnel`, scène moderniste Soleil → Lune (coucher géométrique, croissant, étoiles, fenêtres qui s'allument en ambre) en 16/9 avec le train **LeShuttle plongeant dans le portail du tunnel** et traits de lumière rythmant le trajet sous la Manche, plus « Passer la scène » (fermeture instantanée) / « Continuer → » et `body.dark` ; à `remous`, **overlay de vagues géométriques** fixe en bas du viewport, non bloquant (`pointer-events: none`), qui fond tout seul après ~3,8 s, plus une légère houle de la barre ; à `controle` / `retour`, grande **tuile-poster de contrôle frontalier** (ruban UK/FR, hublot, **tampon passeport qui s'abat en CSS** `scale(2.1)→1`) avec CTA serveur qui bascule la langue FR ↔ EN en session PHP.
+- **« Défi Famille sous la Manche » 100 % serveur** (`src/jeu.php`, état en `$_SESSION`) : à l'événement « pause en famille », la modale affiche **3 questions rapides une par une** (bilingues FR/EN, par ex. « La Manche » → *English Channel*, 35 min, Calais ↔ Folkestone) avec **3 grosses pastilles-réponses tactiles** par lien GET whitelisté (`?jeu_rep=0|1|2`) : feedback « Bravo ! » / « Presque ! » qui poppe en CSS, puis carte finale avec le **score (ex. 🏆 3/3 — Équipage prêt pour la Manche !)** et un bouton « Rejouer » (`?jeu=reset`). L'état de la traversée et du jeu persistent en session : la modale reste ouverte tant que l'événement est actif, sur toutes les pages.
+
+### Accessibilité
+
+- Contraste **WCAG AA** sur les thèmes clair et sombre (variables CSS dédiées + thème contraste élevé).
+- **Navigation 100 % clavier** et 100 % liens/formulaires : `Tab`, Entrée/Espace sur les liens et `<details>` natifs, `:focus-visible` net, lien d'évitement, aucun piège de focus (aucun JS).
+- Attributs **`role="status"`** sur l'état de traversée (remous) et le feedback du Défi Famille (« Bravo ! » / « Presque ! »).
+- **`prefers-reduced-motion`** strictement respecté : scène du tunnel affichée en **affiche statique** (état nuit), tampon instantané, plus de tremblement ni d'ondulation.
+- **Interface bilingue FR/EN** immédiate par rechargement serveur (`?lang=fr|en`, tables `src/i18n.php`, langue aussi forcée par la traversée : contrôle britannique → anglais, retour → français).
+
+### Gestion du mode hors connexion / dégradé
+
+- **Zéro requête externe, 100 % auto-hébergé** : aucun CDN, aucune police externe, SVG inline, assets locaux uniquement. Le site fonctionne **entièrement sans aucune connexion externe** dès le premier chargement (aucun cache navigateur requis), et le quiz de la traversée reste jouable en allers-retours serveur ultra-légers.
+- **Pages ultra-légères** (défi Red Bull) + **`Cache-Control: public, max-age=86400`** posé par `.htaccess` sur les assets statiques (CSS, SVG, images, `.m4a`) pour limiter les re-téléchargements en connexion instable.
+- **Mode « signal tunnel / bas débit »** (`?degrade=faible`, session PHP) : bandeau d'information, décor animé/fond masqués, audioguides audio retirés des salles (la transcription textuelle suffit), animations neutralisées — le musée reste rapide, lisible et pleinement utilisable.
+- **Traversée 100 % en `$_SESSION`** (`src/traversee.php`) : les 5 événements sont déclenchés par chrono serveur ou manuellement, la langue est forcée côté serveur, et l'état du mini-jeu familial (`src/jeu.php`) persiste entre toutes les pages.
 
 ### 4. Développez façon TPS — Toyota Motor Manufacturing
 

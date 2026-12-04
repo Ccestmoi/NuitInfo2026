@@ -10,10 +10,14 @@ declare(strict_types=1);
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
-ini_set('session.cookie_secure', '1');
 ini_set('session.cookie_httponly', '1');
 
-session_set_cookie_params(0, '/', '', true, true);
+// Cookie de session « Secure » UNIQUEMENT en HTTPS : sinon un navigateur
+// sur http:// (test local du jury) refuse de renvoyer le cookie et la
+// session — donc le Défi Famille — semble « cassée » d'une page à l'autre.
+$https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+ini_set('session.cookie_secure', $https ? '1' : '0');
+session_set_cookie_params(0, '/', '', $https, true);
 session_start();
 
 // config.local.php (ignoré par git) prioritaire sur l'exemple committé
@@ -26,6 +30,7 @@ $GLOBALS['I18N'] = require __DIR__ . '/i18n.php';
 require __DIR__ . '/data.php';
 require __DIR__ . '/audioguide.php';
 require __DIR__ . '/traversee.php';
+require __DIR__ . '/jeu.php';
 require __DIR__ . '/quiz.php';
 require __DIR__ . '/casse.php';
 require __DIR__ . '/navigation.php';
