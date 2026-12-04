@@ -899,6 +899,8 @@ body.contraste {
 body.contraste a { text-decoration: underline; }
 body.contraste .artefact, body.contraste .card { border-width: 2px; }
 body.contraste .btn { color: #000; }
+/* le bouton secondaire reste sur fond transparent (noir) : texte jaune */
+body.contraste .btn-secondaire { color: var(--accent); }
 
 /* --- Accessibilité : texte agrandi (tout est en rem, donc tout grandit) --- */
 html.grand-texte { font-size: 125%; }
