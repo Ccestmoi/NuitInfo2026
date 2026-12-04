@@ -113,7 +113,7 @@ declare(strict_types=1);
         </svg>
     <div class="scene-barre">
         <span class="scene-titre"><?= e(t('scene_titre')) ?></span>
-        <label for="traversee-fermer" class="scene-passer" role="button" tabindex="0"><?= e(t('scene_passer')) ?></label>
+        <label for="traversee-fermer" class="scene-passer"><?= e(t('scene_passer')) ?></label>
         <a class="scene-suite" href="<?= e($pageCourante) ?>&amp;traversee=controle"><?= e(t('scene_continuer')) ?></a>
     </div>
 </div>
