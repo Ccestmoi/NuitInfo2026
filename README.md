@@ -259,9 +259,17 @@ La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow 
 ├── templates/               # vues : layout, accueil, musee, salle, casse, quiz, 404
 ├── config.example.php       # modèle de configuration (config.local.php ignoré par git)
 ├── .github/workflows/
-│   └── ci-cd.yml            # validate (lint PHP + contrôles) puis deploy FTP Infomaniak
-├── scripts/validate.sh      # contrôles rejouables en local
-├── tests/                   # tests PHPUnit + couverture (à ajouter avec le défi Toyota)
+│   ├── ci-cd.yml            # notre CI : validation + tests + garde-fou, SonarCloud (PR), déploiement FTP
+│   └── appeler-tps-challenge.yml  # fichier d'appel Toyota — NE JAMAIS MODIFIER
+├── scripts/
+│   ├── validate.sh          # lint PHP, secrets commités, point d'entrée
+│   ├── coverage.sh          # rapport de couverture Clover (PHP 8.3 + pcov)
+│   ├── verifier-couverture.php  # garde-fou : rapport versionné à jour ?
+│   └── audioguide.php       # génère les audioguides (macOS, voix `say`)
+├── coverage-artifacts/php/coverage.xml  # couverture lue par la Quality Factory Toyota
+├── tests/                   # 100+ tests PHPUnit (dont IndexTest : le vrai index.php)
+├── phpunit.xml, sonar-project.properties, composer.json
+├── AGENTS.md                # règles pour les assistants IA de l'équipe
 ├── DEFIS.md                 # défis et sélection retenue
 ├── DEPLOY.md                # procédure de déploiement et secrets FTP
 ├── SujetNuitInfo2026.pdf    # sujet officiel
