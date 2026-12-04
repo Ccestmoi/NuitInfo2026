@@ -226,7 +226,7 @@ branche → pull request → CI « Validation du code »        → SonarCloud (
 #### Pistes non retenues, et pourquoi
 - **Minifier le CSS** : on gagnerait quelques Ko seulement, puisque gzip ramène déjà le fichier à 9,6 Ko. Nous avons préféré garder un CSS lisible, que toute l'équipe peut modifier pendant la nuit.
 - **OPcache** : il dépend de la configuration de l'hébergeur, et nous ne l'avons pas vérifié chez Infomaniak. Les chiffres ci-dessus ne comptent pas dessus.
-- **En-têtes de cache longs** (`Cache-Control`) : ils sont possibles maintenant que le CSS est versionné, mais ils ne sont pas encore en place.
+- **En-têtes de cache** : maintenant en place. `.htaccess` envoie `Cache-Control: public, max-age=86400` sur le CSS, les images et l'audio. Comme le CSS est versionné (`?v=`), on pourrait allonger cette durée ; nous gardons un jour par prudence.
 
 ---
 
@@ -280,10 +280,11 @@ La **racine du dépôt est le docroot** (`/web/` chez Infomaniak) : le workflow 
 │   ├── navigation.php       # liens du menu et des réglages, CSS versionné
 │   ├── audioguide.php       # texte lu et fichier audio de chaque salle
 │   ├── casse.php            # Casse-mémoire 2046 (défi Capgemini)
-│   ├── traversee.php        # traversée sous la Manche (défi Eurotunnel)
+│   ├── traversee.php        # traversée sous la Manche : 5 étapes, mode dégradé (défi Eurotunnel)
+│   ├── jeu.php              # Défi Famille sous la Manche : 3 questions, 100 % session
 │   ├── quiz.php             # quiz bilingue de la traversée
 │   └── couverture.php       # garde-fou CI (jamais chargé par le site)
-├── templates/               # vues : layout, accueil, musee, salle, casse, quiz, 404
+├── templates/               # vues : layout, accueil, musee, salle, casse, quiz, scene-tunnel, 404
 ├── config.example.php       # modèle de configuration (config.local.php ignoré par git)
 ├── .github/workflows/
 │   ├── ci-cd.yml            # notre CI : validation + tests + garde-fou, SonarCloud (PR), déploiement FTP
@@ -315,7 +316,7 @@ Le site est en ligne : **https://nuit-info.gwenole.ch/**. Les réglages (langue,
 
 ### Les défis en action
 - **Capgemini** : [le Casse-mémoire 2046](https://nuit-info.gwenole.ch/?page=casse). Placez la raquette, lancez la balle, puis anticipez les rebonds : tout le trajet est calculé en PHP et animé en CSS. En mode enfant, un marqueur montre où la balle va tomber.
-- **Getlink Eurotunnel** : [démarrer la traversée sous la Manche](https://nuit-info.gwenole.ch/?page=accueil&traversee=start). Les étapes s'enchaînent : remous (l'écran tremble), tunnel (mode sombre), contrôle britannique (tout passe en anglais), retour côté français, puis pause en famille avec le [quiz](https://nuit-info.gwenole.ch/?page=quiz).
+- **Getlink Eurotunnel** : [démarrer la traversée sous la Manche](https://nuit-info.gwenole.ch/?page=accueil&traversee=start). Les étapes s'enchaînent : remous (l'écran tremble), tunnel (mode sombre), contrôle britannique (tout passe en anglais), retour côté français, puis pause en famille avec le [quiz](https://nuit-info.gwenole.ch/?page=quiz). Pour aller directement à une étape : [tunnel](https://nuit-info.gwenole.ch/?page=accueil&traversee=tunnel), [contrôle britannique](https://nuit-info.gwenole.ch/?page=accueil&traversee=controle), [pause en famille](https://nuit-info.gwenole.ch/?page=accueil&traversee=pause). Le [mode « signal tunnel »](https://nuit-info.gwenole.ch/?page=accueil&degrade=faible) simule une connexion faible. Pour finir, [terminer la traversée](https://nuit-info.gwenole.ch/?page=accueil&traversee=reset).
 - **Re-bienvenue au PHP** : tout ce qui précède fonctionne **sans JavaScript**. Vous pouvez le désactiver dans votre navigateur : rien ne change.
 
 ### Accessibilité
