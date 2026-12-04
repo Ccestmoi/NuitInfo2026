@@ -1398,20 +1398,22 @@ html:has(.casse-tableau) { scroll-behavior: auto; }
         display: grid;
         grid-template-columns: auto minmax(16rem, 26rem);
         grid-template-areas:
-            "titre    titre"
-            "intro    intro"
+            "jeu      titre"
+            "jeu      intro"
             "jeu      tableau"
             "jeu      statut"
             "jeu      actions"
             "jeu      messages"
             "jeu      regles";
+        /* Titre et intro dans la colonne de droite : le terrain commence
+           juste sous l'en-tête, tout le jeu est visible dès l'arrivée */
         grid-template-rows: repeat(6, auto) 1fr;
         column-gap: 2.5rem;
         justify-content: center;
         align-items: start;
     }
-    .casse > h1 { grid-area: titre; }
-    .casse > .tagline { grid-area: intro; }
+    .casse > h1 { grid-area: titre; margin-top: 0; font-size: clamp(1.8rem, 2.6vw, 2.6rem); line-height: 1.05; }
+    .casse > .tagline { grid-area: intro; margin: 0.4rem 0 1.2rem; font-size: 1rem; }
     .casse-tableau {
         grid-area: tableau;
         display: grid;
@@ -1424,7 +1426,7 @@ html:has(.casse-tableau) { scroll-behavior: auto; }
     .casse-jeu {
         grid-area: jeu;
         /* largeur telle que terrain (9 × 13) + colonnes tiennent dans la fenêtre */
-        width: min(30rem, calc((100svh - var(--casse-entete) - 5.5rem) * 9 / 13));
+        width: min(30rem, calc((100svh - var(--casse-entete) - 7rem) * 9 / 13));
         min-width: 16rem;
         margin: 0;
     }
